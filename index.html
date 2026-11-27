@@ -5,104 +5,117 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Alpi Games</title>
 <style>
-*{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:linear-gradient(135deg,#10102b,#19194a,#32105c);
-  color:white;
-  min-height:100vh;
+* {
+  box-sizing: border-box;
 }
-header{
-  padding:35px 20px;
-  text-align:center;
-  background:linear-gradient(90deg,#6a00ff,#007bff);
-  box-shadow:0 0 25px #5c00ff;
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #10152e, #25206b, #111827);
+  color: white;
+  min-height: 100vh;
 }
-header h1{font-size:45px;margin:0}
-header p{font-size:18px}
-main{max-width:1000px;margin:auto;padding:25px}
-h2{text-align:center;margin:35px 0 20px}
-.games{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
-  gap:20px;
+header {
+  text-align: center;
+  padding: 45px 20px 25px;
 }
-.game{
-  background:#242451;
-  border:2px solid #4949a5;
-  border-radius:20px;
-  padding:25px;
-  text-align:center;
-  transition:.2s;
+header h1 {
+  font-size: 45px;
+  margin: 0;
+  letter-spacing: 3px;
 }
-.game:hover{
-  transform:translateY(-5px);
-  box-shadow:0 0 20px #695cff;
+header p {
+  color: #cbd5ff;
 }
-.icon{font-size:65px}
-.game h3{font-size:24px}
-.game p{color:#d0d0e8}
-.play{
-  display:inline-block;
-  padding:13px 22px;
-  border-radius:12px;
-  background:#7c3cff;
-  color:white;
-  text-decoration:none;
-  font-weight:bold;
-  margin-top:10px;
+.container {
+  width: 90%;
+  max-width: 1000px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 20px;
+  padding: 20px 0 50px;
 }
-.play:hover{background:#a16aff}
-.soon{background:#44446a}
-footer{text-align:center;padding:30px;color:#aaa}
+.card {
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 20px;
+  padding: 25px;
+  text-align: center;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+}
+.icon {
+  font-size: 55px;
+}
+.card h2 {
+  margin: 15px 0 10px;
+}
+.card p {
+  color: #d1d5db;
+  min-height: 40px;
+}
+a {
+  display: inline-block;
+  background: #7c3aed;
+  color: white;
+  text-decoration: none;
+  padding: 12px 25px;
+  border-radius: 12px;
+  margin-top: 15px;
+  font-weight: bold;
+}
+a:hover {
+  background: #9f67ff;
+  transform: scale(1.05);
+}
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #9ca3af;
+}
 </style>
 </head>
 <body>
 
 <header>
   <h1>🎮 ALPI GAMES</h1>
-  <p>Deine Spiele. Deine Welt.</p>
+  <p>Deine eigene Gaming-Welt!</p>
 </header>
 
-<main>
-  <h2>🕹️ Spiele auswählen</h2>
+<div class="container">
 
-  <div class="games">
-
-    <div class="game">
-      <div class="icon">🟪</div>
-      <h3>Geometry Dash</h3>
-      <p>Springe über Hindernisse und schaffe neue Rekorde!</p>
-      <a class="play" href="geometry.html">SPIELEN</a>
-    </div>
-
-    <div class="game">
-      <div class="icon">⚽</div>
-      <h3>Alpi Football</h3>
-      <p>Dein eigenes Fußball-Abenteuer.</p>
-      <span class="play soon">BALD</span>
-    </div>
-
-    <div class="game">
-      <div class="icon">🏎️</div>
-      <h3>Alpi Racing</h3>
-      <p>Rase durch spannende Strecken.</p>
-      <span class="play soon">BALD</span>
-    </div>
-
-    <div class="game">
-      <div class="icon">🌍</div>
-      <h3>Alpi World</h3>
-      <p>Entdecke eine eigene Spielwelt.</p>
-      <span class="play soon">BALD</span>
-    </div>
-
+  <div class="card">
+    <div class="icon">🟪</div>
+    <h2>Geometry Dash</h2>
+    <p>Springe über Hindernisse und schaffe neue Rekorde!</p>
+    <a href="geometry.html">SPIELEN</a>
   </div>
-</main>
+
+  <div class="card">
+    <div class="icon">⚽</div>
+    <h2>Alpi Football</h2>
+    <p>Dein eigenes Fußball-Abenteuer.</p>
+    <a href="football.html">SPIELEN</a>
+  </div>
+
+  <div class="card">
+    <div class="icon">🏎️</div>
+    <h2>Alpi Racing</h2>
+    <p>Rase durch spannende Strecken.</p>
+    <a href="racing.html">SPIELEN</a>
+  </div>
+
+  <div class="card">
+    <div class="icon">🌍</div>
+    <h2>Alpi World</h2>
+    <p>Entdecke eine eigene Spielwelt.</p>
+    <a href="world.html">SPIELEN</a>
+  </div>
+
+</div>
 
 <footer>
-  © 2026 Alpi Games | Alle Spiele an einem Ort
+  © 2026 Alpi Games
 </footer>
 
 </body>
