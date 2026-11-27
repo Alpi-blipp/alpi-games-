@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alpi Racing</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111827;color:white;font-family:Arial;text-align:center}
+header{background:#1b2435;padding:12px}
+h1{color:#ffb52e;margin:5px}
+canvas{display:block;width:min(100%,500px);margin:10px auto;border:3px solid white;border-radius:12px;background:#333}
+button{border:0;border-radius:12px;background:#ff8c20;color:white;font-weight:bold;font-size:20px;padding:14px;margin:5px;touch-action:none}
+.pad{display:grid;grid-template-columns:80px 80px 80px;justify-content:center;gap:5px}
+.pad button{height:65px}
+#start{background:#19bd65}
+</style>
+</head>
+<body>
+<header>
+<h1>🏎️ ALPI RACING</h1>
+<p>Rase durch die Strecke und weiche Autos aus!</p>
+</header>
+
+<canvas id="c" width="500" height="700"></canvas>
+<div id="info">Drücke START!</div>
+<button id="start" onclick="start()">START / NEUSTART</button>
+
+<div class="pad">
+<div></div><button id="up">⬆️</button><div></div>
+<button id="left">⬅️</button><button id="down">⬇️</button><button id="right">➡️</button>
+</div>
+
+<p>PC: Pfeiltasten oder WASD</p>
+<button onclick="location.href='index.html'">🏠 STARTSEITE</button>
+
+<script>
+const c=document.getElementById("c");
+const ctx=c.getContext("2d");
+const info=document.getElementById("info");
+
+let player={x:250,y:570,w:42,h:75};
+let cars=[];
+let keys={};
+let score=0,speed=5,playing=false,roadOffset=0;
+let last=0,spawn=0;
+
+function start(){
+ player={x:250,y:570,w:42,h:75};
+ cars=[];
+ score=0;
+ speed=5;
+ roadOffset=0;
+ spawn=0;
+ playing=true;
+ last=0;
+ info.textContent="Rennen läuft!";
+ requestAnimationFrame(loop);
+}
+
+function road(){
+ ctx.fillStyle="#28753a";
+ ctx.fillRect(0,0,500,700);
+
+ // Straße
+ ctx.fillStyle="#393939";
+ ctx.fillRect(70,0,360,700);
+
+ // Straßenränder
+ ctx.fillStyle="white";
+ ctx.fillRect(70,0,8,700);
+ ctx.fillRect(422,0,8,700);
+
+ // Mittellinie
+ ctx.fillStyle="#ffdc40";
+ for(let y=-100;y<800;y+=140){
+  ctx.fillRect(245,y+roadOffset,10,70);
+ }
+
+ // Randstreifen
+ ctx.fillStyle="#e9e9e9";
+ for(let y=-100;y<800;y+=80){
+  ctx.fillRect(55,y+roadOffset,15,40);
+  ctx.fillRect(430,y+roadOffset,15,40);
+ }
+
+ ctx.fillStyle="white";
+ ctx.font="bold 22px Arial";
+ ctx.fillText("Punkte: "+score,15,30);
+}
+
+function drawCar(x,y,color){
+ ctx.fillStyle=color;
+ ctx.fillRect(x,y,42,75);
+
+ // Fenster
+ ctx.fillStyle="#bce9ff";
+ ctx.fillRect(x+6,y+12,30,18);
+ ctx.fillRect(x+6,y+43,30,15);
+
+ // Räder
+ ctx.fillStyle="#111";
+ ctx.fillRect(x-5,y+10,5,18);
+ ctx.fillRect(x+42,y+10,5,18);
+ ctx.fillRect(x-5,y+48,5,18);
+ ctx.fillRect(x+42,y+48,5,18);
+
+ // Lichter
+ ctx.fillStyle="#fff";
+ ctx.fillRect(x+4,y,8,5);
+ ctx.fillRect(x+30,y,8,5);
+}
+
+function collision(a,b){
+ return a.x<b.x+b.w&&
+ a.x+a.w>b.x&&
+ a.y<b.y+b.h&&
+ a.y+a.h>b.y;
+}
+
+function loop(t){
+ if(!playing)return;
+ let dt=Math.min((t-last)/16.67,2)||1;
+ last=t;
+
+ roadOffset+=speed*dt;
+ if(roadOffset>140)roadOffset=0;
+
+ // Bewegung
+ if(keys.left||keys.a)player.x-=6*dt;
+ if(keys.right||keys.d)player.x+=6*dt;
+ if(keys.up||keys.w)speed=Math.min(9,speed+.06*dt);
+ if(keys.down||keys.s)speed=Math.max(3,speed-.1*dt);
+
+ player.x=Math.max(80,Math.min(378,player.x));
+
+ // Gegner
+ spawn+=dt;
+ if(spawn>65){
+  spawn=0;
+  let lane=[105,180,270,350];
+  let x=lane[Math.floor(Math.random()*lane.length)];
+  cars.push({x,y:-100,w:42,h:75,color:["#ff4444","#287bff","#ffdb37","#9a44ff"][Math.floor(Math.random()*4)]});
+ }
+
+ for(let car of cars){
+  car.y+=(speed+2)*dt;
+ }
+
+ cars=cars.filter(car=>car.y<800);
+
+ // Kollision
+ for(let car of cars){
+  if(collision(player,car)){
+   playing=false;
+   info.textContent="💥 Unfall! Deine Punkte: "+score+" – Drücke START!";
+  }
+ }
+
+ if(!playing){
+  road();
+  cars.forEach(car=>drawCar(car.x,car.y,car.color));
+  drawCar(player.x,player.y,"#18d4e8");
+  return;
+ }
+
+ score+=Math.floor(dt);
+ road();
+ cars.forEach(car=>drawCar(car.x,car.y,car.color));
+ drawCar(player.x,player.y,"#18d4e8");
+
+ info.textContent="🏎️ Rennen | Punkte: "+score;
+ requestAnimationFrame(loop);
+}
+
+window.addEventListener("keydown",e=>{
+ let k=e.key.toLowerCase();
+ keys[k]=true;
+ if(["arrowup","arrowdown","arrowleft","arrowright"].includes(k))e.preventDefault();
+});
+window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+
+function bind(id,key){
+ const el=document.getElementById(id);
+ el.addEventListener("pointerdown",e=>{
+  e.preventDefault();keys[key]=true;
+ });
+ ["pointerup","pointercancel","pointerleave"].forEach(event=>{
+  el.addEventListener(event,()=>keys[key]=false);
+ });
+}
+bind("up","up");bind("down","down");bind("left","left");bind("right","right");
+</script>
