@@ -2,91 +2,263 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Geometry Dash Mega</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alpi Geometry</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#11152b;color:white;font-family:Arial;text-align:center}
-h1{color:#00ffff;text-shadow:0 0 15px #00ffff}
-#game{position:relative;margin:15px auto;width:95%;max-width:850px}
-canvas{width:100%;background:linear-gradient(#171b45,#28154b);border:3px solid #00ffff;border-radius:12px}
-button{background:#00d9ff;color:#111;font-weight:bold;border:0;border-radius:12px;padding:14px 22px;margin:6px;font-size:17px}
-#info{font-size:18px;margin:12px}
+body{
+  background:#101827;color:white;font-family:Arial;
+  text-align:center;margin:0;padding:12px;
+}
+canvas{
+  width:min(95vw,700px);background:#111;
+  border:3px solid white;border-radius:12px;
+}
+button{
+  padding:12px 18px;margin:5px;border:0;
+  border-radius:10px;background:#2563eb;
+  color:white;font-size:17px;
+}
+input{
+  padding:12px;border-radius:10px;
+  font-size:17px;width:210px;
+}
+#cheatBox{margin:15px}
 </style>
 </head>
 <body>
-<h1>GEOMETRY DASH</h1>
-<div id="info">Welt: NEON CITY | Punkte: <span id="score">0</span></div>
-<div id="game">
-<canvas id="c" width="850" height="400"></canvas>
-</div>
-<button onclick="start()">START / NEUSTART</button>
+
+<h1>🟪 ALPI GEOMETRY</h1>
+<p id="score">Punkte: 0</p>
+
+<canvas id="game" width="700" height="350"></canvas>
+
+<div>
 <button onclick="jump()">SPRINGEN</button>
-<button onclick="changeColor()">WÜRFELFARBE</button>
-<button onclick="changeWorld()">WELT WECHSELN</button>
-<p>Tippe auf das Spielfeld oder SPRINGEN zum Hüpfen!</p>
+<button onclick="restart()">NEUSTART</button>
+</div>
+
+<div id="cheatBox">
+  <h3>🔐 CHEAT CODES</h3>
+  <input id="code" placeholder="Cheat-Code eingeben">
+  <button onclick="useCheat()">AKTIVIEREN</button>
+  <p id="message">Cheats ausprobieren!</p>
+</div>
+
+<p>Steuerung: LEERTASTE oder KLICK zum Springen</p>
+
 <script>
-const c=document.getElementById("c"),ctx=c.getContext("2d");
-let player={x:100,y:300,w:38,h:38,vy:0};
-let ground=340,obs=[],score=0,speed=5,playing=false,dead=false;
-let colors=["#00ffff","#ff00ff","#ffff00","#00ff66","#ff6600"];
-let worlds=["NEON CITY","LAVA RUN","SPACE","ICE WORLD"];
-let colorIndex=0,worldIndex=0,frame=0;
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+let player,obstacles,score,speed,running,ground;
+let slow=false,ghost=false,rainbow=false;
+let jumpPower=14;
+let rainbowHue=0;
+let keys={};
+
+function restart(){
+  player={x:100,y:260,size:35,vy:0};
+  obstacles=[];
+  score=0;
+  speed=6;
+  running=true;
+  slow=false;
+  ghost=false;
+  rainbow=false;
+  jumpPower=14;
+  ground=295;
+  document.getElementById("message").textContent="Cheats ausprobieren!";
+}
+
+function jump(){
+  if(!running)return;
+  if(player.y>=ground-player.size-1){
+    player.vy=-jumpPower;
+  }
+}
+
+document.addEventListener("keydown",e=>{
+  keys[e.key]=true;
+  if(e.code==="Space"){
+    e.preventDefault();
+    jump();
+  }
+});
+document.addEventListener("keyup",e=>{
+  keys[e.key]=false;
+});
+
+canvas.addEventListener("pointerdown",jump);
+
+function useCheat(){
+  let c=document.getElementById("code").value.trim().toUpperCase();
+  let msg=document.getElementById("message");
+
+  if(c==="ALPI100"){
+    score+=100;
+    msg.textContent="⭐ +100 Punkte!";
+  }
+  else if(c==="SLOWMO"){
+    slow=true;
+    msg.textContent="🐢 Slow Motion aktiviert!";
+  }
+  else if(c==="JUMP"){
+    jumpPower=20;
+    msg.textContent="🚀 Super-Sprung aktiviert!";
+  }
+  else if(c==="RAINBOW"){
+    rainbow=true;
+    msg.textContent="🌈 Regenbogen aktiviert!";
+  }
+  else if(c==="GHOST"){
+    ghost=true;
+    msg.textContent="👻 Ghost-Modus aktiviert!";
+  }
+  else if(c==="RESTART"){
+    restart();
+    msg.textContent="🔄 Spiel neu gestartet!";
+  }
+  else{
+    msg.textContent="❌ Code nicht erkannt!";
+  }
+
+  document.getElementById("code").value="";
+}
+
+function drawPlayer(){
+  if(rainbow){
+    rainbowHue=(rainbowHue+4)%360;
+    ctx.fillStyle=`hsl(${rainbowHue},100%,50%)`;
+  }else{
+    ctx.fillStyle="#a855f7";
+  }
+
+  ctx.fillRect(player.x,player.y,player.size,player.size);
+
+  ctx.strokeStyle="white";
+  ctx.lineWidth=2;
+  ctx.strokeRect(player.x,player.y,player.size,player.size);
+}
+
+function drawObstacle(o){
+  ctx.fillStyle="#ff3333";
+  ctx.beginPath();
+  ctx.moveTo(o.x,ground);
+  ctx.lineTo(o.x+o.w/2,ground-o.h);
+  ctx.lineTo(o.x+o.w,ground);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function spawnObstacle(){
+  obstacles.push({x:700,w:35,h:35});
+}
+
+let spawnCounter=0;
+
+function update(){
+  if(!running)return;
+
+  player.vy+=0.7;
+  player.y+=player.vy;
+
+  if(player.y>ground-player.size){
+    player.y=ground-player.size;
+    player.vy=0;
+  }
+
+  spawnCounter++;
+  if(spawnCounter>85){
+    spawnObstacle();
+    spawnCounter=0;
+  }
+
+  let currentSpeed=slow?2.5:speed;
+
+  obstacles.forEach(o=>{
+    o.x-=currentSpeed;
+  });
+
+  obstacles=obstacles.filter(o=>o.x>-50);
+
+  obstacles.forEach(o=>{
+    if(
+      player.x+player.size>o.x &&
+      player.x<o.x+o.w &&
+      player.y+player.size>ground-o.h
+    ){
+      if(!ghost){
+        running=false;
+      }
+    }
+  });
+
+  score++;
+  document.getElementById("score").textContent="Punkte: "+score;
+}
 
 function draw(){
-ctx.clearRect(0,0,850,400);
-ctx.fillStyle=["#171b45","#431414","#100d40","#12354a"][worldIndex];
-ctx.fillRect(0,0,850,400);
-for(let i=0;i<30;i++){
-ctx.fillStyle="rgba(255,255,255,.35)";
-ctx.fillRect((i*97-frame*.4)%850,40+(i*53)%220,3,3);
+  ctx.clearRect(0,0,700,350);
+
+  // Hintergrund
+  ctx.fillStyle="#111827";
+  ctx.fillRect(0,0,700,350);
+
+  // Hintergrundlinien
+  ctx.strokeStyle="#263449";
+  ctx.lineWidth=1;
+  for(let x=0;x<700;x+=50){
+    ctx.beginPath();
+    ctx.moveTo(x,0);
+    ctx.lineTo(x,350);
+    ctx.stroke();
+  }
+
+  // Boden
+  ctx.fillStyle="#22c55e";
+  ctx.fillRect(0,ground,700,5);
+
+  // Hindernisse
+  obstacles.forEach(drawObstacle);
+
+  // Spieler
+  drawPlayer();
+
+  if(ghost){
+    ctx.fillStyle="rgba(255,255,255,0.5)";
+    ctx.font="16px Arial";
+    ctx.fillText("GHOST",20,30);
+  }
+
+  if(slow){
+    ctx.fillStyle="yellow";
+    ctx.font="16px Arial";
+    ctx.fillText("SLOW MOTION",20,55);
+  }
+
+  if(!running){
+    ctx.fillStyle="rgba(0,0,0,0.7)";
+    ctx.fillRect(120,100,460,150);
+    ctx.fillStyle="white";
+    ctx.textAlign="center";
+    ctx.font="36px Arial";
+    ctx.fillText("GAME OVER",350,160);
+    ctx.font="22px Arial";
+    ctx.fillText("Punkte: "+score,350,200);
+    ctx.fillText("Drücke NEUSTART",350,230);
+    ctx.textAlign="left";
+  }
 }
-ctx.fillStyle=worldIndex===1?"#ff4400":"#35ffff";
-ctx.fillRect(0,ground,850,60);
-ctx.fillStyle="#222";
-ctx.fillRect(0,ground+8,850,8);
-ctx.fillStyle=colors[colorIndex];
-ctx.shadowColor=colors[colorIndex];ctx.shadowBlur=15;
-ctx.fillRect(player.x,player.y,player.w,player.h);
-ctx.shadowBlur=0;
-ctx.fillStyle="#111";
-ctx.fillRect(player.x+8,player.y+9,7,7);
-ctx.fillRect(player.x+24,player.y+9,7,7);
-if(playing){
-player.y+=player.vy;
-player.vy+=.7;
-if(player.y+player.h>=ground){player.y=ground-player.h;player.vy=0}
+
+function loop(){
+  update();
+  draw();
+  requestAnimationFrame(loop);
 }
-obs.forEach(o=>{
-if(o.type==="spike"){
-ctx.fillStyle="#ff3355";
-ctx.beginPath();ctx.moveTo(o.x,ground);ctx.lineTo(o.x+25,ground-45);ctx.lineTo(o.x+50,ground);ctx.fill();
-}else{
-ctx.fillStyle="#ff7700";ctx.fillRect(o.x,ground-40,35,40);
-}
-});
-if(playing){
-obs.forEach(o=>o.x-=speed);
-obs=obs.filter(o=>o.x>-60);
-if(frame%65===0)obs.push({x:850,type:Math.random()>.5?"spike":"block"});
-score++;
-document.getElementById("score").textContent=Math.floor(score/10);
-if(obs.some(o=>player.x+player.w>o.x+5&&player.x<o.x+45&&player.y+player.h>ground-45)){
-playing=false;dead=true;
-}
-frame++;
-}
-ctx.fillStyle="white";ctx.font="22px Arial";
-if(!playing)ctx.fillText(dead?"GAME OVER – Neustart!":"Drücke START",300,80);
-requestAnimationFrame(draw);
-}
-function jump(){if(playing&&player.y+player.h>=ground)player.vy=-13}
-function start(){score=0;frame=0;obs=[];player.y=ground-player.h;player.vy=0;dead=false;playing=true;document.getElementById("score").textContent="0"}
-function changeColor(){colorIndex=(colorIndex+1)%colors.length}
-function changeWorld(){worldIndex=(worldIndex+1)%worlds.length;document.getElementById("info").innerHTML="Welt: "+worlds[worldIndex]+" | Punkte: <span id='score'>"+Math.floor(score/10)+"</span>"}
-c.addEventListener("pointerdown",jump);
-window.addEventListener("keydown",e=>{if(e.code==="Space"||e.code==="ArrowUp"){e.preventDefault();jump()}});
-draw();
+
+restart();
+loop();
 </script>
 </body>
 </html>
