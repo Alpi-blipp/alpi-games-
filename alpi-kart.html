@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALPI KART</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;background:#11152b;color:white;
+  font-family:Arial;text-align:center;
+}
+h1{color:#ffd447;margin:12px}
+canvas{
+  display:block;margin:auto;
+  width:min(95vw,500px);
+  border:3px solid white;border-radius:12px;
+  background:#388b42;
+}
+.controls{
+  display:flex;justify-content:center;gap:15px;
+  margin:12px;flex-wrap:wrap;
+}
+button{
+  padding:18px 26px;font-size:23px;
+  border:0;border-radius:14px;
+  background:#6255ff;color:white;
+  touch-action:none;
+}
+#start{font-size:18px;background:#17a66a}
+</style>
+</head>
+<body>
+
+<h1>🏎️ ALPI KART</h1>
+<p id="info">Fahre herum und sammle Münzen!</p>
+<canvas id="game" width="500" height="700"></canvas>
+
+<div class="controls">
+<button id="left">⬅️</button>
+<button id="start" onclick="restart()">START / NEU</button>
+<button id="right">➡️</button>
+</div>
+<p>Steuerung: Pfeiltasten oder Buttons</p>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+let player, bots, coins, score, running, roadOffset;
+const road={left:70,right:430};
+
+function restart(){
+  player={x:250,y:550,angle:0,speed:0,color:"#ffdf30"};
+  bots=[
+    {x:170,y:220,color:"#ff4d4d",angle:0},
+    {x:330,y:320,color:"#45b9ff",angle:0},
+    {x:250,y:150,color:"#b96bff",angle:0}
+  ];
+  coins=[];
+  for(let i=0;i<10;i++){
+    coins.push({x:110+Math.random()*280,y:100+Math.random()*500,taken:false});
+  }
+  score=0;
+  running=true;
+  roadOffset=0;
+}
+
+function drawKart(x,y,color,angle){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(angle);
+
+  // Räder
+  ctx.fillStyle="#151515";
+  ctx.fillRect(-18,-22,8,15);
+  ctx.fillRect(10,-22,8,15);
+  ctx.fillRect(-18,8,8,15);
+  ctx.fillRect(10,8,8,15);
+
+  // Kart
+  ctx.fillStyle=color;
+  ctx.fillRect(-14,-26,28,52);
+
+  // Sitz
+  ctx.fillStyle="#333";
+  ctx.fillRect(-9,-7,18,16);
+
+  // Fahrer-Kopf
+  ctx.fillStyle="#ffe0bd";
+  ctx.beginPath();
+  ctx.arc(0,-12,8,0,Math.PI*2);
+  ctx.fill();
+
+  // Kart vorne
+  ctx.fillStyle="white";
+  ctx.fillRect(-9,-24,18,5);
+
+  ctx.restore();
+}
+
+function draw(){
+  ctx.clearRect(0,0,500,700);
+
+  // Gras
+  ctx.fillStyle="#368747";
+  ctx.fillRect(0,0,500,700);
+
+  // Straße
+  ctx.fillStyle="#555";
+  ctx.fillRect(road.left,0,road.right-road.left,700);
+
+  // Straßenränder
+  ctx.fillStyle="#ffffff";
+  ctx.fillRect(road.left-8,0,8,700);
+  ctx.fillRect(road.right,0,8,700);
+
+  // Mittellinie
+  ctx.fillStyle="#f5f5f5";
+  for(let y=-50;y<750;y+=100){
+    ctx.fillRect(246,y+roadOffset%100,8,45);
+  }
+
+  // Bäume
+  for(let y=20;y<700;y+=90){
+    drawTree(35,y+roadOffset%90);
+    drawTree(465,y+roadOffset%90);
+  }
+
+  // Münzen
+  for(let c of coins){
+    if(!c.taken){
+      ctx.fillStyle="#ffdf30";
+      ctx.beginPath();
+      ctx.arc(c.x,c.y,11,0,Math.PI*2);
+      ctx.fill();
+      ctx.strokeStyle="#fff4a0";
+      ctx.lineWidth=3;
+      ctx.stroke();
+    }
+  }
+
+  // Gegner
+  for(let b of bots){
+    drawKart(b.x,b.y,b.color,b.angle);
+  }
+
+  // Spieler
+  drawKart(player.x,player.y,player.color,player.angle);
+
+  // HUD
+  ctx.fillStyle="white";
+  ctx.font="bold 22px Arial";
+  ctx.fillText("🪙 "+score,20,35);
+}
+
+function drawTree(x,y){
+  ctx.fillStyle="#6a4629";
+  ctx.fillRect(x-5,y,10,20);
+  ctx.fillStyle="#1d6b36";
+  ctx.beginPath();
+  ctx.arc(x,y-5,20,0,Math.PI*2);
+  ctx.fill();
+}
+
+function update(){
+  if(!running)return;
+
+  // Spielerbewegung
+  player.y-=1.4;
+  roadOffset+=2;
+
+  // Straße bleibt im Spielfeld
+  player.x=Math.max(road.left+25,Math.min(road.right-25,player.x));
+
+  // Gegner bewegen
+  for(let b of bots){
+    b.y+=1.6;
+    b.x+=Math.sin(b.y/45)*1.3;
+    if(b.y>750){
+      b.y=-50;
+      b.x=road.left+40+Math.random()*(road.right-road.left-80);
+    }
+  }
+
+  // Münzen
+  for(let c of coins){
+    if(!c.taken && Math.hypot(player.x-c.x,player.y-c.y)<35){
+      c.taken=true;
+      score++;
+    }
+    if(c.y>750){
+      c.y=-30;
+      c.taken=false;
+      c.x=road.left+40+Math.random()*(road.right-road.left-80);
+    }
+    c.y+=1.5;
+  }
+
+  // Gegner berühren
+  for(let b of bots){
+    if(Math.hypot(player.x-b.x,player.y-b.y)<35){
+      player.x=250;
+      player.y=550;
+    }
+  }
+
+  document.getElementById("info").innerText=
+    "🪙 Münzen: "+score+" | Fahre und sammle!";
+}
+
+function loop(){
+  if(running)update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+function steerLeft(){
+  if(running)player.x-=7;
+}
+function steerRight(){
+  if(running)player.x+=7;
+}
+
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowLeft"||e.key==="a")steerLeft();
+  if(e.key==="ArrowRight"||e.key==="d")steerRight();
+});
+
+function holdButton(id,fn){
+  const btn=document.getElementById(id);
+  btn.addEventListener("pointerdown",e=>{
+    e.preventDefault();
+    fn();
+  });
+}
+
+holdButton("left",steerLeft);
+holdButton("right",steerRight);
+
+restart();
+loop();
+</script>
+</body>
+</html>
