@@ -3,247 +3,128 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Alpi Tischtennis</title>
+<title>ALPI GAMES</title>
 <style>
+* {
+  box-sizing: border-box;
+}
 body {
   margin: 0;
-  background: #10152b;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #100c2c, #182d65, #30145b);
   color: white;
-  font-family: Arial;
   text-align: center;
+  min-height: 100vh;
 }
-h1 { color: #58e0ff; }
-canvas {
-  background: #167a46;
-  border: 4px solid white;
-  border-radius: 12px;
-  max-width: 95vw;
+header {
+  padding: 40px 20px 20px;
 }
-button, input {
-  padding: 12px;
-  border-radius: 10px;
-  border: none;
-  margin: 5px;
-  font-size: 16px;
+header h1 {
+  font-size: 55px;
+  margin-bottom: 10px;
+  letter-spacing: 4px;
 }
-button {
+header p {
+  color: #c9d5ff;
+  font-size: 18px;
+}
+.games {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 22px;
+  padding: 25px;
+  max-width: 1200px;
+  margin: auto;
+}
+.card {
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 22px;
+  padding: 30px 20px;
+  transition: 0.2s;
+}
+.card:hover {
+  transform: translateY(-5px);
+  background: rgba(255,255,255,0.17);
+}
+.emoji {
+  font-size: 60px;
+}
+.card h2 {
+  margin: 15px 0;
+}
+.card p {
+  color: #d3dcff;
+  min-height: 45px;
+}
+.play {
+  display: inline-block;
   background: #6655ff;
   color: white;
-  cursor: pointer;
+  padding: 14px 30px;
+  text-decoration: none;
+  border-radius: 12px;
+  font-weight: bold;
+  margin-top: 12px;
 }
-#cheats {
-  background: #20294b;
-  padding: 15px;
-  margin: 15px auto;
-  max-width: 400px;
-  border-radius: 15px;
+.play:hover {
+  background: #897bff;
+}
+footer {
+  padding: 30px;
+  color: #b6c4ff;
 }
 </style>
 </head>
 <body>
 
-<h1>🏓 ALPI TISCHTENNIS</h1>
-<p>Du bist unten. Spiele gegen den Roboter!</p>
+<header>
+  <h1>ALPI GAMES</h1>
+  <p>Deine eigenen Spiele – jetzt spielen!</p>
+</header>
 
-<canvas id="game" width="400" height="600"></canvas>
+<div class="games">
 
-<p id="score">Du: 0 | Roboter: 0</p>
+  <div class="card">
+    <div class="emoji">🟦</div>
+    <h2>Geometry Dash</h2>
+    <p>Springe über Hindernisse und schaffe neue Rekorde!</p>
+    <a class="play" href="geometry.html">SPIELEN</a>
+  </div>
 
-<button onclick="moveLeft()">⬅️</button>
-<button onclick="moveRight()">➡️</button>
-<button onclick="restart()">🔄 Neustart</button>
+  <div class="card">
+    <div class="emoji">⚽</div>
+    <h2>Alpi Football</h2>
+    <p>Spiele dein eigenes Fußballspiel!</p>
+    <a class="play" href="football.html">SPIELEN</a>
+  </div>
 
-<div id="cheats">
-<h2>🔐 CHEAT MENÜ</h2>
-<input id="cheatInput" placeholder="Cheat-Code eingeben">
-<button onclick="activateCheat()">Aktivieren</button>
-<p id="cheatMessage">Cheats eingeben!</p>
+  <div class="card">
+    <div class="emoji">🏎️</div>
+    <h2>Alpi Racing</h2>
+    <p>Fahre mit deinem Sportwagen und weiche Autos aus!</p>
+    <a class="play" href="racing.html">SPIELEN</a>
+  </div>
+
+  <div class="card">
+    <div class="emoji">🌍</div>
+    <h2>Alpi World</h2>
+    <p>Erkunde deine eigene Welt!</p>
+    <a class="play" href="world.html">SPIELEN</a>
+  </div>
+
+  <div class="card">
+    <div class="emoji">🏓</div>
+    <h2>Alpi Tischtennis</h2>
+    <p>Spiele gegen den Roboter und gewinne 5 Punkte!</p>
+    <a class="play" href="pingpong.html">SPIELEN</a>
+  </div>
+
 </div>
 
-<script>
-const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d");
+<footer>
+  <p>© ALPI GAMES</p>
+</footer>
 
-let ball = {x:200, y:300, dx:3, dy:4, r:8};
-let player = {x:150, y:550, w:100, h:12};
-let robot = {x:150, y:40, w:100, h:12};
-let playerScore = 0;
-let robotScore = 0;
-let robotStopped = false;
-let bigPaddle = false;
-let superBall = false;
-let gameRunning = true;
-
-function draw() {
-  ctx.clearRect(0,0,400,600);
-
-  // Tisch
-  ctx.fillStyle="#167a46";
-  ctx.fillRect(0,0,400,600);
-
-  ctx.strokeStyle="white";
-  ctx.lineWidth=3;
-  ctx.strokeRect(10,10,380,580);
-  ctx.beginPath();
-  ctx.moveTo(10,300);
-  ctx.lineTo(390,300);
-  ctx.stroke();
-
-  // Netz
-  ctx.fillStyle="white";
-  ctx.fillRect(10,295,380,10);
-
-  // Roboter
-  ctx.fillStyle="#ff5555";
-  ctx.fillRect(robot.x,robot.y,robot.w,robot.h);
-
-  // Spieler
-  ctx.fillStyle="#55ccff";
-  ctx.fillRect(player.x,player.y,player.w,player.h);
-
-  // Ball
-  ctx.beginPath();
-  ctx.fillStyle="white";
-  ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);
-  ctx.fill();
-
-  ctx.fillStyle="white";
-  ctx.font="20px Arial";
-  ctx.fillText("🤖",robot.x+robot.w/2-12,robot.y-5);
-}
-
-function update() {
-  if(!gameRunning) return;
-
-  ball.x+=ball.dx;
-  ball.y+=ball.dy;
-
-  // Seitenwände
-  if(ball.x<ball.r || ball.x>400-ball.r)
-    ball.dx*=-1;
-
-  // Spieler
-  if(ball.y+ball.r>=player.y &&
-     ball.x>=player.x &&
-     ball.x<=player.x+player.w &&
-     ball.dy>0) {
-    ball.dy=-Math.abs(ball.dy);
-    ball.dx+=(ball.x-(player.x+player.w/2))*0.06;
-  }
-
-  // Roboter
-  if(ball.y-ball.r<=robot.y+robot.h &&
-     ball.x>=robot.x &&
-     ball.x<=robot.x+robot.w &&
-     ball.dy<0) {
-    ball.dy=Math.abs(ball.dy);
-    ball.dx+=(ball.x-(robot.x+robot.w/2))*0.05;
-  }
-
-  // Roboterbewegung
-  if(!robotStopped) {
-    robot.x+=(ball.x-(robot.x+robot.w/2))*0.05;
-    robot.x=Math.max(10,Math.min(390-robot.w,robot.x));
-  }
-
-  // Punkt Spieler
-  if(ball.y>600) {
-    robotScore++;
-    resetBall();
-  }
-
-  // Punkt Roboter
-  if(ball.y<0) {
-    playerScore++;
-    resetBall();
-  }
-
-  if(superBall) {
-    ball.dx*=1.0003;
-    ball.dy*=1.0003;
-  }
-
-  document.getElementById("score").innerText=
-    "Du: "+playerScore+" | Roboter: "+robotScore;
-
-  draw();
-}
-
-function resetBall() {
-  ball.x=200;
-  ball.y=300;
-  ball.dx=(Math.random()>0.5?3:-3);
-  ball.dy=(Math.random()>0.5?4:-4);
-}
-
-function moveLeft() {
-  player.x-=30;
-  player.x=Math.max(10,player.x);
-}
-
-function moveRight() {
-  player.x+=30;
-  player.x=Math.min(390-player.w,player.x);
-}
-
-document.addEventListener("keydown",e=>{
-  if(e.key==="ArrowLeft" || e.key==="a") moveLeft();
-  if(e.key==="ArrowRight" || e.key==="d") moveRight();
-});
-
-function restart() {
-  playerScore=0;
-  robotScore=0;
-  robotStopped=false;
-  bigPaddle=false;
-  superBall=false;
-  player.w=100;
-  robot.w=100;
-  player.x=150;
-  robot.x=150;
-  gameRunning=true;
-  resetBall();
-  document.getElementById("cheatMessage").innerText="Neustart!";
-}
-
-function activateCheat() {
-  const code=document.getElementById("cheatInput").value.toUpperCase().trim();
-  const msg=document.getElementById("cheatMessage");
-
-  if(code==="ALPIWIN") {
-    playerScore++;
-    msg.innerText="🏆 Du bekommst einen Punkt!";
-  }
-  else if(code==="SUPERBALL") {
-    superBall=true;
-    msg.innerText="⚡ Superball aktiviert!";
-  }
-  else if(code==="ROBOTSTOP") {
-    robotStopped=true;
-    msg.innerText="🤖 Roboter gestoppt!";
-  }
-  else if(code==="BIGPADDLE") {
-    player.w=160;
-    msg.innerText="🟦 Dein Schläger ist größer!";
-  }
-  else if(code==="RESET") {
-    restart();
-    msg.innerText="🔄 Alles zurückgesetzt!";
-  }
-  else {
-    msg.innerText="❌ Cheat nicht gefunden!";
-  }
-
-  document.getElementById("cheatInput").value="";
-}
-
-function loop() {
-  update();
-  requestAnimationFrame(loop);
-}
-
-draw();
-loop();
-</script>
 </body>
 </html>
