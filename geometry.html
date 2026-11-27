@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geometry Dash Mega</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#11152b;color:white;font-family:Arial;text-align:center}
+h1{color:#00ffff;text-shadow:0 0 15px #00ffff}
+#game{position:relative;margin:15px auto;width:95%;max-width:850px}
+canvas{width:100%;background:linear-gradient(#171b45,#28154b);border:3px solid #00ffff;border-radius:12px}
+button{background:#00d9ff;color:#111;font-weight:bold;border:0;border-radius:12px;padding:14px 22px;margin:6px;font-size:17px}
+#info{font-size:18px;margin:12px}
+</style>
+</head>
+<body>
+<h1>GEOMETRY DASH</h1>
+<div id="info">Welt: NEON CITY | Punkte: <span id="score">0</span></div>
+<div id="game">
+<canvas id="c" width="850" height="400"></canvas>
+</div>
+<button onclick="start()">START / NEUSTART</button>
+<button onclick="jump()">SPRINGEN</button>
+<button onclick="changeColor()">WÜRFELFARBE</button>
+<button onclick="changeWorld()">WELT WECHSELN</button>
+<p>Tippe auf das Spielfeld oder SPRINGEN zum Hüpfen!</p>
+<script>
+const c=document.getElementById("c"),ctx=c.getContext("2d");
+let player={x:100,y:300,w:38,h:38,vy:0};
+let ground=340,obs=[],score=0,speed=5,playing=false,dead=false;
+let colors=["#00ffff","#ff00ff","#ffff00","#00ff66","#ff6600"];
+let worlds=["NEON CITY","LAVA RUN","SPACE","ICE WORLD"];
+let colorIndex=0,worldIndex=0,frame=0;
+
+function draw(){
+ctx.clearRect(0,0,850,400);
+ctx.fillStyle=["#171b45","#431414","#100d40","#12354a"][worldIndex];
+ctx.fillRect(0,0,850,400);
+for(let i=0;i<30;i++){
+ctx.fillStyle="rgba(255,255,255,.35)";
+ctx.fillRect((i*97-frame*.4)%850,40+(i*53)%220,3,3);
+}
+ctx.fillStyle=worldIndex===1?"#ff4400":"#35ffff";
+ctx.fillRect(0,ground,850,60);
+ctx.fillStyle="#222";
+ctx.fillRect(0,ground+8,850,8);
+ctx.fillStyle=colors[colorIndex];
+ctx.shadowColor=colors[colorIndex];ctx.shadowBlur=15;
+ctx.fillRect(player.x,player.y,player.w,player.h);
+ctx.shadowBlur=0;
+ctx.fillStyle="#111";
+ctx.fillRect(player.x+8,player.y+9,7,7);
+ctx.fillRect(player.x+24,player.y+9,7,7);
+if(playing){
+player.y+=player.vy;
+player.vy+=.7;
+if(player.y+player.h>=ground){player.y=ground-player.h;player.vy=0}
+}
+obs.forEach(o=>{
+if(o.type==="spike"){
+ctx.fillStyle="#ff3355";
+ctx.beginPath();ctx.moveTo(o.x,ground);ctx.lineTo(o.x+25,ground-45);ctx.lineTo(o.x+50,ground);ctx.fill();
+}else{
+ctx.fillStyle="#ff7700";ctx.fillRect(o.x,ground-40,35,40);
+}
+});
+if(playing){
+obs.forEach(o=>o.x-=speed);
+obs=obs.filter(o=>o.x>-60);
+if(frame%65===0)obs.push({x:850,type:Math.random()>.5?"spike":"block"});
+score++;
+document.getElementById("score").textContent=Math.floor(score/10);
+if(obs.some(o=>player.x+player.w>o.x+5&&player.x<o.x+45&&player.y+player.h>ground-45)){
+playing=false;dead=true;
+}
+frame++;
+}
+ctx.fillStyle="white";ctx.font="22px Arial";
+if(!playing)ctx.fillText(dead?"GAME OVER – Neustart!":"Drücke START",300,80);
+requestAnimationFrame(draw);
+}
+function jump(){if(playing&&player.y+player.h>=ground)player.vy=-13}
+function start(){score=0;frame=0;obs=[];player.y=ground-player.h;player.vy=0;dead=false;playing=true;document.getElementById("score").textContent="0"}
+function changeColor(){colorIndex=(colorIndex+1)%colors.length}
+function changeWorld(){worldIndex=(worldIndex+1)%worlds.length;document.getElementById("info").innerHTML="Welt: "+worlds[worldIndex]+" | Punkte: <span id='score'>"+Math.floor(score/10)+"</span>"}
+c.addEventListener("pointerdown",jump);
+window.addEventListener("keydown",e=>{if(e.code==="Space"||e.code==="ArrowUp"){e.preventDefault();jump()}});
+draw();
+</script>
+</body>
+</html>
