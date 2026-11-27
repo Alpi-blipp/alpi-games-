@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALPI RIDER</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;background:#090914;color:white;
+  font-family:Arial,sans-serif;text-align:center;
+}
+h1{color:#ff46e8;text-shadow:0 0 15px #ff46e8}
+canvas{
+  display:block;margin:auto;
+  width:96vw;max-width:800px;
+  border:2px solid #ff46e8;border-radius:12px;
+}
+button{
+  padding:15px 25px;margin:8px;
+  background:#ff46e8;color:white;border:0;
+  border-radius:12px;font-size:18px;
+}
+</style>
+</head>
+<body>
+
+<h1>🏍️ ALPI RIDER</h1>
+<p id="info">Tippe auf SPRINGEN, um über die Rampen zu fahren!</p>
+<canvas id="game" width="800" height="450"></canvas>
+<button onclick="jump()">⬆️ SPRINGEN</button>
+<button onclick="restart()">🔄 NEUSTART</button>
+<p>Steuerung: Leertaste oder SPRINGEN</p>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+let bike, obstacles, distance, gameOver, stars, speed;
+const ground=350;
+
+function restart(){
+  bike={x:150,y:ground-25,vy:0,angle:0,rot:0,onGround:true};
+  obstacles=[];
+  distance=0;
+  stars=0;
+  speed=4;
+  gameOver=false;
+
+  for(let i=0;i<15;i++){
+    obstacles.push({
+      x:800+i*330,
+      y:ground-30,
+      type:i%3===0?"ramp":"bump"
+    });
+  }
+}
+
+function jump(){
+  if(gameOver)return;
+  if(bike.onGround){
+    bike.vy=-12;
+    bike.onGround=false;
+    bike.rot=0;
+  }
+}
+
+document.addEventListener("keydown",e=>{
+  if(e.code==="Space"||e.key==="ArrowUp"){
+    e.preventDefault();
+    jump();
+  }
+});
+
+function drawBike(x,y,angle){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(angle);
+
+  // Räder
+  ctx.strokeStyle="#39f5ff";
+  ctx.lineWidth=5;
+  ctx.shadowColor="#39f5ff";
+  ctx.shadowBlur=15;
+
+  ctx.beginPath();
+  ctx.arc(-20,10,12,0,Math.PI*2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(20,10,12,0,Math.PI*2);
+  ctx.stroke();
+
+  // Motorrad
+  ctx.strokeStyle="#ff46e8";
+  ctx.lineWidth=5;
+  ctx.beginPath();
+  ctx.moveTo(-20,10);
+  ctx.lineTo(-5,-10);
+  ctx.lineTo(20,10);
+  ctx.lineTo(0,10);
+  ctx.lineTo(-20,10);
+  ctx.stroke();
+
+  // Sitz
+  ctx.fillStyle="#ff46e8";
+  ctx.fillRect(-6,-18,18,5);
+
+  // Fahrer
+  ctx.fillStyle="#ffe44d";
+  ctx.beginPath();
+  ctx.arc(0,-25,9,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.strokeStyle="#ffe44d";
+  ctx.lineWidth=5;
+  ctx.beginPath();
+  ctx.moveTo(0,-17);
+  ctx.lineTo(-5,-5);
+  ctx.lineTo(5,0);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawObstacle(o){
+  ctx.save();
+  ctx.shadowBlur=15;
+  ctx.shadowColor="#ff46e8";
+  ctx.strokeStyle="#ff46e8";
+  ctx.lineWidth=5;
+
+  if(o.type==="ramp"){
+    ctx.beginPath();
+    ctx.moveTo(o.x,ground);
+    ctx.lineTo(o.x+80,ground-45);
+    ctx.stroke();
+  }else{
+    ctx.beginPath();
+    ctx.moveTo(o.x,ground);
+    ctx.lineTo(o.x+35,ground-30);
+    ctx.lineTo(o.x+70,ground);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function update(){
+  if(gameOver)return;
+
+  distance+=speed;
+  speed=4+Math.min(distance/2500,3);
+
+  // Hindernisse bewegen
+  for(let o of obstacles){
+    o.x-=speed;
+    if(o.x<-100){
+      o.x=800+Math.random()*250;
+      stars++;
+    }
+  }
+
+  // Schwerkraft
+  bike.vy+=0.55;
+  bike.y+=bike.vy;
+
+  if(bike.y>=ground-25){
+    bike.y=ground-25;
+    bike.vy=0;
+    bike.onGround=true;
+    bike.angle=0;
+  }
+
+  if(!bike.onGround){
+    bike.angle+=0.04;
+    bike.rot+=0.04;
+  }
+
+  // Hindernisse
+  for(let o of obstacles){
+    if(o.x<bike.x+25 && o.x+70>bike.x-20 &&
+       bike.y>ground-65){
+      gameOver=true;
+    }
+  }
+}
+
+function draw(){
+  ctx.clearRect(0,0,800,450);
+
+  // Hintergrund
+  ctx.fillStyle="#090914";
+  ctx.fillRect(0,0,800,450);
+
+  // Sterne
+  for(let i=0;i<60;i++){
+    ctx.fillStyle="#ffffff";
+    ctx.fillRect((i*137)%800,(i*71)%300,2,2);
+  }
+
+  // Neonboden
+  ctx.shadowColor="#39f5ff";
+  ctx.shadowBlur=20;
+  ctx.strokeStyle="#39f5ff";
+  ctx.lineWidth=4;
+  ctx.beginPath();
+  ctx.moveTo(0,ground);
+  ctx.lineTo(800,ground);
+  ctx.stroke();
+  ctx.shadowBlur=0;
+
+  // Hindernisse
+  for(let o of obstacles){
+    drawObstacle(o);
+  }
+
+  // Motorrad
+  drawBike(bike.x,bike.y,bike.angle);
+
+  // Punkte
+  ctx.fillStyle="white";
+  ctx.font="bold 24px Arial";
+  ctx.fillText("⭐ "+Math.floor(distance/10),20,35);
+  ctx.fillText("🏍️ "+Math.floor(speed),20,70);
+
+  if(gameOver){
+    ctx.fillStyle="rgba(0,0,0,0.75)";
+    ctx.fillRect(0,0,800,450);
+    ctx.fillStyle="#ff46e8";
+    ctx.textAlign="center";
+    ctx.font="bold 48px Arial";
+    ctx.fillText("GAME OVER",400,190);
+    ctx.fillStyle="white";
+    ctx.font="28px Arial";
+    ctx.fillText("Punkte: "+Math.floor(distance/10),400,240);
+    ctx.fillText("Drücke NEUSTART",400,290);
+    ctx.textAlign="left";
+  }
+}
+
+function loop(){
+  update();
+  draw();
+  document.getElementById("info").innerText=
+    gameOver?"Spiel vorbei!":"⭐ Punkte: "+Math.floor(distance/10);
+  requestAnimationFrame(loop);
+}
+
+restart();
+loop();
+</script>
+</body>
+</html>
+
+
+
+Schritt 3 – Speichern
+1. Klicke auf Commit changes.
+2. Bestätige das Speichern.
+3. Warte ungefähr 1–2 Minuten.
+Schritt 4 – Auf Alpi Games einbauen
+Öffne index.html und füge bei deinen anderen Spiele-Karten diese Karte ein:
+
+<div class="card">
+  <div class="emoji">🏍️</div>
+  <h2>Alpi Rider</h2>
+  <p>Springe über Rampen und fahre durch die Neon-Strecke!</p>
+  <a class="play" href="alpi-rider.html">SPIELEN</a>
+</div>
