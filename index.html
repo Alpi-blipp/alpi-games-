@@ -1,8 +1,109 @@
-<!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Alpi Games</title>
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpi Games</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#101827,#172554);color:#fff;padding:18px}header{max-width:1000px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.logo{font-size:28px;font-weight:900;color:#4ade80}main{max-width:1000px;margin:20px auto}.search{width:100%;padding:13px;border-radius:12px;border:0;font-size:16px;margin-bottom:14px}.cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}.btn,.card button{border:0;border-radius:10px;padding:11px 14px;background:#334155;color:white;font-weight:bold;cursor:pointer}.btn:hover,.card:hover{background:#475569}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:13px}.card{cursor:pointer;background:#24344b;border-radius:15px;padding:18px;text-align:center;border:1px solid #334155}.emoji{font-size:48px}.name{font-weight:bold;margin:8px 0}.desc{font-size:13px;color:#cbd5e1}.panel{display:none;margin-top:18px;background:#0f172a;border-radius:15px;padding:16px;text-align:center}.field{height:240px;background:repeating-linear-gradient(0deg,#15803d,#15803d 40px,#166534 40px,#166534 80px);border:4px solid white;border-radius:12px;position:relative;overflow:hidden}.footer{text-align:center;color:#94a3b8;font-size:12px;margin:30px}
-</style></head><body><header><div class="logo">🎮 ALPI GAMES</div><div>DEINE SPIELEWELT</div></header><main><input class="search" id="search" placeholder="🔎 Spiele suchen..."><div class="cats"><button class="btn" data-cat="all">Alle</button><button class="btn" data-cat="arcade">Arcade</button><button class="btn" data-cat="sport">Sport</button><button class="btn" data-cat="action">Action</button></div><div class="grid" id="grid"></div><section class="panel" id="panel"><h2 id="title"></h2><div id="game"></div><button class="btn" id="back" style="margin-top:14px">⬅ Zurück</button></section></main><div class="footer">ALPI GAMES • PLAY YOUR WAY</div>
-<script>
-const games=[{name:'Neon Clicker',emoji:'⚡',cat:'arcade',desc:'Klicke in 15 Sekunden so oft wie möglich!',id:'click'},{name:'Goal Challenge',emoji:'⚽',cat:'sport',desc:'Klicke den Ball und schieße Tore!',id:'goal'},{name:'Color Match',emoji:'🎨',cat:'arcade',desc:'Teste deine Reaktionszeit!',id:'color'},{name:'Space Stars',emoji:'🚀',cat:'action',desc:'Fange die Sterne!',id:'space'}];let cat='all',timer=null;const grid=document.getElementById('grid'),search=document.getElementById('search'),panel=document.getElementById('panel'),game=document.getElementById('game');function render(){grid.innerHTML='';games.filter(g=>(cat==='all'||g.cat===cat)&&g.name.toLowerCase().includes(search.value.toLowerCase())).forEach(g=>{let c=document.createElement('div');c.className='card';c.innerHTML=`<div class="emoji">${g.emoji}</div><div class="name">${g.name}</div><div class="desc">${g.desc}</div>`;c.onclick=()=>launch(g);grid.append(c)})}document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{cat=b.dataset.cat;render()});search.oninput=render;document.getElementById('back').onclick=()=>{clearInterval(timer);panel.style.display='none';grid.style.display='grid';document.querySelector('.cats').style.display='flex';search.style.display='block';render()};function launch(g){clearInterval(timer);grid.style.display='none';document.querySelector('.cats').style.display='none';search.style.display='none';panel.style.display='block';document.getElementById('title').textContent=g.emoji+' '+g.name;game.innerHTML='';if(g.id==='click'){game.innerHTML='<p>Klicke so oft du kannst in 15 Sekunden!</p><div id="score" style="font-size:26px">Punkte: 0</div><div id="time">Zeit: 15</div><button class="btn" id="tap" style="font-size:22px;margin-top:12px">START</button>';let s=0,t=15,b=game.querySelector('#tap');b.onclick=()=>{if(b.textContent==='START'){s=0;t=15;b.textContent='KLICK!';timer=setInterval(()=>{t--;game.querySelector('#time').textContent='Zeit: '+t;if(t<=0){clearInterval(timer);b.disabled=true;game.querySelector('#time').textContent='Ende! Punkte: '+s}},1000)}else if(t>0){s++;game.querySelector('#score').textContent='Punkte: '+s}}}if(g.id==='goal'){game.innerHTML='<p>Klicke den Ball, um Tore zu erzielen!</p><div id="score" style="font-size:26px">Tore: 0</div><div class="field" id="field"><div style="position:absolute;top:8px;left:25%;width:50%;height:90px;border:4px solid white;border-bottom:0"></div><button id="ball" style="position:absolute;left:45%;top:145px;font-size:32px;background:transparent">⚽</button></div><button class="btn" id="start" style="margin-top:10px">Spiel starten</button><div id="time">30 Sekunden</div>';let s=0,t=30,ball=game.querySelector('#ball');ball.disabled=true;game.querySelector('#start').onclick=()=>{clearInterval(timer);s=0;t=30;ball.disabled=false;game.querySelector('#score').textContent='Tore: 0';timer=setInterval(()=>{t--;game.querySelector('#time').textContent=t+' Sekunden';if(t<=0){clearInterval(timer);ball.disabled=true;game.querySelector('#time').textContent='Spielende!'}},1000)};ball.onclick=()=>{if(t>0){s++;game.querySelector('#score').textContent='Tore: '+s;ball.style.left=Math.random()*75+'%';ball.style.top=Math.random()*65+'%'}}}if(g.id==='color'){game.innerHTML='<p>Warte bis das Feld grün wird!</p><button class="btn" id="start">START</button>';game.querySelector('#start').onclick=()=>{game.innerHTML='<div id="signal" style="font-size:48px;padding:45px;border-radius:12px;background:#991b1b">🔴</div>';let sig=game.querySelector('#signal'),delay=1500+Math.random()*3500;sig.onclick=()=>{if(sig.dataset.ready){game.innerHTML="<h3>Deine Reaktionszeit: "+(Date.now()-sig.dataset.start)+" ms</h3><button class='btn' onclick='location.reload()'>Nochmal</button>"}else{clearTimeout(timer);game.innerHTML='<p>Zu früh! Versuch es nochmal.</p><button class="btn" onclick="location.reload()">Nochmal</button>'}};timer=setTimeout(()=>{sig.textContent='🟢';sig.style.background='#16a34a';sig.dataset.ready='1';sig.dataset.start=Date.now()},delay)}}if(g.id==='space'){game.innerHTML='<p>Fange die Sterne durch Anklicken!</p><div id="score" style="font-size:26px">Punkte: 0</div><div id="field" style="position:relative;height:240px;background:radial-gradient(circle,#334155,#020617);overflow:hidden;border-radius:12px"></div><button class="btn" id="start" style="margin-top:10px">START</button><div id="time">20 Sekunden</div>';let s=0,t=20,f=game.querySelector('#field');game.querySelector('#start').onclick=()=>{clearInterval(timer);s=0;t=20;f.innerHTML='';game.querySelector('#score').textContent='Punkte: 0';timer=setInterval(()=>{t--;game.querySelector('#time').textContent=t+' Sekunden';if(t<=0){clearInterval(timer);f.innerHTML='';game.querySelector('#time').textContent='Spielende! Punkte: '+s}},1000);let spawn=setInterval(()=>{if(t<=0){clearInterval(spawn);return}let star=document.createElement('button');star.textContent='⭐';star.style.cssText='position:absolute;font-size:25px;padding:3px;background:transparent;left:'+Math.random()*85+'%;top:'+Math.random()*80+'%';star.onclick=()=>{s++;game.querySelector('#score').textContent='Punkte: '+s;star.remove()};f.append(star);setTimeout(()=>star.remove(),1200)},700)}}}render();
-</script></body></html>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:linear-gradient(135deg,#10102b,#19194a,#32105c);
+  color:white;
+  min-height:100vh;
+}
+header{
+  padding:35px 20px;
+  text-align:center;
+  background:linear-gradient(90deg,#6a00ff,#007bff);
+  box-shadow:0 0 25px #5c00ff;
+}
+header h1{font-size:45px;margin:0}
+header p{font-size:18px}
+main{max-width:1000px;margin:auto;padding:25px}
+h2{text-align:center;margin:35px 0 20px}
+.games{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:20px;
+}
+.game{
+  background:#242451;
+  border:2px solid #4949a5;
+  border-radius:20px;
+  padding:25px;
+  text-align:center;
+  transition:.2s;
+}
+.game:hover{
+  transform:translateY(-5px);
+  box-shadow:0 0 20px #695cff;
+}
+.icon{font-size:65px}
+.game h3{font-size:24px}
+.game p{color:#d0d0e8}
+.play{
+  display:inline-block;
+  padding:13px 22px;
+  border-radius:12px;
+  background:#7c3cff;
+  color:white;
+  text-decoration:none;
+  font-weight:bold;
+  margin-top:10px;
+}
+.play:hover{background:#a16aff}
+.soon{background:#44446a}
+footer{text-align:center;padding:30px;color:#aaa}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎮 ALPI GAMES</h1>
+  <p>Deine Spiele. Deine Welt.</p>
+</header>
+
+<main>
+  <h2>🕹️ Spiele auswählen</h2>
+
+  <div class="games">
+
+    <div class="game">
+      <div class="icon">🟪</div>
+      <h3>Geometry Dash</h3>
+      <p>Springe über Hindernisse und schaffe neue Rekorde!</p>
+      <a class="play" href="geometry.html">SPIELEN</a>
+    </div>
+
+    <div class="game">
+      <div class="icon">⚽</div>
+      <h3>Alpi Football</h3>
+      <p>Dein eigenes Fußball-Abenteuer.</p>
+      <span class="play soon">BALD</span>
+    </div>
+
+    <div class="game">
+      <div class="icon">🏎️</div>
+      <h3>Alpi Racing</h3>
+      <p>Rase durch spannende Strecken.</p>
+      <span class="play soon">BALD</span>
+    </div>
+
+    <div class="game">
+      <div class="icon">🌍</div>
+      <h3>Alpi World</h3>
+      <p>Entdecke eine eigene Spielwelt.</p>
+      <span class="play soon">BALD</span>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  © 2026 Alpi Games | Alle Spiele an einem Ort
+</footer>
+
+</body>
+</html>
