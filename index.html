@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Alpi Games</title>
+<title>ALPI GAMES</title>
 <style>
 * {
   box-sizing: border-box;
@@ -11,111 +11,119 @@
 body {
   margin: 0;
   font-family: Arial, sans-serif;
-  background: linear-gradient(135deg, #10152e, #25206b, #111827);
+  background: linear-gradient(135deg, #100c2c, #182d65, #30145b);
   color: white;
+  text-align: center;
   min-height: 100vh;
 }
 header {
-  text-align: center;
-  padding: 45px 20px 25px;
+  padding: 40px 20px 20px;
 }
 header h1 {
-  font-size: 45px;
-  margin: 0;
-  letter-spacing: 3px;
+  font-size: 55px;
+  margin-bottom: 10px;
+  letter-spacing: 4px;
 }
 header p {
-  color: #cbd5ff;
+  color: #c9d5ff;
+  font-size: 18px;
 }
-.container {
-  width: 90%;
-  max-width: 1000px;
-  margin: auto;
+.games {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 20px;
-  padding: 20px 0 50px;
+  gap: 22px;
+  padding: 25px;
+  max-width: 1200px;
+  margin: auto;
 }
 .card {
   background: rgba(255,255,255,0.10);
-  border: 1px solid rgba(255,255,255,0.2);
-  border-radius: 20px;
-  padding: 25px;
-  text-align: center;
-  box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 22px;
+  padding: 30px 20px;
+  transition: 0.2s;
 }
-.icon {
-  font-size: 55px;
+.card:hover {
+  transform: translateY(-5px);
+  background: rgba(255,255,255,0.17);
+}
+.emoji {
+  font-size: 60px;
 }
 .card h2 {
-  margin: 15px 0 10px;
+  margin: 15px 0;
 }
 .card p {
-  color: #d1d5db;
-  min-height: 40px;
+  color: #d3dcff;
+  min-height: 45px;
 }
-a {
+.play {
   display: inline-block;
-  background: #7c3aed;
+  background: #6655ff;
   color: white;
+  padding: 14px 30px;
   text-decoration: none;
-  padding: 12px 25px;
   border-radius: 12px;
-  margin-top: 15px;
   font-weight: bold;
+  margin-top: 12px;
 }
-a:hover {
-  background: #9f67ff;
-  transform: scale(1.05);
+.play:hover {
+  background: #897bff;
 }
 footer {
-  text-align: center;
-  padding: 20px;
-  color: #9ca3af;
+  padding: 30px;
+  color: #b6c4ff;
 }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>🎮 ALPI GAMES</h1>
-  <p>Deine eigene Gaming-Welt!</p>
+  <h1>ALPI GAMES</h1>
+  <p>Deine eigenen Spiele – jetzt spielen!</p>
 </header>
 
-<div class="container">
+<div class="games">
 
   <div class="card">
-    <div class="icon">🟪</div>
+    <div class="emoji">🟦</div>
     <h2>Geometry Dash</h2>
     <p>Springe über Hindernisse und schaffe neue Rekorde!</p>
-    <a href="geometry.html">SPIELEN</a>
+    <a class="play" href="geometry.html">SPIELEN</a>
   </div>
 
   <div class="card">
-    <div class="icon">⚽</div>
+    <div class="emoji">⚽</div>
     <h2>Alpi Football</h2>
-    <p>Dein eigenes Fußball-Abenteuer.</p>
-    <a href="football.html">SPIELEN</a>
+    <p>Spiele dein eigenes Fußballspiel!</p>
+    <a class="play" href="football.html">SPIELEN</a>
   </div>
 
   <div class="card">
-    <div class="icon">🏎️</div>
+    <div class="emoji">🏎️</div>
     <h2>Alpi Racing</h2>
-    <p>Rase durch spannende Strecken.</p>
-    <a href="racing.html">SPIELEN</a>
+    <p>Fahre mit deinem Sportwagen und weiche Autos aus!</p>
+    <a class="play" href="racing.html">SPIELEN</a>
   </div>
 
   <div class="card">
-    <div class="icon">🌍</div>
+    <div class="emoji">🌍</div>
     <h2>Alpi World</h2>
-    <p>Entdecke eine eigene Spielwelt.</p>
-    <a href="world.html">SPIELEN</a>
+    <p>Erkunde deine eigene Welt!</p>
+    <a class="play" href="world.html">SPIELEN</a>
+  </div>
+
+  <div class="card">
+    <div class="emoji">🏓</div>
+    <h2>Alpi Tischtennis</h2>
+    <p>Spiele gegen den Roboter und gewinne 5 Punkte!</p>
+    <a class="play" href="pingpong.html">SPIELEN</a>
   </div>
 
 </div>
 
 <footer>
-  © 2026 Alpi Games
+  <p>© ALPI GAMES</p>
 </footer>
 
 </body>
