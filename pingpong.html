@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alpi Tischtennis</title>
+<style>
+body{
+  background:#101827;color:white;text-align:center;
+  font-family:Arial;margin:0;padding:12px;
+}
+canvas{
+  width:min(95vw,600px);
+  background:#087c54;border:4px solid white;
+  border-radius:8px;
+}
+button{
+  padding:13px 20px;margin:6px;border:0;
+  border-radius:10px;background:#2563eb;
+  color:white;font-size:18px;
+  touch-action:none;
+}
+</style>
+</head>
+<body>
+
+<h1>🏓 ALPI TISCHTENNIS</h1>
+<h2 id="score">0 : 0</h2>
+<canvas id="c" width="600" height="400"></canvas>
+<p>Steuerung: ← → oder A / D</p>
+<button id="left">⬅️</button>
+<button id="right">➡️</button>
+<button onclick="restart()">NEUSTART</button>
+
+<script>
+const c=document.getElementById("c");
+const ctx=c.getContext("2d");
+
+let player,robot,b,scoreP,scoreR,keys,playing;
+let moveLeft=false,moveRight=false;
+
+function restart(){
+  player={x:250};
+  robot={x:250};
+  b={x:300,y:200,vx:3,vy:4};
+  scoreP=0;
+  scoreR=0;
+  keys={};
+  playing=true;
+  updateScore();
+}
+
+function updateScore(){
+  document.getElementById("score").textContent=
+  scoreP+" : "+scoreR;
+}
+
+document.addEventListener("keydown",e=>{
+  keys[e.key]=true;
+});
+document.addEventListener("keyup",e=>{
+  keys[e.key]=false;
+});
+
+function buttonControl(id,which){
+  const btn=document.getElementById(id);
+  btn.addEventListener("pointerdown",e=>{
+    e.preventDefault();
+    which(true);
+  });
+  btn.addEventListener("pointerup",e=>{
+    e.preventDefault();
+    which(false);
+  });
+  btn.addEventListener("pointerleave",()=>{
+    which(false);
+  });
+  btn.addEventListener("pointercancel",()=>{
+    which(false);
+  });
+}
+
+buttonControl("left",v=>moveLeft=v);
+buttonControl("right",v=>moveRight=v);
+
+function drawTable(){
+  ctx.fillStyle="#087c54";
+  ctx.fillRect(0,0,600,400);
+
+  ctx.strokeStyle="white";
+  ctx.lineWidth=4;
+  ctx.strokeRect(10,10,580,380);
+
+  ctx.beginPath();
+  ctx.moveTo(300,10);
+  ctx.lineTo(300,390);
+  ctx.stroke();
+
+  ctx.setLineDash([10,8]);
+  ctx.beginPath();
+  ctx.moveTo(10,200);
+  ctx.lineTo(590,200);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function drawPaddles(){
+  // Roboter oben
+  ctx.fillStyle="#ff4444";
+  ctx.fillRect(robot.x,20,100,15);
+
+  // Spieler unten
+  ctx.fillStyle="#00aaff";
+  ctx.fillRect(player.x,365,100,15);
+
+  // Roboterkopf
+  ctx.fillStyle="#ddd";
+  ctx.fillRect(robot.x+35,0,30,20);
+  ctx.fillStyle="#222";
+  ctx.fillRect(robot.x+40,5,6,6);
+  ctx.fillRect(robot.x+54,5,6,6);
+}
+
+function drawBall(){
+  ctx.fillStyle="white";
+  ctx.beginPath();
+  ctx.arc(b.x,b.y,10,0,Math.PI*2);
+  ctx.fill();
+}
+
+function resetBall(dir){
+  if(scoreP>=5||scoreR>=5){
+    playing=false;
+    return;
+  }
+  b={
+    x:300,y:200,
+    vx:3*dir,
+    vy:dir===1?4:-4
+  };
+}
+
+function update(){
+  if(!playing)return;
+
+  // Spielersteuerung
+  if(keys["ArrowLeft"]||keys["a"]||keys["A"]||moveLeft)
+    player.x-=7;
+  if(keys["ArrowRight"]||keys["d"]||keys["D"]||moveRight)
+    player.x+=7;
+
+  player.x=Math.max(10,Math.min(490,player.x));
+
+  // Roboter
+  let robotTarget=b.x-50;
+  if(robot.x+50<robotTarget)
+    robot.x+=4;
+  else if(robot.x+50>robotTarget)
+    robot.x-=4;
+
+  robot.x=Math.max(10,Math.min(490,robot.x));
+
+  // Ball
+  b.x+=b.vx;
+  b.y+=b.vy;
+
+  // Seitenwände
+  if(b.x<20||b.x>580)b.vx*=-1;
+
+  // Roboter trifft Ball
+  if(b.vy<0&&b.y<=35&&b.x>=robot.x&&b.x<=robot.x+100){
+    b.vy=Math.abs(b.vy);
+    b.vx+=(b.x-(robot.x+50))*0.06;
+  }
+
+  // Spieler trifft Ball
+  if(b.vy>0&&b.y>=355&&b.x>=player.x&&b.x<=player.x+100){
+    b.vy=-Math.abs(b.vy);
+    b.vx+=(b.x-(player.x+50))*0.06;
+  }
+
+  // Punkt für Spieler
+  if(b.y<0){
+    scoreP++;
+    updateScore();
+    resetBall(1);
+  }
+
+  // Punkt für Roboter
+  if(b.y>400){
+    scoreR++;
+    updateScore();
+    resetBall(-1);
+  }
+}
+
+function draw(){
+  drawTable();
+  drawPaddles();
+  drawBall();
+
+  if(!playing){
+    ctx.fillStyle="rgba(0,0,0,0.7)";
+    ctx.fillRect(70,130,460,140);
+    ctx.fillStyle="white";
+    ctx.textAlign="center";
+    ctx.font="32px Arial";
+    ctx.fillText(scoreP>=5?"DU HAST GEWONNEN!":"ROBOTER GEWINNT!",300,190);
+    ctx.font="22px Arial";
+    ctx.fillText("Drücke NEUSTART",300,230);
+  }
+}
+
+function loop(){
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+restart();
+loop();
+</script>
+</body>
+</html>
