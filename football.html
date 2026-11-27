@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpi Football</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101522;color:white;font-family:Arial;text-align:center}
+header{padding:15px;background:#171e35}
+h1{margin:5px;color:#45e77b}
+canvas{display:block;width:min(100%,600px);margin:10px auto;background:#228c46;border:3px solid white;border-radius:12px}
+button{background:#2868ff;color:white;border:0;border-radius:12px;padding:14px;margin:5px;font-weight:bold;font-size:16px}
+.controls{max-width:350px;margin:auto}
+.pad{display:grid;grid-template-columns:repeat(3,70px);justify-content:center;gap:5px}
+.pad button{height:60px;font-size:24px}
+#shoot{background:#ff6b20;width:170px}
+#msg{padding:10px}
+</style>
+</head>
+<body>
+<header>
+<h1>⚽ ALPI FOOTBALL</h1>
+<p>Schieße Tore und besiege den Gegner!</p>
+</header>
+
+<canvas id="game" width="600" height="800"></canvas>
+
+<div id="msg">Drücke START, um zu spielen!</div>
+<button onclick="start()">START / NEUSTART</button>
+
+<div class="controls">
+<div class="pad">
+<div></div><button id="up">⬆️</button><div></div>
+<button id="left">⬅️</button><button id="down">⬇️</button><button id="right">➡️</button>
+</div>
+<button id="shoot">⚽ SCHIESSEN</button>
+</div>
+
+<p>PC: WASD oder Pfeiltasten | Leertaste = Schuss</p>
+<button onclick="location.href='index.html'">🏠 ZUR STARTSEITE</button>
+
+<script>
+const c=document.getElementById("game");
+const ctx=c.getContext("2d");
+const msg=document.getElementById("msg");
+
+let p={x:300,y:650,r:19};
+let e={x:300,y:180,r:20};
+let b={x:300,y:400,r:12,vx:0,vy:0};
+let keys={};
+let score=0,enemyScore=0,playing=false;
+let last=0;
+
+function start(){
+ p={x:300,y:650,r:19};
+ e={x:300,y:180,r:20};
+ b={x:300,y:400,r:12,vx:0,vy:0};
+ score=0;enemyScore=0;playing=true;
+ msg.textContent="Spiel läuft!";
+ last=0;
+ requestAnimationFrame(loop);
+}
+
+function field(){
+ ctx.fillStyle="#238b45";ctx.fillRect(0,0,600,800);
+ for(let i=0;i<8;i++){
+  ctx.fillStyle=i%2?"#278f48":"#238b45";
+  ctx.fillRect(0,i*100,600,100);
+ }
+ ctx.strokeStyle="white";ctx.lineWidth=4;
+ ctx.strokeRect(20,20,560,760);
+ ctx.beginPath();ctx.moveTo(20,400);ctx.lineTo(580,400);ctx.stroke();
+ ctx.beginPath();ctx.arc(300,400,80,0,Math.PI*2);ctx.stroke();
+ ctx.strokeRect(150,20,300,120);
+ ctx.strokeRect(150,660,300,120);
+ ctx.strokeRect(230,20,140,60);
+ ctx.strokeRect(230,720,140,60);
+ ctx.fillStyle="#fff";ctx.fillRect(230,0,140,12);
+ ctx.fillRect(230,788,140,12);
+ ctx.fillStyle="white";ctx.font="bold 24px Arial";
+ ctx.fillText(" "+score+"  :  "+enemyScore+" ",250,30);
+}
+
+function player(x,y,color,label){
+ ctx.fillStyle=color;
+ ctx.beginPath();ctx.arc(x,y,20,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle="white";ctx.lineWidth=3;
+ ctx.stroke();
+ ctx.fillStyle="white";ctx.font="bold 14px Arial";
+ ctx.textAlign="center";ctx.fillText(label,x,y+5);
+}
+
+function drawBall(){
+ ctx.fillStyle="white";
+ ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle="#222";ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle="#222";
+ ctx.beginPath();ctx.arc(b.x,b.y,4,0,Math.PI*2);ctx.fill();
+}
+
+function kick(){
+ if(!playing)return;
+ let dx=b.x-p.x,dy=b.y-p.y;
+ let dist=Math.hypot(dx,dy);
+ if(dist<65){
+  if(dist<1){dx=0;dy=-1;dist=1;}
+  b.vx=dx/dist*11;
+  b.vy=dy/dist*11;
+ }
+}
+
+function resetBall(){
+ b.x=300;b.y=400;b.vx=0;b.vy=0;
+ p.x=300;p.y=650;e.x=300;e.y=180;
+}
+
+function loop(t){
+ if(!playing)return;
+ let dt=Math.min((t-last)/16.67,2)||1;
+ last=t;
+
+ if(keys.ArrowUp||keys.w)p.y-=5*dt;
+ if(keys.ArrowDown||keys.s)p.y+=5*dt;
+ if(keys.ArrowLeft||keys.a)p.x-=5*dt;
+ if(keys.ArrowRight||keys.d)p.x+=5*dt;
+
+ p.x=Math.max(40,Math.min(560,p.x));
+ p.y=Math.max(40,Math.min(760,p.y));
+
+ // Gegner verfolgt den Ball
+ let dx=b.x-e.x,dy=b.y-e.y;
+ let d=Math.hypot(dx,dy)||1;
+ e.x+=dx/d*2.5*dt;
+ e.y+=dy/d*2.5*dt;
+
+ // Gegner versucht den Ball wegzuschießen
+ if(d<40){
+  b.vx=(b.x-e.x)/d*6;
+  b.vy=(b.y-e.y)/d*6+3;
+ }
+
+ // Ballbewegung
+ b.x+=b.vx*dt;b.y+=b.vy*dt;
+ b.vx*=Math.pow(.985,dt);
+ b.vy*=Math.pow(.985,dt);
+
+ // Seitenbegrenzung
+ if(b.x<30){b.x=30;b.vx=Math.abs(b.vx);}
+ if(b.x>570){b.x=570;b.vx=-Math.abs(b.vx);}
+
+ // Tor unten
+ if(b.y>790 && b.x>230 && b.x<370){
+  score++;resetBall();
+ }
+ // Tor oben
+ else if(b.y<10 && b.x>230 && b.x<370){
+  enemyScore++;resetBall();
+ }
+ else{
+  if(b.y<30){b.y=30;b.vy=Math.abs(b.vy);}
+  if(b.y>770){b.y=770;b.vy=-Math.abs(b.vy);}
+ }
+
+ // Spieler schiebt Ball
+ let pd=Math.hypot(b.x-p.x,b.y-p.y);
+ if(pd< p.r+b.r){
+  let nx=(b.x-p.x)/(pd||1),ny=(b.y-p.y)/(pd||1);
+  b.x=p.x+nx*(p.r+b.r);
+  b.y=p.y+ny*(p.r+b.r);
+  b.vx+=nx*1.2;b.vy+=ny*1.2;
+ }
+
+ field();
+ player(p.x,p.y,"#2674ff","P");
+ player(e.x,e.y,"#ff4242","G");
+ drawBall();
+ msg.textContent="Dein Spielstand: "+score+" : "+enemyScore;
+ requestAnimationFrame(loop);
+}
+
+window.addEventListener("keydown",ev=>{
+ let k=ev.key.toLowerCase();
+ keys[k]=true;
+ if(k===" "){ev.preventDefault();kick();}
+});
+window.addEventListener("keyup",ev=>keys[ev.key.toLowerCase()]=false);
+
+function bind(id,key){
+ const el=document.getElementById(id);
+ el.addEventListener("pointerdown",ev=>{
+  ev.preventDefault();keys[key]=true;
+ });
+ ["pointerup","pointerleave","pointercancel"].forEach(event=>{
+  el.addEventListener(event,()=>keys[key]=false);
+ });
+}
+bind("up","w");bind("down","s");bind("left","a");bind("right","d");
+
+document.getElementById("shoot").addEventListener("pointerdown",ev=>{
+ ev.preventDefault();kick();
+});
+</script>
+</body>
+</html>
