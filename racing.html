@@ -2,192 +2,107 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Alpi Racing</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpi Games</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#111827;color:white;font-family:Arial;text-align:center}
-header{background:#1b2435;padding:12px}
-h1{color:#ffb52e;margin:5px}
-canvas{display:block;width:min(100%,500px);margin:10px auto;border:3px solid white;border-radius:12px;background:#333}
-button{border:0;border-radius:12px;background:#ff8c20;color:white;font-weight:bold;font-size:20px;padding:14px;margin:5px;touch-action:none}
-.pad{display:grid;grid-template-columns:80px 80px 80px;justify-content:center;gap:5px}
-.pad button{height:65px}
-#start{background:#19bd65}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:linear-gradient(135deg,#10102b,#19194a,#32105c);
+  color:white;
+  min-height:100vh;
+}
+header{
+  padding:35px 20px;
+  text-align:center;
+  background:linear-gradient(90deg,#6a00ff,#007bff);
+  box-shadow:0 0 25px #5c00ff;
+}
+header h1{font-size:45px;margin:0}
+header p{font-size:18px}
+main{max-width:1000px;margin:auto;padding:25px}
+h2{text-align:center;margin:35px 0 20px}
+.games{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:20px;
+}
+.game{
+  background:#242451;
+  border:2px solid #4949a5;
+  border-radius:20px;
+  padding:25px;
+  text-align:center;
+  transition:.2s;
+}
+.game:hover{
+  transform:translateY(-5px);
+  box-shadow:0 0 20px #695cff;
+}
+.icon{font-size:65px}
+.game h3{font-size:24px}
+.game p{color:#d0d0e8;min-height:45px}
+.play{
+  display:inline-block;
+  padding:13px 22px;
+  border-radius:12px;
+  background:#7c3cff;
+  color:white;
+  text-decoration:none;
+  font-weight:bold;
+  margin-top:10px;
+}
+.play:hover{background:#a16aff}
+footer{text-align:center;padding:30px;color:#aaa}
 </style>
 </head>
 <body>
+
 <header>
-<h1>🏎️ ALPI RACING</h1>
-<p>Rase durch die Strecke und weiche Autos aus!</p>
+  <h1>🎮 ALPI GAMES</h1>
+  <p>Deine Spiele. Deine Welt.</p>
 </header>
 
-<canvas id="c" width="500" height="700"></canvas>
-<div id="info">Drücke START!</div>
-<button id="start" onclick="start()">START / NEUSTART</button>
+<main>
+  <h2>🕹️ Spiele auswählen</h2>
 
-<div class="pad">
-<div></div><button id="up">⬆️</button><div></div>
-<button id="left">⬅️</button><button id="down">⬇️</button><button id="right">➡️</button>
-</div>
+  <div class="games">
 
-<p>PC: Pfeiltasten oder WASD</p>
-<button onclick="location.href='index.html'">🏠 STARTSEITE</button>
+    <div class="game">
+      <div class="icon">🟪</div>
+      <h3>Geometry Dash</h3>
+      <p>Springe über Hindernisse und schaffe neue Rekorde!</p>
+      <a class="play" href="geometry.html">SPIELEN</a>
+    </div>
 
-<script>
-const c=document.getElementById("c");
-const ctx=c.getContext("2d");
-const info=document.getElementById("info");
+    <div class="game">
+      <div class="icon">⚽</div>
+      <h3>Alpi Football</h3>
+      <p>Schieße Tore und spiele auf deinem eigenen Fußballfeld!</p>
+      <a class="play" href="football.html">SPIELEN</a>
+    </div>
 
-let player={x:250,y:570,w:42,h:75};
-let cars=[];
-let keys={};
-let score=0,speed=5,playing=false,roadOffset=0;
-let last=0,spawn=0;
+    <div class="game">
+      <div class="icon">🏎️</div>
+      <h3>Alpi Racing</h3>
+      <p>Rase durch die Strecke und weiche Gegnern aus!</p>
+      <a class="play" href="racing.html">SPIELEN</a>
+    </div>
 
-function start(){
- player={x:250,y:570,w:42,h:75};
- cars=[];
- score=0;
- speed=5;
- roadOffset=0;
- spawn=0;
- playing=true;
- last=0;
- info.textContent="Rennen läuft!";
- requestAnimationFrame(loop);
-}
+    <div class="game">
+      <div class="icon">🌍</div>
+      <h3>Alpi World</h3>
+      <p>Entdecke Häuser, Wege, Bäume und deine eigene Welt!</p>
+      <a class="play" href="world.html">SPIELEN</a>
+    </div>
 
-function road(){
- ctx.fillStyle="#28753a";
- ctx.fillRect(0,0,500,700);
+  </div>
+</main>
 
- // Straße
- ctx.fillStyle="#393939";
- ctx.fillRect(70,0,360,700);
+<footer>
+  © 2026 Alpi Games | Alle Spiele an einem Ort
+</footer>
 
- // Straßenränder
- ctx.fillStyle="white";
- ctx.fillRect(70,0,8,700);
- ctx.fillRect(422,0,8,700);
-
- // Mittellinie
- ctx.fillStyle="#ffdc40";
- for(let y=-100;y<800;y+=140){
-  ctx.fillRect(245,y+roadOffset,10,70);
- }
-
- // Randstreifen
- ctx.fillStyle="#e9e9e9";
- for(let y=-100;y<800;y+=80){
-  ctx.fillRect(55,y+roadOffset,15,40);
-  ctx.fillRect(430,y+roadOffset,15,40);
- }
-
- ctx.fillStyle="white";
- ctx.font="bold 22px Arial";
- ctx.fillText("Punkte: "+score,15,30);
-}
-
-function drawCar(x,y,color){
- ctx.fillStyle=color;
- ctx.fillRect(x,y,42,75);
-
- // Fenster
- ctx.fillStyle="#bce9ff";
- ctx.fillRect(x+6,y+12,30,18);
- ctx.fillRect(x+6,y+43,30,15);
-
- // Räder
- ctx.fillStyle="#111";
- ctx.fillRect(x-5,y+10,5,18);
- ctx.fillRect(x+42,y+10,5,18);
- ctx.fillRect(x-5,y+48,5,18);
- ctx.fillRect(x+42,y+48,5,18);
-
- // Lichter
- ctx.fillStyle="#fff";
- ctx.fillRect(x+4,y,8,5);
- ctx.fillRect(x+30,y,8,5);
-}
-
-function collision(a,b){
- return a.x<b.x+b.w&&
- a.x+a.w>b.x&&
- a.y<b.y+b.h&&
- a.y+a.h>b.y;
-}
-
-function loop(t){
- if(!playing)return;
- let dt=Math.min((t-last)/16.67,2)||1;
- last=t;
-
- roadOffset+=speed*dt;
- if(roadOffset>140)roadOffset=0;
-
- // Bewegung
- if(keys.left||keys.a)player.x-=6*dt;
- if(keys.right||keys.d)player.x+=6*dt;
- if(keys.up||keys.w)speed=Math.min(9,speed+.06*dt);
- if(keys.down||keys.s)speed=Math.max(3,speed-.1*dt);
-
- player.x=Math.max(80,Math.min(378,player.x));
-
- // Gegner
- spawn+=dt;
- if(spawn>65){
-  spawn=0;
-  let lane=[105,180,270,350];
-  let x=lane[Math.floor(Math.random()*lane.length)];
-  cars.push({x,y:-100,w:42,h:75,color:["#ff4444","#287bff","#ffdb37","#9a44ff"][Math.floor(Math.random()*4)]});
- }
-
- for(let car of cars){
-  car.y+=(speed+2)*dt;
- }
-
- cars=cars.filter(car=>car.y<800);
-
- // Kollision
- for(let car of cars){
-  if(collision(player,car)){
-   playing=false;
-   info.textContent="💥 Unfall! Deine Punkte: "+score+" – Drücke START!";
-  }
- }
-
- if(!playing){
-  road();
-  cars.forEach(car=>drawCar(car.x,car.y,car.color));
-  drawCar(player.x,player.y,"#18d4e8");
-  return;
- }
-
- score+=Math.floor(dt);
- road();
- cars.forEach(car=>drawCar(car.x,car.y,car.color));
- drawCar(player.x,player.y,"#18d4e8");
-
- info.textContent="🏎️ Rennen | Punkte: "+score;
- requestAnimationFrame(loop);
-}
-
-window.addEventListener("keydown",e=>{
- let k=e.key.toLowerCase();
- keys[k]=true;
- if(["arrowup","arrowdown","arrowleft","arrowright"].includes(k))e.preventDefault();
-});
-window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
-
-function bind(id,key){
- const el=document.getElementById(id);
- el.addEventListener("pointerdown",e=>{
-  e.preventDefault();keys[key]=true;
- });
- ["pointerup","pointercancel","pointerleave"].forEach(event=>{
-  el.addEventListener(event,()=>keys[key]=false);
- });
-}
-bind("up","up");bind("down","down");bind("left","left");bind("right","right");
-</script>
+</body>
+</html>
