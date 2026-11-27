@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alpi World</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#142018;color:white;font-family:Arial;text-align:center}
+header{background:#182b21;padding:12px}
+h1{color:#65ff9a;margin:5px}
+canvas{display:block;width:min(100%,900px);margin:10px auto;border:3px solid white;border-radius:10px;background:#67b84e}
+button{border:0;border-radius:12px;background:#2678ff;color:white;font-weight:bold;font-size:20px;padding:12px;margin:4px;touch-action:none}
+.pad{display:grid;grid-template-columns:70px 70px 70px;justify-content:center;gap:4px}
+.pad button{height:65px}
+.info{padding:10px}
+</style>
+</head>
+<body>
+<header>
+<h1>🌍 ALPI WORLD</h1>
+<p>Erkunde deine eigene Welt!</p>
+</header>
+
+<canvas id="c" width="900" height="600"></canvas>
+<div class="info" id="info">Bewege dich mit WASD oder den Pfeiltasten!</div>
+
+<div class="pad">
+<div></div><button id="up">⬆️</button><div></div>
+<button id="left">⬅️</button><button id="down">⬇️</button><button id="right">➡️</button>
+</div>
+
+<p>PC: WASD / Pfeiltasten</p>
+<button onclick="location.href='index.html'">🏠 ZUR STARTSEITE</button>
+
+<script>
+const c=document.getElementById("c");
+const ctx=c.getContext("2d");
+const info=document.getElementById("info");
+
+const W=2400,H=1800;
+let player={x:1200,y:900};
+let keys={};
+let speed=4;
+let camera={x:0,y:0};
+
+let trees=[];
+let houses=[];
+
+// Bäume
+for(let i=0;i<130;i++){
+ let x=100+Math.random()*(W-200);
+ let y=100+Math.random()*(H-200);
+ trees.push({x,y});
+}
+
+// Häuser
+houses=[
+ {x:400,y:400,w:180,h:140,color:"#d86b48"},
+ {x:1700,y:300,w:190,h:150,color:"#e5c54a"},
+ {x:700,y:1300,w:200,h:150,color:"#8e71dd"},
+ {x:1850,y:1250,w:180,h:140,color:"#e28bba"},
+ {x:1200,y:600,w:180,h:140,color:"#eeeeee"}
+];
+
+// Wege
+function drawRoad(){
+ ctx.fillStyle="#c5ad78";
+ ctx.fillRect(0,840,W,120);
+ ctx.fillRect(1100,0,120, H);
+ ctx.fillRect(400,400,1200,80);
+ ctx.fillRect(700,1250,1000,80);
+}
+
+function drawTree(x,y){
+ ctx.fillStyle="#63432b";
+ ctx.fillRect(x-7,y+10,14,25);
+ ctx.fillStyle="#176b34";
+ ctx.beginPath();ctx.arc(x,y,28,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#278a40";
+ ctx.beginPath();ctx.arc(x-12,y-12,18,0,Math.PI*2);ctx.fill();
+}
+
+function drawHouse(h){
+ ctx.fillStyle="#aa4934";
+ ctx.fillRect(h.x-10,h.y-25,h.w+20,45);
+ ctx.fillStyle=h.color;
+ ctx.fillRect(h.x,h.y,h.w,h.h);
+ ctx.fillStyle="#62412c";
+ ctx.fillRect(h.x+h.w/2-20,h.y+h.h-55,40,55);
+ ctx.fillStyle="#a5d9ff";
+ ctx.fillRect(h.x+25,h.y+35,45,40);
+ ctx.fillRect(h.x+h.w-70,h.y+35,45,40);
+ ctx.strokeStyle="#fff";
+ ctx.lineWidth=3;
+ ctx.strokeRect(h.x+25,h.y+35,45,40);
+ ctx.strokeRect(h.x+h.w-70,h.y+35,45,40);
+}
+
+function drawPlayer(){
+ ctx.fillStyle="#2674ff";
+ ctx.beginPath();
+ ctx.arc(player.x,player.y,18,0,Math.PI*2);
+ ctx.fill();
+ ctx.strokeStyle="white";ctx.lineWidth=3;ctx.stroke();
+ ctx.fillStyle="white";ctx.font="bold 14px Arial";
+ ctx.textAlign="center";ctx.fillText("DU",player.x,player.y+5);
+}
+
+function loop(){
+ // Kamera
+ camera.x=Math.max(0,Math.min(W-c.width,player.x-c.width/2));
+ camera.y=Math.max(0,Math.min(H-c.height,player.y-c.height/2));
+
+ ctx.clearRect(0,0,c.width,c.height);
+ ctx.save();
+ ctx.translate(-camera.x,-camera.y);
+
+ // Gras
+ ctx.fillStyle="#67b84e";
+ ctx.fillRect(0,0,W,H);
+
+ // Grasmuster
+ for(let x=0;x<W;x+=100){
+  for(let y=0;y<H;y+=100){
+   ctx.fillStyle=((x+y)%200===0)?"#70c356":"#67b84e";
+   ctx.fillRect(x,y,50,50);
+  }
+ }
+
+ drawRoad();
+
+ // Kleine Blumen
+ for(let i=0;i<100;i++){
+  let x=(i*173)%W,y=(i*241)%H;
+  ctx.fillStyle=i%2?"#ffeb60":"#ffffff";
+  ctx.fillRect(x,y,5,5);
+ }
+
+ trees.forEach(t=>drawTree(t.x,t.y));
+ houses.forEach(drawHouse);
+ drawPlayer();
+
+ ctx.restore();
+
+ if(player.x>1100&&player.x<1250&&player.y>820&&player.y<980)
+ info.textContent="Du bist auf dem großen Hauptweg!";
+ else
+ info.textContent="Alpi World | Position: "+Math.round(player.x)+", "+Math.round(player.y);
+
+ requestAnimationFrame(loop);
+}
+
+function move(){
+ if(keys.up)player.y-=speed;
+ if(keys.down)player.y+=speed;
+ if(keys.left)player.x-=speed;
+ if(keys.right)player.x+=speed;
+
+ player.x=Math.max(25,Math.min(W-25,player.x));
+ player.y=Math.max(25,Math.min(H-25,player.y));
+}
+
+function frame(){
+ move();
+ loopOnce();
+}
+
+function loopOnce(){
+ // Bewegung wird in der Hauptschleife erledigt
+}
+
+let running=true;
+function gameLoop(){
+ if(!running)return;
+ move();
+ camera.x=Math.max(0,Math.min(W-c.width,player.x-c.width/2));
+ camera.y=Math.max(0,Math.min(H-c.height,player.y-c.height/2));
+ drawWorld();
+ requestAnimationFrame(gameLoop);
+}
+
+function drawWorld(){
+ ctx.clearRect(0,0,c.width,c.height);
+ ctx.save();
+ ctx.translate(-camera.x,-camera.y);
+ ctx.fillStyle="#67b84e";ctx.fillRect(0,0,W,H);
+ for(let x=0;x<W;x+=100){
+  for(let y=0;y<H;y+=100){
+   ctx.fillStyle=((x+y)%200===0)?"#70c356":"#67b84e";
+   ctx.fillRect(x,y,50,50);
+  }
+ }
+ drawRoad();
+ for(let i=0;i<100;i++){
+  let x=(i*173)%W,y=(i*241)%H;
+  ctx.fillStyle=i%2?"#ffeb60":"#ffffff";
+  ctx.fillRect(x,y,5,5);
+ }
+ trees.forEach(t=>drawTree(t.x,t.y));
+ houses.forEach(drawHouse);
+ drawPlayer();
+ ctx.restore();
+ info.textContent="🌍 ALPI WORLD | "+Math.round(player.x)+", "+Math.round(player.y);
+}
+
+window.addEventListener("keydown",e=>{
+ let k=e.key.toLowerCase();
+ if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();
+ if(k==="arrowup"||k==="w")keys.up=true;
+ if(k==="arrowdown"||k==="s")keys.down=true;
+ if(k==="arrowleft"||k==="a")keys.left=true;
+ if(k==="arrowright"||k==="d")keys.right=true;
+});
+window.addEventListener("keyup",e=>{
+ let k=e.key.toLowerCase();
+ if(k==="arrowup"||k==="w")keys.up=false;
+ if(k==="arrowdown"||k==="s")keys.down=false;
+ if(k==="arrowleft"||k==="a")keys.left=false;
+ if(k==="arrowright"||k==="d")keys.right=false;
+});
+
+function bind(id,key){
+ const el=document.getElementById(id);
+ el.addEventListener("pointerdown",e=>{
+  e.preventDefault();keys[key]=true;
+ });
+ ["pointerup","pointercancel","pointerleave"].forEach(event=>{
+  el.addEventListener(event,()=>keys[key]=false);
+ });
+}
+bind("up","up");bind("down","down");bind("left","left");bind("right","right");
+
+gameLoop();
+</script>
+</body>
+</html>
