@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALPI BATTLE ROYALE</title>
+<style>
+body {
+  margin:0;
+  background:#10182b;
+  color:white;
+  font-family:Arial,sans-serif;
+  text-align:center;
+}
+h1 {color:#ffd54a;}
+canvas {
+  background:#77bd65;
+  border:3px solid white;
+  border-radius:12px;
+  max-width:96vw;
+}
+button {
+  padding:12px 20px;
+  margin:5px;
+  border:0;
+  border-radius:10px;
+  background:#6554ff;
+  color:white;
+  font-size:17px;
+}
+</style>
+</head>
+<body>
+
+<h1>🏝️ ALPI BATTLE ROYALE</h1>
+<p>Überlebe auf der Insel und tagge die Gegner mit Farbballons!</p>
+<p id="info">Lade Spiel...</p>
+<canvas id="game" width="800" height="600"></canvas>
+<div>
+<button onclick="move('left')">⬅️</button>
+<button onclick="move('up')">⬆️</button>
+<button onclick="move('down')">⬇️</button>
+<button onclick="move('right')">➡️</button>
+<button onclick="tag()">🎨 TAG</button>
+<button onclick="restart()">🔄 Neustart</button>
+</div>
+<p>WASD / Pfeile = Bewegung | Leertaste = Farbballon</p>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+let player,bots,balls,zone,gameOver,score;
+let keys={};
+let lastTag=0;
+
+function restart(){
+  player={x:400,y:300,r:13,hp:100};
+  bots=[];
+  balls=[];
+  zone={x:400,y:300,r:280};
+  gameOver=false;
+  score=0;
+
+  for(let i=0;i<7;i++){
+    bots.push({
+      x:80+Math.random()*640,
+      y:80+Math.random()*440,
+      r:12,
+      hp:2,
+      speed:0.6+Math.random()*0.5,
+      color:["#ff7979","#ffb347","#d77cff","#63e5ff"][i%4]
+    });
+  }
+}
+
+function move(dir){
+  if(dir==="left") player.x-=20;
+  if(dir==="right") player.x+=20;
+  if(dir==="up") player.y-=20;
+  if(dir==="down") player.y+=20;
+  bounds();
+}
+
+function bounds(){
+  player.x=Math.max(15,Math.min(785,player.x));
+  player.y=Math.max(15,Math.min(585,player.y));
+}
+
+function tag(){
+  if(gameOver)return;
+  if(Date.now()-lastTag<350)return;
+  lastTag=Date.now();
+
+  let nearest=null;
+  let distance=160;
+
+  for(let b of bots){
+    let d=Math.hypot(b.x-player.x,b.y-player.y);
+    if(d<distance){
+      distance=d;
+      nearest=b;
+    }
+  }
+
+  if(nearest){
+    nearest.hp--;
+    if(nearest.hp<=0){
+      bots.splice(bots.indexOf(nearest),1);
+      score++;
+    }
+  }
+}
+
+document.addEventListener("keydown",e=>{
+  keys[e.key.toLowerCase()]=true;
+  if(e.code==="Space"){
+    e.preventDefault();
+    tag();
+  }
+});
+document.addEventListener("keyup",e=>{
+  keys[e.key.toLowerCase()]=false;
+});
+
+function update(){
+  if(gameOver)return;
+
+  if(keys["a"]||keys["arrowleft"])player.x-=3;
+  if(keys["d"]||keys["arrowright"])player.x+=3;
+  if(keys["w"]||keys["arrowup"])player.y-=3;
+  if(keys["s"]||keys["arrowdown"])player.y+=3;
+  bounds();
+
+  // Bots laufen in Richtung Spieler
+  for(let b of bots){
+    let dx=player.x-b.x;
+    let dy=player.y-b.y;
+    let d=Math.hypot(dx,dy)||1;
+    b.x+=(dx/d)*b.speed;
+    b.y+=(dy/d)*b.speed;
+
+    if(d<player.r+b.r+1){
+      player.hp-=0.08;
+    }
+  }
+
+  // Schrumpfende Zone
+  zone.r-=0.015;
+  if(zone.r<90)zone.r=90;
+
+  if(Math.hypot(player.x-zone.x,player.y-zone.y)>zone.r){
+    player.hp-=0.15;
+  }
+
+  if(player.hp<=0){
+    player.hp=0;
+    gameOver=true;
+  }
+
+  if(bots.length===0){
+    gameOver=true;
+  }
+}
+
+function draw(){
+  ctx.clearRect(0,0,800,600);
+
+  // Insel
+  ctx.fillStyle="#77bd65";
+  ctx.fillRect(0,0,800,600);
+
+  // Wege
+  ctx.fillStyle="#d6c18a";
+  ctx.fillRect(0,275,800,50);
+  ctx.fillRect(375,0,50,600);
+
+  // Häuser
+  drawHouse(120,100);
+  drawHouse(600,110);
+  drawHouse(150,430);
+  drawHouse(600,420);
+
+  // Bäume
+  for(let i=0;i<30;i++){
+    let x=(i*127+40)%780;
+    let y=(i*97+60)%580;
+    drawTree(x,y);
+  }
+
+  // Zone
+  ctx.beginPath();
+  ctx.arc(zone.x,zone.y,zone.r,0,Math.PI*2);
+  ctx.strokeStyle="#65dfff";
+  ctx.lineWidth=5;
+  ctx.stroke();
+
+  // Außenzone abdunkeln
+  ctx.fillStyle="rgba(50,100,255,0.12)";
+  ctx.fillRect(0,0,800,600);
+
+  // Bots
+  for(let b of bots){
+    ctx.fillStyle=b.color;
+    ctx.beginPath();
+    ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+    ctx.fill();
+
+    ctx.fillStyle="white";
+    ctx.fillRect(b.x-10,b.y-22,20,4);
+    ctx.fillStyle="#ff5555";
+    ctx.fillRect(b.x-10,b.y-22,20*(b.hp/2),4);
+  }
+
+  // Spieler
+  ctx.fillStyle="#287bff";
+  ctx.beginPath();
+  ctx.arc(player.x,player.y,player.r,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.strokeStyle="white";
+  ctx.lineWidth=2;
+  ctx.stroke();
+
+  // HUD
+  ctx.fillStyle="white";
+  ctx.font="20px Arial";
+  ctx.fillText("❤️ "+Math.round(player.hp),20,30);
+  ctx.fillText("🏆 "+score,20,55);
+  ctx.fillText("🤖 "+bots.length,20,80);
+
+  if(gameOver){
+    ctx.fillStyle="rgba(0,0,0,0.7)";
+    ctx.fillRect(0,0,800,600);
+    ctx.fillStyle="white";
+    ctx.font="40px Arial";
+    ctx.textAlign="center";
+
+    if(bots.length===0 && player.hp>0){
+      ctx.fillText("🏆 INSELSIEGER!",400,270);
+    }else{
+      ctx.fillText("SPIEL VORBEI!",400,270);
+    }
+
+    ctx.font="25px Arial";
+    ctx.fillText("Punkte: "+score,400,320);
+    ctx.fillText("Neustart drücken!",400,370);
+    ctx.textAlign="left";
+  }
+}
+
+function drawHouse(x,y){
+  ctx.fillStyle="#e9d8a6";
+  ctx.fillRect(x,y,70,55);
+  ctx.fillStyle="#c65b45";
+  ctx.beginPath();
+  ctx.moveTo(x-8,y);
+  ctx.lineTo(x+35,y-30);
+  ctx.lineTo(x+78,y);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle="#6b4935";
+  ctx.fillRect(x+27,y+25,16,30);
+}
+
+function drawTree(x,y){
+  ctx.fillStyle="#76502e";
+  ctx.fillRect(x-4,y,8,14);
+  ctx.fillStyle="#237c42";
+  ctx.beginPath();
+  ctx.arc(x,y-5,16,0,Math.PI*2);
+  ctx.fill();
+}
+
+function loop(){
+  update();
+  draw();
+  document.getElementById("info").innerText=
+    "❤️ "+Math.round(player.hp)+" | 🏆 "+score+" | Gegner: "+bots.length;
+  requestAnimationFrame(loop);
+}
+
+restart();
+loop();
+</script>
+</body>
+</html>
