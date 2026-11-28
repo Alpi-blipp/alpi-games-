@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alpi Subway</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101522;color:white;font-family:Arial;
+ text-align:center;
+}
+h1{color:#00eaff;text-shadow:0 0 15px #00eaff}
+canvas{
+ width:min(95vw,500px);height:auto;display:block;margin:auto;
+ border:3px solid #00eaff;border-radius:12px;
+ background:#222;
+}
+button,input{
+ padding:12px;border-radius:10px;border:0;margin:4px;
+ font-size:16px;
+}
+button{background:#00eaff;font-weight:bold;cursor:pointer}
+#controls{margin:8px}
+#cheats{margin:12px;padding:12px;border:2px solid #ff00ff;border-radius:12px}
+#status{color:#00ff99;min-height:22px}
+</style>
+</head>
+<body>
+
+<h1>🚆 ALPI SUBWAY</h1>
+<p>Weiche aus, sammle Münzen und schaffe einen Rekord!</p>
+
+<canvas id="game" width="500" height="700"></canvas>
+
+<div id="controls">
+<button onclick="left()">⬅️</button>
+<button onclick="jump()">⬆️ SPRINGEN</button>
+<button onclick="right()">➡️</button>
+<button onclick="slide()">⬇️ RUTSCHEN</button>
+</div>
+
+<div id="cheats">
+<h3>🎮 ALPI CHEATS</h3>
+<input id="code" placeholder="Cheat-Code">
+<button onclick="activate()">AKTIVIEREN</button>
+<p id="status"></p>
+</div>
+
+<button onclick="restart()">🔄 NEUSTART</button>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+let lane=1;
+let jumpHeight=0;
+let jumpVel=0;
+let sliding=0;
+let obstacles=[];
+let coins=[];
+let score=0;
+let coinCount=0;
+let speed=5;
+let ghost=false;
+let magnet=false;
+let gameOver=false;
+let frame=0;
+let spawn=0;
+
+function restart(){
+ lane=1;jumpHeight=0;jumpVel=0;sliding=0;
+ obstacles=[];coins=[];score=0;coinCount=0;
+ speed=5;ghost=false;magnet=false;
+ gameOver=false;frame=0;spawn=0;
+}
+
+function left(){if(lane>0)lane--}
+function right(){if(lane<2)lane++}
+function jump(){
+ if(jumpHeight===0){jumpVel=15}
+}
+function slide(){sliding=25}
+
+function activate(){
+ let c=document.getElementById("code").value.toUpperCase().trim();
+ let s=document.getElementById("status");
+ if(c==="GHOST"){ghost=true;s.innerText="👻 GHOST aktiviert! Hindernisse durchqueren!"}
+ else if(c==="ALPI100"){score+=100;s.innerText="+100 Punkte!"}
+ else if(c==="SPEED"){speed=10;s.innerText="SPEED aktiviert!"}
+ else if(c==="SLOW"){speed=3;s.innerText="SLOW aktiviert!"}
+ else if(c==="MAGNET"){magnet=true;s.innerText="🧲 Münzmagnet aktiviert!"}
+ else if(c==="RESET"){restart();s.innerText="Spiel zurückgesetzt!"}
+ else{s.innerText="Cheat nicht gefunden!"}
+ document.getElementById("code").value="";
+}
+
+function spawnObject(){
+ let l=Math.floor(Math.random()*3);
+ let type=Math.random()<0.65?"block":"train";
+ obstacles.push({lane:l,y:-100,type:type});
+ if(Math.random()<0.85){
+   coins.push({lane:l,y:-170});
+ }
+}
+
+function drawTrack(){
+ ctx.fillStyle="#222";
+ ctx.fillRect(50,0,400,700);
+
+ ctx.fillStyle="#555";
+ ctx.fillRect(55,0,8,700);
+ ctx.fillRect(440,0,8,700);
+
+ ctx.strokeStyle="#ddd";
+ ctx.lineWidth=4;
+ ctx.setLineDash([25,25]);
+ ctx.beginPath();
+ ctx.moveTo(183,0);ctx.lineTo(183,700);
+ ctx.moveTo(317,0);ctx.lineTo(317,700);
+ ctx.stroke();
+ ctx.setLineDash([]);
+
+ // Seiten
+ ctx.fillStyle="#111";
+ ctx.fillRect(0,0,50,700);
+ ctx.fillRect(450,0,50,700);
+}
+
+function drawObstacle(o){
+ let x=laneX(o.lane);
+ if(o.type==="train"){
+   ctx.fillStyle="#1d5e94";
+   ctx.fillRect(x-50,o.y,100,150);
+   ctx.fillStyle="#77ddff";
+   ctx.fillRect(x-35,o.y+20,70,30);
+   ctx.fillRect(x-35,o.y+65,70,30);
+   ctx.fillStyle="#ddd";
+   ctx.fillRect(x-50,o.y+135,100,15);
+ }else{
+   ctx.fillStyle="#ff5722";
+   ctx.fillRect(x-35,o.y,70,70);
+   ctx.fillStyle="#ffcc00";
+   ctx.fillRect(x-25,o.y+10,50,12);
+ }
+}
+
+function laneX(l){return 117+l*133}
+
+function drawPlayer(){
+ let x=laneX(lane);
+ let y=550-jumpHeight;
+
+ ctx.fillStyle=ghost?"#bbccff":"#00eaff";
+ ctx.shadowColor=ghost?"#bbccff":"#00eaff";
+ ctx.shadowBlur=15;
+
+ if(sliding>0){
+   ctx.fillRect(x-30,y+20,60,30);
+ }else{
+   ctx.fillRect(x-20,y-40,40,70);
+   ctx.fillRect(x-30,y-10,60,25);
+ }
+ ctx.shadowBlur=0;
+
+ ctx.fillStyle="#fff";
+ ctx.fillRect(x-10,y-30,20,10);
+}
+
+function drawCoins(){
+ for(let c of coins){
+  let x=laneX(c.lane);
+  ctx.fillStyle="#ffd700";
+  ctx.beginPath();
+  ctx.arc(x,c.y,15,0,Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle="#fff4a0";
+  ctx.beginPath();
+  ctx.arc(x,c.y,7,0,Math.PI*2);
+  ctx.fill();
+ }
+}
+
+function draw(){
+ ctx.clearRect(0,0,500,700);
+ drawTrack();
+
+ obstacles.forEach(drawObstacle);
+ drawCoins();
+ drawPlayer();
+
+ ctx.fillStyle="white";
+ ctx.font="24px Arial";
+ ctx.fillText("Punkte: "+score,15,35);
+ ctx.fillText("🪙 "+coinCount,15,70);
+
+ if(ghost){
+   ctx.fillStyle="#bdeaff";
+   ctx.fillText("GHOST ON",330,35);
+ }
+ if(magnet){
+   ctx.fillStyle="#ffff00";
+   ctx.fillText("MAGNET",330,70);
+ }
+
+ if(gameOver){
+   ctx.fillStyle="rgba(0,0,0,0.75)";
+   ctx.fillRect(0,0,500,700);
+   ctx.fillStyle="#00eaff";
+   ctx.font="40px Arial";
+   ctx.fillText("GAME OVER",95,300);
+   ctx.font="24px Arial";
+   ctx.fillText("Punkte: "+score,175,350);
+   ctx.fillText("Münzen: "+coinCount,175,390);
+   ctx.fillText("Drücke Neustart",155,440);
+ }
+}
+
+function update(){
+ if(gameOver)return;
+ frame++;
+
+ if(jumpHeight>0||jumpVel>0){
+   jumpHeight+=jumpVel;
+   jumpVel-=0.8;
+   if(jumpHeight<=0){jumpHeight=0;jumpVel=0}
+ }
+
+ if(sliding>0)sliding--;
+
+ spawn++;
+ if(spawn>Math.max(30,90-speed*4)){
+   spawnObject();
+   spawn=0;
+ }
+
+ for(let o of obstacles){
+   o.y+=speed;
+   if(!ghost&&o.y>500&&o.y<620&&o.lane===lane&&jumpHeight<60&&sliding<=0){
+     gameOver=true;
+   }
+ }
+ obstacles=obstacles.filter(o=>o.y<800);
+
+ for(let c of coins){
+   c.y+=speed;
+   if((c.lane===lane||magnet)&&c.y>500&&c.y<620){
+     coinCount++;
+     score+=10;
+     c.y=1000;
+   }
+ }
+ coins=coins.filter(c=>c.y<800);
+
+ score++;
+ draw();
+}
+
+function loop(){
+ update();
+ requestAnimationFrame(loop);
+}
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="ArrowLeft")left();
+ if(e.key==="ArrowRight")right();
+ if(e.key==="ArrowUp"||e.key===" ")jump();
+ if(e.key==="ArrowDown")slide();
+});
+
+loop();
+</script>
+</body>
+</html>
