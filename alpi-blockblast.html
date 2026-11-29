@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alpi Block Blast</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:20px;
+  background:linear-gradient(135deg,#10152b,#283c75);
+  color:white;font-family:Arial,sans-serif;text-align:center
+}
+h1{color:#70e1ff}
+#game{
+  max-width:440px;margin:auto;padding:15px;
+  background:#182440;border-radius:20px;
+  border:2px solid #70e1ff
+}
+#board{
+  display:grid;grid-template-columns:repeat(10,1fr);
+  gap:4px;width:100%;aspect-ratio:1/1;
+  background:#0b1224;padding:5px;border-radius:12px
+}
+.cell{
+  background:#263551;border-radius:4px;
+  aspect-ratio:1/1
+}
+.cell.filled{background:#45c7ff}
+.cell.preview{background:#8ee4ff}
+#score{font-size:25px;margin:12px}
+#pieces{
+  display:flex;justify-content:space-around;
+  align-items:center;gap:8px;margin:20px 0;
+  min-height:100px
+}
+.piece{
+  display:grid;grid-template-columns:repeat(4,22px);
+  grid-template-rows:repeat(4,22px);
+  gap:3px;padding:8px;background:#253654;
+  border-radius:12px;cursor:pointer
+}
+.piece.selected{outline:3px solid #ffe66d}
+.mini{width:22px;height:22px;border-radius:4px}
+.mini.on{background:#45c7ff}
+button{
+  padding:12px 20px;margin:8px;border:0;
+  border-radius:10px;font-weight:bold;
+  background:#70e1ff;color:#10152b;
+  cursor:pointer;font-size:16px
+}
+#msg{min-height:28px;color:#ffe66d}
+.back{color:#70e1ff;display:block;margin:20px}
+</style>
+</head>
+<body>
+
+<h1>🧱 Alpi Block Blast</h1>
+
+<div id="game">
+  <div id="score">Punkte: 0</div>
+  <div id="board"></div>
+  <div id="msg">Wähle einen Block und das Spielfeld!</div>
+  <div id="pieces"></div>
+  <button onclick="restart()">NEUSTART</button>
+</div>
+
+<a class="back" href="index.html">⬅ Zurück zu Alpi Games</a>
+
+<script>
+const boardEl=document.getElementById("board");
+const piecesEl=document.getElementById("pieces");
+const msg=document.getElementById("msg");
+
+let board,score,choices,selected,gameOver;
+
+const shapes=[
+ [[0,0]],
+ [[0,0],[1,0]],
+ [[0,0],[0,1]],
+ [[0,0],[1,0],[2,0]],
+ [[0,0],[0,1],[0,2]],
+ [[0,0],[1,0],[0,1],[1,1]],
+ [[0,0],[1,0],[2,0],[1,1]],
+ [[0,0],[0,1],[1,1]],
+ [[0,0],[1,0],[2,0],[3,0]],
+ [[0,0],[0,1],[0,2],[0,3]],
+ [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],
+ [[0,0],[1,0],[2,0],[0,1]],
+ [[0,0],[0,1],[1,1],[2,1]],
+ [[0,0],[1,0],[1,1],[1,2]],
+ [[0,0],[1,0],[2,0],[2,1],[2,2]],
+ [[0,0],[1,0],[0,1],[0,2]],
+ [[0,0],[1,0],[2,0],[3,0],[4,0]]
+];
+
+function restart(){
+  board=Array.from({length:10},()=>Array(10).fill(0));
+  score=0;selected=-1;gameOver=false;
+  newChoices();
+  draw();
+  msg.textContent="Wähle einen Block und das Spielfeld!";
+}
+
+function newChoices(){
+  choices=[];
+  for(let i=0;i<3;i++){
+    choices.push(shapes[Math.floor(Math.random()*shapes.length)]);
+  }
+}
+
+function draw(){
+  boardEl.innerHTML="";
+  for(let y=0;y<10;y++){
+    for(let x=0;x<10;x++){
+      let c=document.createElement("div");
+      c.className="cell"+(board[y][x]?" filled":"");
+      c.onclick=()=>place(x,y);
+      boardEl.appendChild(c);
+    }
+  }
+
+  document.getElementById("score").textContent="Punkte: "+score;
+  drawPieces();
+}
+
+function drawPieces(){
+  piecesEl.innerHTML="";
+  choices.forEach((shape,i)=>{
+    if(!shape)return;
+    let p=document.createElement("div");
+    p.className="piece"+(selected===i?" selected":"");
+    let maxX=Math.max(...shape.map(a=>a[0]));
+    let maxY=Math.max(...shape.map(a=>a[1]));
+    for(let y=0;y<4;y++){
+      for(let x=0;x<4;x++){
+        let m=document.createElement("div");
+        m.className="mini";
+        if(shape.some(a=>a[0]===x&&a[1]===y))
+          m.classList.add("on");
+        p.appendChild(m);
+      }
+    }
+    p.onclick=()=>{
+      if(gameOver)return;
+      selected=i;
+      msg.textContent="Block ausgewählt!";
+      drawPieces();
+    };
+    piecesEl.appendChild(p);
+  });
+}
+
+function fits(shape,x,y){
+  return shape.every(a=>{
+    let xx=x+a[0],yy=y+a[1];
+    return xx>=0&&xx<10&&yy>=0&&yy<10&&!board[yy][xx];
+  });
+}
+
+function place(x,y){
+  if(gameOver||selected<0||!choices[selected]){
+    if(selected<0)msg.textContent="Bitte zuerst einen Block auswählen!";
+    return;
+  }
+
+  let shape=choices[selected];
+  if(!fits(shape,x,y)){
+    msg.textContent="Hier passt der Block nicht hin!";
+    return;
+  }
+
+  shape.forEach(a=>board[y+a[1]][x+a[0]]=1);
+  score+=shape.length;
+  choices[selected]=null;
+  selected=-1;
+
+  let cleared=0;
+
+  for(let r=0;r<10;r++){
+    if(board[r].every(v=>v===1)){
+      board[r].fill(0);
+      cleared++;
+    }
+  }
+
+  for(let c=0;c<10;c++){
+    if(board.every(row=>row[c]===1)){
+      for(let r=0;r<10;r++)board[r][c]=0;
+      cleared++;
+    }
+  }
+
+  if(cleared){
+    score+=cleared*10;
+    msg.textContent="Super! "+cleared+" Reihe(n)/Spalte(n) entfernt!";
+  }else{
+    msg.textContent="Block platziert!";
+  }
+
+  if(choices.every(p=>p===null))newChoices();
+
+  draw();
+
+  if(!canPlay()){
+    gameOver=true;
+    msg.textContent="Spiel vorbei! Punkte: "+score;
+  }
+}
+
+function canPlay(){
+  return choices.some(shape=>{
+    if(!shape)return false;
+    for(let y=0;y<10;y++)
+      for(let x=0;x<10;x++)
+        if(fits(shape,x,y))return true;
+    return false;
+  });
+}
+
+restart();
+</script>
+</body>
+</html>
