@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpi Snake</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:linear-gradient(135deg,#10152b,#183b32);
+  color:white;
+  font-family:Arial,sans-serif;
+  text-align:center;
+  padding:20px;
+}
+h1{color:#55ff8a;font-size:38px}
+.game{
+  max-width:500px;
+  margin:auto;
+  background:#172437;
+  padding:20px;
+  border-radius:20px;
+  border:2px solid #35e87b;
+}
+canvas{
+  width:100%;
+  max-width:400px;
+  background:#0b1520;
+  border:3px solid #35e87b;
+  border-radius:8px;
+}
+button{
+  padding:13px 20px;
+  margin:6px;
+  border:none;
+  border-radius:10px;
+  background:#35e87b;
+  color:#07150c;
+  font-weight:bold;
+  font-size:17px;
+  cursor:pointer;
+}
+button:hover{background:#80ffb1}
+#score{font-size:23px;margin:12px}
+#message{font-size:20px;color:#ffe66d;min-height:28px}
+.controls{
+  display:grid;
+  grid-template-columns:repeat(3,65px);
+  justify-content:center;
+  gap:5px;
+  margin-top:15px;
+}
+.controls button{margin:0;padding:14px}
+.back{display:inline-block;margin-top:20px;color:#80ffb1}
+</style>
+</head>
+<body>
+
+<h1>🐍 Alpi Snake</h1>
+
+<div class="game">
+  <div id="score">Punkte: 0</div>
+  <canvas id="canvas" width="400" height="400"></canvas>
+  <div id="message">Drücke Start!</div>
+
+  <button onclick="startGame()">START / NEUSTART</button>
+
+  <div class="controls">
+    <div></div>
+    <button onclick="change(0,-1)">⬆️</button>
+    <div></div>
+    <button onclick="change(-1,0)">⬅️</button>
+    <button onclick="change(0,1)">⬇️</button>
+    <button onclick="change(1,0)">➡️</button>
+  </div>
+</div>
+
+<a class="back" href="index.html">⬅ Zurück zu Alpi Games</a>
+
+<script>
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+const size=20;
+const cells=20;
+
+let snake,food,dx,dy,score,timer,running;
+let best=Number(localStorage.getItem("alpiSnakeBest")||0);
+
+function startGame(){
+  clearInterval(timer);
+  snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];
+  dx=1;dy=0;score=0;running=true;
+  food={x:5,y:5};
+  document.getElementById("message").textContent="";
+  updateScore();
+  draw();
+  timer=setInterval(move,120);
+}
+
+function change(x,y){
+  if(!running)return;
+  if(x===-dx && y===-dy)return;
+  dx=x;dy=y;
+}
+
+function placeFood(){
+  do{
+    food={
+      x:Math.floor(Math.random()*cells),
+      y:Math.floor(Math.random()*cells)
+    };
+  }while(snake.some(s=>s.x===food.x&&s.y===food.y));
+}
+
+function move(){
+  let head={x:snake[0].x+dx,y:snake[0].y+dy};
+
+  if(head.x<0||head.y<0||head.x>=cells||head.y>=cells||
+     snake.some(s=>s.x===head.x&&s.y===head.y)){
+    endGame();
+    return;
+  }
+
+  snake.unshift(head);
+
+  if(head.x===food.x&&head.y===food.y){
+    score+=10;
+    updateScore();
+    placeFood();
+  }else{
+    snake.pop();
+  }
+
+  draw();
+}
+
+function draw(){
+  ctx.fillStyle="#0b1520";
+  ctx.fillRect(0,0,400,400);
+
+  ctx.strokeStyle="#172637";
+  for(let i=0;i<=400;i+=size){
+    ctx.beginPath();
+    ctx.moveTo(i,0);
+    ctx.lineTo(i,400);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0,i);
+    ctx.lineTo(400,i);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle="#ff4d61";
+  ctx.beginPath();
+  ctx.arc(food.x*size+10,food.y*size+10,8,0,Math.PI*2);
+  ctx.fill();
+
+  snake.forEach((s,i)=>{
+    ctx.fillStyle=i===0?"#80ffb1":"#35e87b";
+    ctx.fillRect(s.x*size+1,s.y*size+1,size-2,size-2);
+  });
+
+  if(snake.length){
+    ctx.fillStyle="#07150c";
+    ctx.fillRect(snake[0].x*size+5,snake[0].y*size+5,4,4);
+    ctx.fillRect(snake[0].x*size+12,snake[0].y*size+5,4,4);
+  }
+}
+
+function updateScore(){
+  document.getElementById("score").textContent=
+    "Punkte: "+score+" | Rekord: "+Math.max(score,best);
+}
+
+function endGame(){
+  running=false;
+  clearInterval(timer);
+  if(score>best){
+    best=score;
+    localStorage.setItem("alpiSnakeBest",best);
+  }
+  updateScore();
+  document.getElementById("message").textContent="Game Over! 🐍";
+}
+
+document.addEventListener("keydown",e=>{
+  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key))
+    e.preventDefault();
+
+  if(e.key==="ArrowUp")change(0,-1);
+  if(e.key==="ArrowDown")change(0,1);
+  if(e.key==="ArrowLeft")change(-1,0);
+  if(e.key==="ArrowRight")change(1,0);
+});
+
+draw();
+</script>
+</body>
+</html>
