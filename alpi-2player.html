@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alpi 2 Player</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;background:#10131c;color:white;
+  font-family:Arial,sans-serif;text-align:center;padding:15px
+}
+h1{color:#52ff91}
+#panel{
+  max-width:900px;margin:15px auto;
+  background:#202839;border-radius:15px;padding:15px
+}
+canvas{
+  width:100%;max-width:800px;background:#111a2b;
+  border:3px solid #52ff91;border-radius:12px;
+  touch-action:none
+}
+button{
+  padding:12px 16px;margin:5px;border:0;
+  border-radius:10px;background:#52ff91;
+  color:#10131c;font-weight:bold;cursor:pointer
+}
+button:hover{background:#a4ffc5}
+#menu{display:flex;flex-wrap:wrap;justify-content:center}
+#menu button{width:220px;min-height:60px}
+#status{font-size:20px;color:#52ff91}
+</style>
+</head>
+<body>
+
+<h1>🎮 ALPI 2 PLAYER</h1>
+<p>10 Minispiele für zwei Spieler!</p>
+
+<div id="panel">
+  <div id="menu">
+    <button onclick="start('reaction')">⚡ Reaktionsduell</button>
+    <button onclick="start('pong')">🏓 Pong</button>
+    <button onclick="start('football')">⚽ Mini-Fußball</button>
+    <button onclick="start('race')">🏁 Wettrennen</button>
+    <button onclick="start('keyduel')">⌨️ Tasten-Duell</button>
+    <button onclick="start('tag')">🏃 Fang-Spiel</button>
+    <button onclick="start('jump')">🟩 Jump Battle</button>
+    <button onclick="start('tic')">❌ Tic-Tac-Toe</button>
+    <button onclick="start('push')">💥 Schiebe-Duell</button>
+    <button onclick="start('memory')">🧠 Memory</button>
+  </div>
+
+  <p id="status">Wähle ein Minispiel!</p>
+  <canvas id="c" width="800" height="450"></canvas>
+  <div>
+    <button onclick="restart()">🔄 Neustart</button>
+    <button onclick="showMenu()">🏠 Menü</button>
+  </div>
+  <p id="controls"></p>
+</div>
+
+<script>
+const c=document.getElementById("c");
+const ctx=c.getContext("2d");
+const statusText=document.getElementById("status");
+const controls=document.getElementById("controls");
+const menu=document.getElementById("menu");
+
+let game="",running=false,keys={},last=0;
+let state={};
+
+document.addEventListener("keydown",e=>{
+  keys[e.code]=true;
+  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))
+    e.preventDefault();
+});
+document.addEventListener("keyup",e=>keys[e.code]=false);
+
+function start(g){
+  game=g;
+  running=true;
+  menu.style.display="none";
+  reset();
+}
+function restart(){
+  if(game)reset();
+}
+function showMenu(){
+  running=false;
+  game="";
+  menu.style.display="flex";
+  statusText.innerText="Wähle ein Minispiel!";
+  controls.innerText="";
+  clear();
+}
+function clear(){
+  ctx.clearRect(0,0,800,450);
+}
+function reset(){
+  keys={};
+  state={};
+  clear();
+
+  if(game==="reaction"){
+    state.phase="wait";
+    state.wait=120+Math.random()*180;
+    state.t=0;
+    state.winner="";
+    controls.innerText="Spieler 1: F | Spieler 2: J";
+    statusText.innerText="Warte auf GRÜN...";
+  }
+
+  if(game==="pong"||game==="football"){
+    state.p1=200;state.p2=200;
+    state.x=400;state.y=225;
+    state.vx=game==="football"?5:4;
+    state.vy=3;
+    state.s1=0;state.s2=0;
+    controls.innerText="Spieler 1: W/S | Spieler 2: ↑/↓";
+  }
+
+  if(game==="race"){
+    state.p1=50;state.p2=50;
+    state.winner="";
+    controls.innerText="Spieler 1: A | Spieler 2: L";
+    statusText.innerText="Drücke deine Taste so schnell wie möglich!";
+  }
+
+  if(game==="keyduel"){
+    state.p1=0;state.p2=0;
+    controls.innerText="Spieler 1: A | Spieler 2: L | 30 Punkte gewinnen";
+  }
+
+  if(game==="tag"){
+    state.p1={x:150,y:200};
+    state.p2={x:650,y:200};
+    state.timer=0;
+    state.tag=0;
+    controls.innerText="Spieler 1: WASD | Spieler 2: Pfeiltasten";
+  }
+
+  if(game==="jump"){
+    state.p1={x:220,y:350,vy:0};
+    state.p2={x:560,y:350,vy:0};
+    state.score1=0;state.score2=0;
+    state.obstacles=[];
+    state.winner="";
+    controls.innerText="Spieler 1: W | Spieler 2: ↑ | Springe über Hindernisse!";
+  }
+
+  if(game==="tic"){
+    state.board=Array(9).fill("");
+    state.turn="X";
+    state.winner="";
+    controls.innerText="Spieler 1: X | Spieler 2: O";
+  }
+
+  if(game==="push"){
+    state.p1={x:250,y:225};
+    state.p2={x:550,y:225};
+    state.winner="";
+    controls.innerText="Spieler 1: WASD | Spieler 2: Pfeile";
+  }
+
+  if(game==="memory"){
+    state.cards=["🍎","🚗","⚽","🐶","🍎","🚗","⚽","🐶"];
+    shuffle(state.cards);
+    state.open=[];
+    state.found=[];
+    state.turn=1;
+    state.winner="";
+    controls.innerText="Klicke zwei Karten auf. Wer mehr Paare findet, gewinnt.";
+  }
+}
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){
+    let j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+}
+
+function rect(x,y,w,h,color){
+  ctx.fillStyle=color;
+  ctx.fillRect(x,y,w,h);
+}
+function text(t,x,y,size=25,color="white"){
+  ctx.fillStyle=color;
+  ctx.font="bold "+size+"px Arial";
+  ctx.fillText(t,x,y);
+}
+function circle(x,y,r,color){
+  ctx.fillStyle=color;
+  ctx.beginPath();
+  ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.fill();
+}
+function move(p,up,down,left,right,s=5){
+  if(keys[up])p.y-=s;
+  if(keys[down])p.y+=s;
+  if(keys[left])p.x-=s;
+  if(keys[right])p.x+=s;
+  p.x=Math.max(15,Math.min(785,p.x));
+  p.y=Math.max(15,Math.min(435,p.y));
+}
+function end(msg){
+  running=false;
+  statusText.innerText=msg;
+}
+
+function update(){
+  if(!running)return;
+
+  if(game==="reaction"){
+    if(state.phase==="wait"){
+      state.wait--;
+      if(state.wait<=0){
+        state.phase="go";
+        statusText.innerText="JETZT!";
+        state.t=0;
+      }
+    }else if(state.phase==="go"){
+      state.t++;
+      if(keys.KeyF){
+        end("Spieler 1 gewinnt!");
+      }
+      if(keys.KeyJ){
+        end("Spieler 2 gewinnt!");
+      }
+    }
+  }
+
+  if(game==="pong"||game==="football"){
+    if(keys.KeyW)state.p1-=6;
+    if(keys.KeyS)state.p1+=6;
+    if(keys.ArrowUp)state.p2-=6;
+    if(keys.ArrowDown)state.p2+=6;
+    state.p1=Math.max(50,Math.min(400,state.p1));
+    state.p2=Math.max(50,Math.min(400,state.p2));
+
+    state.x+=state.vx;
+    state.y+=state.vy;
+
+    if(state.y<15||state.y>435)state.vy*=-1;
+
+    if(state.x<40&&state.y>state.p1-55&&state.y<state.p1+55){
+      state.vx=Math.abs(state.vx);
+    }
+    if(state.x>760&&state.y>state.p2-55&&state.y<state.p2+55){
+      state.vx=-Math.abs(state.vx);
+    }
+
+    if(state.x<0){
+      state.s2++;
+      state.x=400;state.y=225;
+      state.vx=4;
+    }
+    if(state.x>800){
+      state.s1++;
+      state.x=400;state.y=225;
+      state.vx=-4;
+    }
+    if(state.s1>=5)end("Spieler 1 gewinnt!");
+    if(state.s2>=5)end("Spieler 2 gewinnt!");
+  }
+
+  if(game==="race"){
+    if(keys.KeyA)state.p1+=3;
+    if(keys.KeyL)state.p2+=3;
+    if(state.p1>=700)end("Spieler 1 gewinnt das Rennen!");
+    if(state.p2>=700)end("Spieler 2 gewinnt das Rennen!");
+  }
+
+  if(game==="keyduel"){
+    if(keys.KeyA){state.p1++;keys.KeyA=false}
+    if(keys.KeyL){state.p2++;keys.KeyL=false}
+    if(state.p1>=30)end("Spieler 1 gewinnt!");
+    if(state.p2>=30)end("Spieler 2 gewinnt!");
+  }
+
+  if(game==="tag"){
+    move(state.p1,"KeyW","KeyS","KeyA","KeyD");
+    move(state.p2,"ArrowUp","ArrowDown","ArrowLeft","ArrowRight");
+    state.timer++;
+
+    if(Math.hypot(state.p1.x-state.p2.x,state.p1.y-state.p2.y)<35){
+      state.tag++;
+      end("Spieler 1 hat Spieler 2 gefangen!");
+    }
+    if(state.timer>1800)end("Zeit abgelaufen!");
+  }
+
+  if(game==="jump"){
+    if(keys.KeyW&&state.p1.y>=350)state.p1.vy=-15;
+    if(keys.ArrowUp&&state.p2.y>=350)state.p2.vy=-15;
+
+    state.p1.vy+=0.7;
+    state.p2.vy+=0.7;
+    state.p1.y+=state.p1.vy;
+    state.p2.y+=state.p2.vy;
+
+    if(state.p1.y>350){state.p1.y=350;state.p1.vy=0}
+    if(state.p2.y>350){state.p2.y=350;state.p2.vy=0}
+
+    if(Math.random()<0.025){
+      state.obstacles.push({x:800,y:350,w:30,h:30});
+    }
+    for(let o of state.obstacles)o.x-=5;
+    state.obstacles=state.obstacles.filter(o=>o.x>-40);
+
+    for(let o of state.obstacles){
+      if(o.x<240&&o.x+o.w>200&&state.p1.y>o.y-25)
+        state.score1++;
+      if(o.x<580&&o.x+o.w>540&&state.p2.y>o.y-25)
+        state.score2++;
+    }
+
+    if(state.score1>100)end("Spieler 1 gewinnt!");
+    if(state.score2>100)end("Spieler 2 gewinnt!");
+  }
+
+  if(game==="push"){
+    move(state.p1,"KeyW","KeyS","KeyA","KeyD");
+    move(state.p2,"ArrowUp","ArrowDown","ArrowLeft","ArrowRight");
+
+    if(Math.hypot(state.p1.x-state.p2.x,state.p1.y-state.p2.y)<35){
+      const dx=state.p2.x-state.p1.x;
+      const dy=state.p2.y-state.p1.y;
+      state.p2.x+=dx*0.08;
+      state.p2.y+=dy*0.08;
+      state.p1.x-=dx*0.08;
+      state.p1.y-=dy*0.08;
+    }
+    if(state.p1.x<20||state.p1.x>780||state.p1.y<20||state.p1.y>430)
+      end("Spieler 2 gewinnt!");
+    if(state.p2.x<20||state.p2.x>780||state.p2.y<20||state.p2.y>430)
+      end("Spieler 1 gewinnt!");
+  }
+}
+
+function draw(){
+  clear();
+  if(!game)return;
+
+  if(game==="reaction"){
+    rect(0,0,800,450,state.phase==="go"?"#00a83a":"#202839");
+    text(state.phase==="go"?"JETZT DRÜCKEN!":"WARTEN...",220,200,40);
+    text("F",200,300,50,"#52ff91");
+    text("J",550,300,50,"#ffd166");
+  }
+
+  if(game==="pong"||game==="football"){
+    rect(0,0,800,450,"#125d36");
+    ctx.strokeStyle="white";
+    ctx.lineWidth=3;
+    ctx.strokeRect(10,10,780,430);
+    ctx.beginPath();
+    ctx.moveTo(400,10);ctx.lineTo(400,440);ctx.stroke();
+    circle(400,225,65,"transparent");
+    ctx.strokeStyle="white";ctx.beginPath();
+    ctx.arc(400,225,65,0,Math.PI*2);ctx.stroke();
+
+    rect(20,state.p1-55,15,110,"#52ff91");
+    rect(765,state.p2-55,15,110,"#ffd166");
+    circle(state.x,state.y,12,"white");
+    text(state.s1,330,70,40);
+    text(state.s2,440,70,40);
+  }
+
+  if(game==="race"){
+    rect(0,0,800,450,"#202839");
+    rect(50,130,700,70,"#37465e");
+    rect(50,280,700,70,"#37465e");
+    rect(700,130,5,220,"white");
+    rect(state.p1,145,35,35,"#52ff91");
+    rect(state.p2,295,35,35,"#ffd166");
+    text("Spieler 1",60,110);
+    text("Spieler 2",60,260);
+    text("ZIEL",690,100);
+  }
+
+  if(game==="keyduel"){
+    rect(0,0,800,450,"#202839");
+    text("Spieler 1",130,120,30,"#52ff91");
+    text("Spieler 2",500,120,30,"#ffd166");
+    rect(100,160,250,30,"#333");
+    rect(450,160,250,30,"#333");
+    rect(100,160,state.p1/30*250,30,"#52ff91");
+    rect(450,160,state.p2/30*250,30,"#ffd166");
+    text(state.p1+"/30",150,240,30);
+    text(state.p2+"/30",500,240,30);
+    text("A",200,350,60,"#52ff91");
+    text("L",550,350,60,"#ffd166");
+  }
+
+  if(game==="tag"){
+    rect(0,0,800,450,"#202839");
+    rect(10,10,780,430,"#34445e");
+    rect(state.p1.x-15,state.p1.y-15,30,30,"#52ff91");
+    rect(state.p2.x-15,state.p2.y-15,30,30,"#ffd166");
+    text("FANG DEINEN GEGNER!",200,50);
+  }
+
+  if(game==="jump"){
+    rect(0,0,800,450,"#202839");
+    rect(0,380,800,70,"#34445e");
+    rect(200,350,40,30,"#52ff91");
+    rect(560,350,40,30,"#ffd166");
+    for(let o of state.obstacles)rect(o.x,o.y,o.w,o.h,"#ff4757");
+    rect(200,state.p1.y-30,30,30,"#52ff91");
+    rect(560,state.p2.y-30,30,30,"#ffd166");
+    text("Spieler 1",120,100,24);
+    text("Spieler 2",480,100,24);
+  }
+
+  if(game==="tic"){
+    rect(0,0,800,450,"#202839");
+    for(let i=1;i<3;i++){
+      rect(250+i*100,100,4,300,"white");
+      rect(250,100+i*100,300,4,"white");
+    }
+    for(let i=0;i<9;i++){
+      let x=250+(i%3)*100+50;
+      let y=150+Math.floor(i/3)*100;
+      text(state.board[i],x-15,y+15,60,
+        state.board[i]==="X"?"#52ff91":"#ffd166");
+    }
+    text("Spieler "+(state.turn==="X"?1:2),330,60);
+    if(state.winner)text(state.winner,300,430,25);
+  }
+
+  if(game==="push"){
+    rect(0,0,800,450,"#202839");
+    ctx.strokeStyle="white";
+    ctx.strokeRect(10,10,780,430);
+    rect(state.p1.x-15,state.p1.y-15,30,30,"#52ff91");
+    rect(state.p2.x-15,state.p2.y-15,30,30,"#ffd166");
+    text("Schiebe deinen Gegner aus dem Feld!",160,50);
+  }
+
+  if(game==="memory"){
+    rect(0,0,800,450,"#202839");
+    for(let i=0;i<8;i++){
+      let x=160+(i%4)*120;
+      let y=100+Math.floor(i/4)*150;
+      rect(x,y,100,120,"#34445e");
+      if(state.open.includes(i)||state.found.includes(i)){
+        text(state.cards[i],x+30,y+75,40);
+      }else{
+        text("?",x+35,y+75,50,"#52ff91");
+      }
+    }
+    text("Spieler "+state.turn,330,50);
+    text("P1: "+state.points1+" | P2: "+state.points2,280,420);
+  }
+}
+
+function loop(){
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+loop();
+
+c.addEventListener("click",e=>{
+  if(game==="tic"&&running){
+    const r=c.getBoundingClientRect();
+    let x=(e.clientX-r.left)*800/r.width;
+    let y=(e.clientY-r.top)*450/r.height;
+    let col=Math.floor((x-250)/100);
+    let row=Math.floor((y-100)/100);
+    let i=row*3+col;
+
+    if(col>=0&&col<3&&row>=0&&row<3&&state.board[i]===""){
+      state.board[i]=state.turn;
+      if(checkWin(state.board,state.turn)){
+        state.winner="Spieler "+(state.turn==="X"?1:2)+" gewinnt!";
+        end(state.winner);
+      }else if(state.board.every(v=>v!=="")){
+        end("Unentschieden!");
+      }else{
+        state.turn=state.turn==="X"?"O":"X";
+      }
+    }
+  }
+
+  if(game==="memory"&&running){
+    const r=c.getBoundingClientRect();
+    let x=(e.clientX-r.left)*800/r.width;
+    let y=(e.clientY-r.top)*450/r.height;
+    let col=Math.floor((x-160)/120);
+    let row=Math.floor((y-100)/150);
+    let i=row*4+col;
+
+    if(col>=0&&col<4&&row>=0&&row<2&&
+       !state.open.includes(i)&&!state.found.includes(i)){
+      state.open.push(i);
+      if(state.open.length===2){
+        if(state.cards[state.open[0]]===state.cards[state.open[1]]){
+          state.found.push(...state.open);
+          if(state.turn===1)state.points1++;
+          else state.points2++;
+          state.open=[];
+          if(state.found.length===8){
+            end(state.points1>state.points2?"Spieler 1 gewinnt!":
+                state.points2>state.points1?"Spieler 2 gewinnt!":"Unentschieden!");
+          }
+        }else{
+          setTimeout(()=>{
+            if(!running)return;
+            state.open=[];
+            state.turn=state.turn===1?2:1;
+            draw();
+          },700);
+        }
+      }
+    }
+  }
+});
+
+function checkWin(b,p){
+  const wins=[[0,1,2],[3,4,5],[6,7,8],
+              [0,3,6],[1,4,7],[2,5,8],
+              [0,4,8],[2,4,6]];
+  return wins.some(w=>w.every(i=>b[i]===p));
+}
+
+loop();
+</script>
+</body>
+</html>
