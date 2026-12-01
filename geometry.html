@@ -55,7 +55,7 @@ const ctx=canvas.getContext("2d");
 
 const ground=380;
 let level=1,score=0,running=false,frame=0;
-let objects=[],mode="cube",speed=5;
+let objects=[],mode="cube",speed=8;
 let ghost=false,slow=false,rainbow=false,autoJump=false;
 let shipHeld=false;
 
@@ -118,7 +118,6 @@ function drawPlayer(){
 
  if(mode==="cube"){
   ctx.translate(player.x+17.5,player.y+17.5);
-  ctx.rotate(frame*0.015);
   ctx.fillRect(-17.5,-17.5,35,35);
   ctx.strokeStyle="white";
   ctx.lineWidth=3;
@@ -404,7 +403,3 @@ function loop(){
 }
 
 draw();
-loop();
-</script>
-</body>
-</html>
