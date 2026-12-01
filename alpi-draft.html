@@ -7,54 +7,56 @@
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;
-  background:linear-gradient(135deg,#061b13,#102b22,#07140f);
-  color:white;font-family:Arial,sans-serif;text-align:center;
+ margin:0;background:linear-gradient(135deg,#061b13,#102b22,#07140f);
+ color:white;font-family:Arial,sans-serif;text-align:center
 }
 header{padding:22px 10px}
 h1{color:#50ff91;font-size:34px;margin:10px}
 .subtitle{color:#c7e9d4}
-.container{max-width:950px;margin:auto;padding:12px}
+.container{max-width:1000px;margin:auto;padding:12px}
 .panel{
  background:#142c22;border:1px solid #315b43;
- border-radius:18px;padding:18px;margin:15px 0;
+ border-radius:18px;padding:18px;margin:15px 0
 }
 .stats{display:flex;justify-content:space-around;flex-wrap:wrap;gap:12px}
 .stat{
- background:#1e3d2c;border-radius:12px;padding:15px;
- min-width:140px;
+ background:#1e3d2c;border-radius:12px;padding:15px;min-width:140px
 }
 .stat b{display:block;color:#62ff9d;font-size:26px;margin-top:8px}
-#turn{font-size:22px;font-weight:bold;color:#ffe66d}
+#turn{font-size:23px;font-weight:bold;color:#ffe66d}
 .players{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
- gap:12px;margin-top:18px;
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+ gap:12px;margin-top:18px
 }
 .player{
  background:linear-gradient(160deg,#254c37,#142b20);
- border:2px solid #426b4c;border-radius:15px;padding:16px 10px;
+ border:2px solid #426b4c;border-radius:15px;padding:16px 10px
 }
 .player h3{margin:8px 0}
 .emoji{font-size:42px}
 .price{font-size:22px;color:#ffe66d;font-weight:bold}
+.rating{font-size:19px;color:#50ff91;margin:8px}
 button{
  background:#50ff91;color:#092216;border:0;border-radius:12px;
  padding:13px 18px;font-size:16px;font-weight:bold;
- cursor:pointer;margin:8px;
+ cursor:pointer;margin:8px
 }
-button:hover{filter:brightness(1.1)}
 button:disabled{background:#777;color:#ddd;cursor:not-allowed}
 .secondary{background:#294b37;color:white}
 .team{
- display:inline-block;vertical-align:top;
- background:#183729;border:1px solid #426b4c;
- border-radius:15px;padding:15px;margin:8px;
- min-width:250px;max-width:100%;
+ display:inline-block;vertical-align:top;background:#183729;
+ border:1px solid #426b4c;border-radius:15px;padding:15px;
+ margin:8px;min-width:250px;max-width:100%
 }
 .team h2{color:#50ff91}
 .pick{padding:9px;border-bottom:1px solid #34523f}
 .hidden{display:none}
 #message{font-size:18px;min-height:28px;color:#ffe66d;margin:10px}
+.winnerBox{
+ background:linear-gradient(135deg,#1c5034,#183729);
+ border:2px solid #50ff91;border-radius:18px;padding:20px;margin-top:15px
+}
+.total{font-size:30px;color:#50ff91;font-weight:bold}
 footer{padding:20px;color:#94b6a0}
 </style>
 </head>
@@ -83,20 +85,26 @@ footer{padding:20px;color:#94b6a0}
 
 <div class="panel">
 <h2>👥 Eure Teams</h2>
-<div id="team1" class="team">
+
+<div class="team">
 <h2>🟢 Spieler 1</h2>
 <div id="list1">Noch keine Spieler</div>
+<p>Gesamtpunkte: <b id="score1">0</b></p>
 </div>
-<div id="team2" class="team">
+
+<div class="team">
 <h2>🔵 Spieler 2</h2>
 <div id="list2">Noch keine Spieler</div>
+<p>Gesamtpunkte: <b id="score2">0</b></p>
 </div>
 </div>
 
 <div id="finish" class="panel hidden">
-<h1>🏆 Draft beendet!</h1>
-<p>Ihr habt eure Teams zusammengestellt!</p>
+<div class="winnerBox">
+<h1>🏆 DRAFT ENDE!</h1>
 <h2 id="winner"></h2>
+<p id="finalScore"></p>
+</div>
 <button onclick="newRound()">🔄 Neue Runde</button>
 </div>
 
@@ -108,46 +116,54 @@ footer{padding:20px;color:#94b6a0}
 
 <script>
 const pool=[
- {name:"Kylian Mbappé",price:8},
- {name:"Erling Haaland",price:8},
- {name:"Jude Bellingham",price:7},
- {name:"Vinícius Jr.",price:7},
- {name:"Lamine Yamal",price:6},
- {name:"Harry Kane",price:7},
- {name:"Kevin De Bruyne",price:6},
- {name:"Mohamed Salah",price:7},
- {name:"Pedri",price:5},
- {name:"Florian Wirtz",price:6},
- {name:"Jamál Musiala",price:6},
- {name:"Bukayo Saka",price:6},
- {name:"Rodri",price:6},
- {name:"Lionel Messi",price:5},
- {name:"Cristiano Ronaldo",price:5},
- {name:"Neymar",price:4},
- {name:"Virgil van Dijk",price:5},
- {name:"Robert Lewandowski",price:6},
- {name:"Ousmane Dembélé",price:5},
- {name:"Antoine Griezmann",price:5},
- {name:"Luka Modrić",price:4},
- {name:"Phil Foden",price:6},
- {name:"Cole Palmer",price:6},
- {name:"Alexander Isak",price:5},
- {name:"Vincent Kompany",price:3},
- {name:"Gavi",price:4},
- {name:"Raphinha",price:5},
- {name:"Son Heung-min",price:5},
- {name:"Joshua Kimmich",price:5},
- {name:"Thomas Müller",price:3},
- {name:"Xavi Simons",price:4},
- {name:"Nico Williams",price:5},
- {name:"Federico Valverde",price:6},
- {name:"David Alaba",price:3},
- {name:"Désiré Doué",price:4},
- {name:"Alisson",price:4},
- {name:"Ederson",price:4},
- {name:"Sadio Mané",price:4},
- {name:"Zlatan Ibrahimović",price:3},
- {name:"Toni Kroos",price:4}
+{name:"Kylian Mbappé",price:6,rating:98},
+{name:"Erling Haaland",price:6,rating:97},
+{name:"Jude Bellingham",price:5,rating:95},
+{name:"Vinícius Jr.",price:6,rating:96},
+{name:"Lamine Yamal",price:5,rating:94},
+{name:"Harry Kane",price:5,rating:95},
+{name:"Kevin De Bruyne",price:5,rating:94},
+{name:"Mohamed Salah",price:5,rating:95},
+{name:"Pedri",price:4,rating:92},
+{name:"Florian Wirtz",price:5,rating:94},
+{name:"Jamal Musiala",price:5,rating:95},
+{name:"Bukayo Saka",price:5,rating:94},
+{name:"Rodri",price:5,rating:96},
+{name:"Lionel Messi",price:4,rating:95},
+{name:"Cristiano Ronaldo",price:4,rating:94},
+{name:"Neymar",price:3,rating:90},
+{name:"Virgil van Dijk",price:5,rating:93},
+{name:"Robert Lewandowski",price:5,rating:94},
+{name:"Ousmane Dembélé",price:4,rating:92},
+{name:"Antoine Griezmann",price:4,rating:92},
+{name:"Luka Modrić",price:3,rating:90},
+{name:"Phil Foden",price:5,rating:94},
+{name:"Cole Palmer",price:5,rating:93},
+{name:"Alexander Isak",price:4,rating:91},
+{name:"Gavi",price:3,rating:88},
+{name:"Raphinha",price:4,rating:92},
+{name:"Son Heung-min",price:4,rating:92},
+{name:"Joshua Kimmich",price:4,rating:91},
+{name:"Thomas Müller",price:3,rating:87},
+{name:"Xavi Simons",price:3,rating:89},
+{name:"Nico Williams",price:4,rating:92},
+{name:"Federico Valverde",price:5,rating:94},
+{name:"David Alaba",price:3,rating:86},
+{name:"Désiré Doué",price:3,rating:88},
+{name:"Alisson",price:4,rating:92},
+{name:"Ederson",price:4,rating:91},
+{name:"Sadio Mané",price:3,rating:87},
+{name:"Toni Kroos",price:3,rating:90},
+{name:"Bernardo Silva",price:4,rating:92},
+{name:"Zlatan Ibrahimović",price:3,rating:88},
+{name:"Sergio Ramos",price:3,rating:89},
+{name:"Andrea Pirlo",price:3,rating:90},
+{name:"Ronaldinho",price:4,rating:94},
+{name:"Ronaldo Nazário",price:4,rating:95},
+{name:"Pelé",price:4,rating:99},
+{name:"Diego Maradona",price:4,rating:97},
+{name:"Franz Beckenbauer",price:4,rating:95},
+{name:"Zinedine Zidane",price:4,rating:96}
 ];
 
 let available=[];
@@ -158,7 +174,15 @@ let picks=0;
 let finished=false;
 
 function shuffle(arr){
- return arr.sort(()=>Math.random()-0.5);
+ for(let i=arr.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [arr[i],arr[j]]=[arr[j],arr[i]];
+ }
+ return arr;
+}
+
+function total(team){
+ return team.reduce((sum,p)=>sum+p.rating,0);
 }
 
 function newRound(){
@@ -177,13 +201,11 @@ function render(){
  document.getElementById("budget1").textContent=budgets[0]+" €";
  document.getElementById("budget2").textContent=budgets[1]+" €";
  document.getElementById("picks").textContent=picks+" / 6";
+ document.getElementById("score1").textContent=total(teams[0]);
+ document.getElementById("score2").textContent=total(teams[1]);
 
- if(finished){
-  document.getElementById("turn").textContent="Draft beendet!";
- }else{
-  document.getElementById("turn").textContent=
-    "Spieler "+(current+1)+" ist dran!";
- }
+ document.getElementById("turn").textContent=finished?
+ "Draft beendet!":"Spieler "+(current+1)+" ist dran!";
 
  const box=document.getElementById("players");
  box.innerHTML="";
@@ -195,8 +217,9 @@ function render(){
    <div class="emoji">⚽</div>
    <h3>${p.name}</h3>
    <div class="price">${p.price} €</div>
+   <div class="rating">⭐ ${p.rating} Punkte</div>
    <button ${finished||teams[current].length>=3||budgets[current]<p.price?"disabled":""}>
-    Auswählen
+   Auswählen
    </button>
   `;
   card.querySelector("button").onclick=()=>pick(index);
@@ -208,14 +231,8 @@ function render(){
 
 function pick(index){
  if(finished)return;
-
  const p=available[index];
-
- if(budgets[current]<p.price){
-  document.getElementById("message").textContent="Nicht genug Budget!";
-  return;
- }
-
+ if(budgets[current]<p.price)return;
  if(teams[current].length>=3)return;
 
  teams[current].push(p);
@@ -224,7 +241,7 @@ function pick(index){
  picks++;
 
  document.getElementById("message").textContent=
-  p.name+" wurde von Spieler "+(current+1)+" ausgewählt!";
+ p.name+" wurde von Spieler "+(current+1)+" ausgewählt!";
 
  if(teams[0].length===3 && teams[1].length===3){
   finished=true;
@@ -233,14 +250,12 @@ function pick(index){
   return;
  }
 
- // Spieler wechseln
  current=current===0?1:0;
 
- // Falls der nächste Spieler keine Auswahl mehr leisten kann,
- // wird automatisch zum anderen Spieler gewechselt.
+ // Überspringen, falls der nächste Spieler nichts auswählen kann
  if(teams[current].length>=3 ||
     !available.some(p=>p.price<=budgets[current])){
-   current=current===0?1:0;
+  current=current===0?1:0;
  }
 
  render();
@@ -248,23 +263,37 @@ function pick(index){
 
 function updateTeams(){
  document.getElementById("list1").innerHTML=
-  teams[0].length?teams[0].map(p=>
-   `<div class="pick">⚽ ${p.name} – ${p.price} €</div>`
-  ).join(""):"Noch keine Spieler";
+ teams[0].length?teams[0].map(p=>
+ `<div class="pick">⚽ ${p.name}<br>${p.price} € | ⭐ ${p.rating}</div>`
+ ).join(""):"Noch keine Spieler";
 
  document.getElementById("list2").innerHTML=
-  teams[1].length?teams[1].map(p=>
-   `<div class="pick">⚽ ${p.name} – ${p.price} €</div>`
-  ).join(""):"Noch keine Spieler";
+ teams[1].length?teams[1].map(p=>
+ `<div class="pick">⚽ ${p.name}<br>${p.price} € | ⭐ ${p.rating}</div>`
+ ).join(""):"Noch keine Spieler";
 }
 
 function showFinish(){
  document.getElementById("finish").classList.remove("hidden");
- document.getElementById("winner").textContent=
-  "Beide Teams sind fertig! Vergleicht eure Auswahl!";
+
+ const s1=total(teams[0]);
+ const s2=total(teams[1]);
+
+ if(s1>s2){
+  document.getElementById("winner").textContent="🟢 Spieler 1 gewinnt!";
+ }else if(s2>s1){
+  document.getElementById("winner").textContent="🔵 Spieler 2 gewinnt!";
+ }else{
+  document.getElementById("winner").textContent="🤝 Unentschieden!";
+ }
+
+ document.getElementById("finalScore").textContent=
+ "Spieler 1: "+s1+" Punkte | Spieler 2: "+s2+" Punkte";
+
  document.getElementById("message").textContent=
-  "Ihr habt alle 6 Spieler verteilt!";
+ "Alle Spieler wurden ausgewählt!";
 }
+
 newRound();
 </script>
 </body>
