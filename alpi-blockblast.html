@@ -20,7 +20,8 @@ h1{color:#70e1ff}
 #board{
   display:grid;grid-template-columns:repeat(10,1fr);
   gap:4px;width:100%;aspect-ratio:1/1;
-  background:#0b1224;padding:5px;border-radius:12px
+  background:#0b1224;padding:5px;border-radius:12px;
+  touch-action:none
 }
 .cell{
   background:#263551;border-radius:4px;
@@ -28,6 +29,7 @@ h1{color:#70e1ff}
 }
 .cell.filled{background:#45c7ff}
 .cell.preview{background:#8ee4ff}
+.cell.bad{background:#ff6262}
 #score{font-size:25px;margin:12px}
 #pieces{
   display:flex;justify-content:space-around;
@@ -38,9 +40,10 @@ h1{color:#70e1ff}
   display:grid;grid-template-columns:repeat(4,22px);
   grid-template-rows:repeat(4,22px);
   gap:3px;padding:8px;background:#253654;
-  border-radius:12px;cursor:pointer
+  border-radius:12px;cursor:grab;
+  touch-action:none;user-select:none
 }
-.piece.selected{outline:3px solid #ffe66d}
+.piece:active{cursor:grabbing}
 .mini{width:22px;height:22px;border-radius:4px}
 .mini.on{background:#45c7ff}
 button{
@@ -60,7 +63,7 @@ button{
 <div id="game">
   <div id="score">Punkte: 0</div>
   <div id="board"></div>
-  <div id="msg">Wähle einen Block und das Spielfeld!</div>
+  <div id="msg">Halte einen Block gedrückt und ziehe ihn!</div>
   <div id="pieces"></div>
   <button onclick="restart()">NEUSTART</button>
 </div>
@@ -72,7 +75,7 @@ const boardEl=document.getElementById("board");
 const piecesEl=document.getElementById("pieces");
 const msg=document.getElementById("msg");
 
-let board,score,choices,selected,gameOver;
+let board,score,choices,dragShape,dragIndex,dragPos,gameOver;
 
 const shapes=[
  [[0,0]],
@@ -96,17 +99,16 @@ const shapes=[
 
 function restart(){
   board=Array.from({length:10},()=>Array(10).fill(0));
-  score=0;selected=-1;gameOver=false;
+  score=0;dragShape=null;dragIndex=-1;dragPos=null;gameOver=false;
   newChoices();
   draw();
-  msg.textContent="Wähle einen Block und das Spielfeld!";
+  msg.textContent="Halte einen Block gedrückt und ziehe ihn!";
 }
 
 function newChoices(){
   choices=[];
-  for(let i=0;i<3;i++){
+  for(let i=0;i<3;i++)
     choices.push(shapes[Math.floor(Math.random()*shapes.length)]);
-  }
 }
 
 function draw(){
@@ -115,7 +117,13 @@ function draw(){
     for(let x=0;x<10;x++){
       let c=document.createElement("div");
       c.className="cell"+(board[y][x]?" filled":"");
-      c.onclick=()=>place(x,y);
+
+      if(dragShape&&dragPos){
+        let px=dragPos.x,py=dragPos.y;
+        let inside=dragShape.some(a=>a[0]+px===x&&a[1]+py===y);
+        if(inside)c.classList.add(fits(dragShape,px,py)?"preview":"bad");
+      }
+
       boardEl.appendChild(c);
     }
   }
@@ -128,10 +136,11 @@ function drawPieces(){
   piecesEl.innerHTML="";
   choices.forEach((shape,i)=>{
     if(!shape)return;
+
     let p=document.createElement("div");
-    p.className="piece"+(selected===i?" selected":"");
-    let maxX=Math.max(...shape.map(a=>a[0]));
-    let maxY=Math.max(...shape.map(a=>a[1]));
+    p.className="piece";
+    p.style.opacity=(dragIndex===i)?"0.5":"1";
+
     for(let y=0;y<4;y++){
       for(let x=0;x<4;x++){
         let m=document.createElement("div");
@@ -141,12 +150,17 @@ function drawPieces(){
         p.appendChild(m);
       }
     }
-    p.onclick=()=>{
+
+    p.addEventListener("pointerdown",e=>{
       if(gameOver)return;
-      selected=i;
-      msg.textContent="Block ausgewählt!";
-      drawPieces();
-    };
+      e.preventDefault();
+      dragShape=shape;
+      dragIndex=i;
+      dragPos=null;
+      msg.textContent="Ziehe den Block auf das Spielfeld!";
+      draw();
+    });
+
     piecesEl.appendChild(p);
   });
 }
@@ -158,22 +172,52 @@ function fits(shape,x,y){
   });
 }
 
-function place(x,y){
-  if(gameOver||selected<0||!choices[selected]){
-    if(selected<0)msg.textContent="Bitte zuerst einen Block auswählen!";
-    return;
+function getCell(e){
+  let rect=boardEl.getBoundingClientRect();
+  let x=Math.floor((e.clientX-rect.left)/rect.width*10);
+  let y=Math.floor((e.clientY-rect.top)/rect.height*10);
+  return {x,y};
+}
+
+document.addEventListener("pointermove",e=>{
+  if(!dragShape)return;
+  let rect=boardEl.getBoundingClientRect();
+
+  if(e.clientX>=rect.left&&e.clientX<=rect.right&&
+     e.clientY>=rect.top&&e.clientY<=rect.bottom){
+    dragPos=getCell(e);
+  }else{
+    dragPos=null;
+  }
+  draw();
+});
+
+document.addEventListener("pointerup",e=>{
+  if(!dragShape)return;
+
+  let rect=boardEl.getBoundingClientRect();
+  if(e.clientX>=rect.left&&e.clientX<=rect.right&&
+     e.clientY>=rect.top&&e.clientY<=rect.bottom){
+    let pos=getCell(e);
+    tryPlace(pos.x,pos.y);
   }
 
-  let shape=choices[selected];
-  if(!fits(shape,x,y)){
+  dragShape=null;
+  dragIndex=-1;
+  dragPos=null;
+  draw();
+});
+
+function tryPlace(x,y){
+  if(!dragShape||!fits(dragShape,x,y)){
     msg.textContent="Hier passt der Block nicht hin!";
-    return;
+    return false;
   }
 
+  let shape=dragShape;
   shape.forEach(a=>board[y+a[1]][x+a[0]]=1);
   score+=shape.length;
-  choices[selected]=null;
-  selected=-1;
+  choices[dragIndex]=null;
 
   let cleared=0;
 
@@ -193,19 +237,18 @@ function place(x,y){
 
   if(cleared){
     score+=cleared*10;
-    msg.textContent="Super! "+cleared+" Reihe(n)/Spalte(n) entfernt!";
+    msg.textContent="Super! Reihen/Spalten entfernt!";
   }else{
     msg.textContent="Block platziert!";
   }
 
   if(choices.every(p=>p===null))newChoices();
 
-  draw();
-
   if(!canPlay()){
     gameOver=true;
     msg.textContent="Spiel vorbei! Punkte: "+score;
   }
+  return true;
 }
 
 function canPlay(){
