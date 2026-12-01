@@ -3,32 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Alpi Racing Lamborghini</title>
+<title>ALPI RACING</title>
 <style>
 *{box-sizing:border-box}
 body{
   margin:0;background:#111827;color:white;
-  font-family:Arial,sans-serif;text-align:center;
+  font-family:Arial;text-align:center;
 }
-h1{color:#facc15;margin:12px}
-#game{
+h1{color:#facc15}
+canvas{
   display:block;margin:auto;
-  width:min(95vw,400px);height:auto;
-  background:#333;border:3px solid white;
+  width:min(95vw,400px);
+  height:auto;border:3px solid white;
+  background:#333;
 }
 button{
-  padding:15px 22px;margin:6px;border:0;
-  border-radius:12px;background:#2563eb;
-  color:white;font-size:18px;font-weight:bold;
+  padding:15px 22px;margin:6px;
+  border:0;border-radius:12px;
+  background:#2563eb;color:white;
+  font-size:20px;font-weight:bold;
   touch-action:none;
 }
 </style>
 </head>
 <body>
 
-<h1>🏎️ ALPI LAMBORGHINI RACING</h1>
+<h1>🏎️ ALPI RACING</h1>
 <p id="score">Punkte: 0</p>
-
 <canvas id="game" width="400" height="650"></canvas>
 
 <div>
@@ -37,246 +38,183 @@ button{
 <button id="right">➡️</button>
 </div>
 
-<p>Steuerung: ← → oder A / D</p>
+<p>Steuerung: Pfeile oder A / D</p>
 
 <script>
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
 const scoreText=document.getElementById("score");
 
-let player={x:180,y:530,w:40,h:85};
-let cars=[];
-let score=0;
-let running=false;
-let gameOver=false;
-let roadOffset=0;
-let keys={};
-let spawnTimer=0;
+const W=400,H=650;
+let player,cars,score,running,gameOver;
+let roadOffset,spawnTimer,keys;
 
-function drawLamborghini(x,y){
-  ctx.save();
-  ctx.translate(x,y);
+function reset(){
+  player={x:180,y:530,w:40,h:85};
+  cars=[];
+  score=0;
+  running=true;
+  gameOver=false;
+  roadOffset=0;
+  spawnTimer=0;
+  keys={};
+  scoreText.textContent="Punkte: 0";
+}
 
-  ctx.fillStyle="rgba(0,0,0,0.35)";
-  ctx.fillRect(4,5,40,85);
+function drawPlayer(){
+  let x=player.x,y=player.y;
 
   ctx.fillStyle="#111";
-  ctx.fillRect(-3,12,7,18);
-  ctx.fillRect(40,12,7,18);
-  ctx.fillRect(-3,57,7,18);
-  ctx.fillRect(40,57,7,18);
+  ctx.fillRect(x-4,y+12,7,18);
+  ctx.fillRect(x+37,y+12,7,18);
+  ctx.fillRect(x-4,y+57,7,18);
+  ctx.fillRect(x+37,y+57,7,18);
 
   ctx.fillStyle="#facc15";
   ctx.beginPath();
-  ctx.moveTo(20,0);
-  ctx.lineTo(34,12);
-  ctx.lineTo(40,28);
-  ctx.lineTo(43,65);
-  ctx.lineTo(36,82);
-  ctx.lineTo(4,82);
-  ctx.lineTo(-3,65);
-  ctx.lineTo(0,28);
-  ctx.lineTo(6,12);
+  ctx.moveTo(x+20,y);
+  ctx.lineTo(x+34,y+12);
+  ctx.lineTo(x+43,y+65);
+  ctx.lineTo(x+36,y+82);
+  ctx.lineTo(x+4,y+82);
+  ctx.lineTo(x-3,y+65);
+  ctx.lineTo(x,y+28);
+  ctx.lineTo(x+6,y+12);
   ctx.closePath();
   ctx.fill();
 
-  ctx.fillStyle="#333";
-  ctx.beginPath();
-  ctx.moveTo(7,12);
-  ctx.lineTo(33,12);
-  ctx.lineTo(38,28);
-  ctx.lineTo(2,28);
-  ctx.closePath();
-  ctx.fill();
+  ctx.fillStyle="#111827";
+  ctx.fillRect(x+7,y+31,26,17);
+  ctx.fillRect(x+10,y+63,20,8);
 
   ctx.fillStyle="white";
-  ctx.fillRect(4,7,10,5);
-  ctx.fillRect(26,7,10,5);
-
-  ctx.fillStyle="#111827";
-  ctx.beginPath();
-  ctx.moveTo(7,31);
-  ctx.lineTo(33,31);
-  ctx.lineTo(30,48);
-  ctx.lineTo(10,48);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillRect(3,34,6,14);
-  ctx.fillRect(31,34,6,14);
-
-  ctx.fillStyle="#eab308";
-  ctx.beginPath();
-  ctx.moveTo(10,49);
-  ctx.lineTo(30,49);
-  ctx.lineTo(32,62);
-  ctx.lineTo(8,62);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle="#111827";
-  ctx.fillRect(10,63,20,8);
-
-  ctx.fillStyle="#991b1b";
-  ctx.fillRect(4,76,10,4);
-  ctx.fillRect(26,76,10,4);
+  ctx.fillRect(x+4,y+7,10,5);
+  ctx.fillRect(x+26,y+7,10,5);
 
   ctx.fillStyle="#fff";
-  ctx.fillRect(18,30,4,43);
-
-  ctx.restore();
+  ctx.fillRect(x+18,y+30,4,43);
 }
 
-function drawOpponent(x,y,w,h,color){
+function drawCar(c){
   ctx.fillStyle="#111";
-  ctx.fillRect(x-3,y+10,5,16);
-  ctx.fillRect(x+w-2,y+10,5,16);
-  ctx.fillRect(x-3,y+h-25,5,16);
-  ctx.fillRect(x+w-2,y+h-25,5,16);
+  ctx.fillRect(c.x-4,c.y+12,7,18);
+  ctx.fillRect(c.x+c.w-3,c.y+12,7,18);
+  ctx.fillRect(c.x-4,c.y+c.h-25,7,18);
+  ctx.fillRect(c.x+c.w-3,c.y+c.h-25,7,18);
 
-  ctx.fillStyle=color;
-  ctx.fillRect(x,y,w,h);
+  ctx.fillStyle=c.color;
+  ctx.fillRect(c.x,c.y,c.w,c.h);
 
   ctx.fillStyle="#222";
-  ctx.fillRect(x+5,y+10,w-10,15);
-  ctx.fillRect(x+5,y+h-25,w-10,15);
+  ctx.fillRect(c.x+5,c.y+10,c.w-10,15);
+  ctx.fillRect(c.x+5,c.y+c.h-25,c.w-10,15);
 
-  ctx.fillStyle="#fff";
-  ctx.fillRect(x+4,y+4,8,5);
-  ctx.fillRect(x+w-12,y+4,8,5);
+  ctx.fillStyle="white";
+  ctx.fillRect(c.x+4,c.y+4,8,5);
+  ctx.fillRect(c.x+c.w-12,c.y+4,8,5);
 }
 
 function drawRoad(){
   ctx.fillStyle="#228833";
-  ctx.fillRect(0,0,400,650);
+  ctx.fillRect(0,0,W,H);
 
   ctx.fillStyle="#444";
-  ctx.fillRect(50,0,300,650);
+  ctx.fillRect(50,0,300,H);
 
-  ctx.fillStyle="#fff";
-  ctx.fillRect(50,0,5,650);
-  ctx.fillRect(345,0,5,650);
+  ctx.fillStyle="white";
+  ctx.fillRect(50,0,5,H);
+  ctx.fillRect(345,0,5,H);
 
-  for(let y=-50;y<700;y+=100){
-    ctx.fillRect(147,y+roadOffset,6,45);
-    ctx.fillRect(247,y+roadOffset,6,45);
-  }
-
-  if(running){
-    roadOffset+=6;
-    if(roadOffset>=100)roadOffset=0;
+  for(let y=-100;y<H;y+=100){
+    let pos=(y+roadOffset)%100;
+    ctx.fillRect(147,pos,6,45);
+    ctx.fillRect(247,pos,6,45);
   }
 }
 
 function draw(){
   drawRoad();
 
-  drawLamborghini(player.x,player.y);
-
-  cars.forEach(c=>{
-    drawOpponent(c.x,c.y,c.w,c.h,c.color);
-  });
+  cars.forEach(drawCar);
+  drawPlayer();
 
   if(!running){
-    ctx.fillStyle="rgba(0,0,0,0.65)";
+    ctx.fillStyle="rgba(0,0,0,0.75)";
     ctx.fillRect(50,200,300,180);
+
     ctx.fillStyle="white";
     ctx.textAlign="center";
-    ctx.font="bold 30px Arial";
+    ctx.font="bold 28px Arial";
     ctx.fillText(gameOver?"GAME OVER":"ALPI RACING",200,260);
+
     ctx.font="20px Arial";
-    ctx.fillText(gameOver?"Drücke START":"Drücke START zum Spielen",200,310);
-    if(gameOver)ctx.fillText("Punkte: "+score,200,345);
+    ctx.fillText(
+      gameOver?"Drücke START / NEU":"Drücke START zum Spielen",
+      200,310
+    );
+
+    if(gameOver){
+      ctx.fillText("Punkte: "+score,200,350);
+    }
   }
 }
 
-function reset(){
-  player.x=180;
-  player.y=530;
-  player.w=40;
-  player.h=85;
-  cars=[];
-  score=0;
-  spawnTimer=0;
-  roadOffset=0;
-  gameOver=false;
-  running=true;
-  keys={};
-  scoreText.textContent="Punkte: 0";
+function spawnCar(){
+  const lanes=[70,170,270];
+  const lane=lanes[Math.floor(Math.random()*lanes.length)];
+
+  cars.push({
+    x:lane,
+    y:-90,
+    w:40,
+    h:70,
+    color:["#ff3333","#ffaa00","#bb44ff","#ffffff"]
+      [Math.floor(Math.random()*4)]
+  });
 }
 
-function moveLeft(){
-  if(running)player.x-=35;
+function collision(a,b){
+  return (
+    a.x+5 < b.x+b.w-5 &&
+    a.x+a.w-5 > b.x+5 &&
+    a.y+10 < b.y+b.h &&
+    a.y+a.h-10 > b.y
+  );
 }
-
-function moveRight(){
-  if(running)player.x+=35;
-}
-
-document.getElementById("left").addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  moveLeft();
-});
-
-document.getElementById("right").addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  moveRight();
-});
-
-document.getElementById("start").addEventListener("click",reset);
-
-document.addEventListener("keydown",e=>{
-  keys[e.key.toLowerCase()]=true;
-  if(["ArrowLeft","ArrowRight"," "].includes(e.key))
-    e.preventDefault();
-});
-
-document.addEventListener("keyup",e=>{
-  keys[e.key.toLowerCase()]=false;
-});
 
 function update(){
   if(!running)return;
 
-  if(keys["arrowleft"]||keys["a"])player.x-=5;
-  if(keys["arrowright"]||keys["d"])player.x+=5;
+  if(keys.left)player.x-=5;
+  if(keys.right)player.x+=5;
 
-  player.x=Math.max(60,Math.min(300,player.x));
+  player.x=Math.max(55,Math.min(305,player.x));
+
+  roadOffset=(roadOffset+6)%100;
 
   spawnTimer++;
-
-  if(spawnTimer>45){
+  if(spawnTimer>=50){
     spawnTimer=0;
-    let lane=[70,170,270][Math.floor(Math.random()*3)];
-
-    cars.push({
-      x:lane,y:-90,w:40,h:70,
-      color:["#ff3333","#ffaa00","#bb44ff","#ffffff"]
-        [Math.floor(Math.random()*4)]
-    });
+    spawnCar();
   }
 
-  cars.forEach(c=>c.y+=5+Math.min(score/100,5));
-  cars=cars.filter(c=>c.y<700);
+  for(let c of cars){
+    c.y+=6+Math.min(score/150,4);
+  }
+
+  cars=cars.filter(c=>c.y<H+100);
 
   for(let c of cars){
-    if(
-      player.x<c.x+c.w &&
-      player.x+player.w>c.x &&
-      player.y<c.y+c.h &&
-      player.y+player.h>c.y
-    ){
+    if(collision(player,c)){
       running=false;
       gameOver=true;
       keys={};
-      break;
+      return;
     }
   }
 
-  if(running){
-    score++;
-    scoreText.textContent="Punkte: "+score;
-  }
+  score++;
+  scoreText.textContent="Punkte: "+score;
 }
 
 function loop(){
@@ -285,6 +223,53 @@ function loop(){
   requestAnimationFrame(loop);
 }
 
+document.getElementById("start").addEventListener("click",reset);
+
+document.getElementById("left").addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  keys.left=true;
+});
+document.getElementById("left").addEventListener("pointerup",()=>{
+  keys.left=false;
+});
+document.getElementById("left").addEventListener("pointerleave",()=>{
+  keys.left=false;
+});
+document.getElementById("left").addEventListener("pointercancel",()=>{
+  keys.left=false;
+});
+
+document.getElementById("right").addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  keys.right=true;
+});
+document.getElementById("right").addEventListener("pointerup",()=>{
+  keys.right=false;
+});
+document.getElementById("right").addEventListener("pointerleave",()=>{
+  keys.right=false;
+});
+document.getElementById("right").addEventListener("pointercancel",()=>{
+  keys.right=false;
+});
+
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a"){
+    keys.left=true;
+    e.preventDefault();
+  }
+  if(e.key==="ArrowRight"||e.key.toLowerCase()==="d"){
+    keys.right=true;
+    e.preventDefault();
+  }
+});
+
+document.addEventListener("keyup",e=>{
+  if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")keys.left=false;
+  if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")keys.right=false;
+});
+
+reset();
 loop();
 </script>
 <script src="music.js"></script>
