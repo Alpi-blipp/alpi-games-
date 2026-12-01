@@ -8,10 +8,9 @@
 *{box-sizing:border-box}
 body{
  margin:0;background:#10152d;color:white;
- font-family:Arial,sans-serif;text-align:center;
+ font-family:Arial,sans-serif;text-align:center
 }
 h1{color:#55ff55;text-shadow:0 0 15px lime}
-#menu{padding:15px}
 button{
  background:#39df62;color:#111;border:3px solid white;
  border-radius:12px;padding:12px 18px;font-weight:bold;
@@ -20,34 +19,31 @@ button{
 #game{
  display:block;width:100%;max-width:900px;height:auto;
  margin:auto;background:#111b45;border:3px solid #55ff55;
- touch-action:none;
+ touch-action:none
 }
 #info{margin:10px;font-size:18px}
-#cheats{margin:12px}
 #cheatInput{
- padding:12px;border-radius:10px;width:180px;
- font-size:16px
+ padding:12px;border-radius:10px;width:180px;font-size:16px
 }
 #message{color:yellow;font-weight:bold;min-height:25px}
 </style>
 </head>
 <body>
 
-<div id="menu">
 <h1>ALPI GEOMETRY DASH</h1>
-<div id="info">Level <span id="level">1</span> |
-<span id="score">0</span> Punkte</div>
-<button onclick="startGame()">START / NEUSTART</button>
-<button onclick="nextLevel()">LEVEL WECHSEL</button>
+<div id="info">
+Level <span id="level">1</span> |
+Punkte <span id="score">0</span>
 </div>
+
+<button onclick="startGame()">START / NEUSTART</button>
+<button onclick="nextLevel()">NÄCHSTES LEVEL</button>
 
 <canvas id="game" width="900" height="450"></canvas>
 
-<div>
 <button id="jumpBtn">SPRINGEN / FLIEGEN</button>
-</div>
 
-<div id="cheats">
+<div style="margin:15px">
 <input id="cheatInput" placeholder="Cheat Code">
 <button onclick="useCheat()">CHEAT</button>
 <div id="message"></div>
@@ -57,15 +53,17 @@ button{
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
 
-let level=1,score=0,running=false;
-let objects=[],speed=5,mode="cube",frame=0;
-let ghost=false,slow=false,rainbow=false,autoJump=false;
-let jumpPower=0;
-let player={x:120,y:330,size:35,vy:0};
-
 const ground=380;
+let level=1,score=0,running=false,frame=0;
+let objects=[],mode="cube",speed=5;
+let ghost=false,slow=false,rainbow=false,autoJump=false;
+let shipHeld=false;
 
-const levelPatterns=[
+let player={
+ x:120,y:ground-35,size:35,vy:0
+};
+
+const patterns=[
  ["spike","spike","block","spike","portal","spike","block","spike","shipportal","spike","block","spike"],
  ["block","spike","spike","portal","block","spike","block","shipportal","spike","spike","block"],
  ["spike","block","portal","spike","spike","block","shipportal","block","spike","block","spike"],
@@ -74,38 +72,57 @@ const levelPatterns=[
 ];
 
 function startGame(){
- level=1;score=0;running=true;
+ level=1;
+ score=0;
+ running=true;
  resetLevel();
 }
 
 function resetLevel(){
  objects=[];
- player.y=330;player.vy=0;
- mode="cube";frame=0;
- let pattern=levelPatterns[(level-1)%levelPatterns.length];
- for(let i=0;i<pattern.length;i++){
-  objects.push({type:pattern[i],x:950+i*330,y:ground-40});
- }
+ player.y=ground-player.size;
+ player.vy=0;
+ mode="cube";
+ frame=0;
+ shipHeld=false;
+
+ let pattern=patterns[level-1];
+
+ pattern.forEach((type,i)=>{
+  objects.push({
+   type:type,
+   x:950+i*330,
+   y:ground-40
+  });
+ });
 }
 
 function nextLevel(){
- if(level<5){level++;score=0;running=true;resetLevel();}
- else {level=1;startGame();}
+ if(level<5){
+  level++;
+  running=true;
+  resetLevel();
+ }else{
+  startGame();
+ }
 }
 
 function drawPlayer(){
  ctx.save();
+
  if(rainbow){
   ctx.fillStyle="hsl("+frame*5%360+",100%,50%)";
  }else{
   ctx.fillStyle=mode==="ship"?"#ffae00":"#55ff55";
  }
+
  if(mode==="cube"){
-  ctx.translate(player.x+17,player.y+17);
-  ctx.rotate(frame*0.04);
-  ctx.fillRect(-17,-17,34,34);
-  ctx.strokeStyle="white";ctx.lineWidth=3;
-  ctx.strokeRect(-17,-17,34,34);
+  ctx.translate(player.x+17.5,player.y+17.5);
+  ctx.rotate(frame*0.015);
+  ctx.fillRect(-17.5,-17.5,35,35);
+  ctx.strokeStyle="white";
+  ctx.lineWidth=3;
+  ctx.strokeRect(-17.5,-17.5,35,35);
  }else{
   ctx.beginPath();
   ctx.moveTo(player.x,player.y+17);
@@ -113,9 +130,11 @@ function drawPlayer(){
   ctx.lineTo(player.x+40,player.y+34);
   ctx.lineTo(player.x,player.y+17);
   ctx.fill();
+
   ctx.fillStyle="#ff5533";
   ctx.fillRect(player.x-12,player.y+12,12,10);
  }
+
  ctx.restore();
 }
 
@@ -127,43 +146,62 @@ function drawObject(o){
   ctx.lineTo(o.x+25,ground-45);
   ctx.lineTo(o.x+50,ground);
   ctx.fill();
-  ctx.strokeStyle="white";ctx.stroke();
+  ctx.strokeStyle="white";
+  ctx.stroke();
  }
+
  if(o.type==="block"){
   ctx.fillStyle="#00c9ff";
   ctx.fillRect(o.x,ground-45,45,45);
-  ctx.strokeStyle="white";ctx.strokeRect(o.x,ground-45,45,45);
+  ctx.strokeStyle="white";
+  ctx.strokeRect(o.x,ground-45,45,45);
  }
+
  if(o.type==="portal"){
-  ctx.strokeStyle="#bb44ff";ctx.lineWidth=8;
-  ctx.beginPath();ctx.ellipse(o.x+20,ground-60,18,55,0,0,Math.PI*2);ctx.stroke();
-  ctx.fillStyle="#bb44ff";ctx.font="15px Arial";
+  ctx.strokeStyle="#bb44ff";
+  ctx.lineWidth=8;
+  ctx.beginPath();
+  ctx.ellipse(o.x+20,ground-60,18,55,0,0,Math.PI*2);
+  ctx.stroke();
+  ctx.fillStyle="#bb44ff";
+  ctx.font="15px Arial";
   ctx.fillText("CUBE",o.x-5,ground-125);
  }
+
  if(o.type==="shipportal"){
-  ctx.strokeStyle="#00eaff";ctx.lineWidth=8;
-  ctx.beginPath();ctx.ellipse(o.x+20,ground-60,18,55,0,0,Math.PI*2);ctx.stroke();
-  ctx.fillStyle="#00eaff";ctx.font="15px Arial";
+  ctx.strokeStyle="#00eaff";
+  ctx.lineWidth=8;
+  ctx.beginPath();
+  ctx.ellipse(o.x+20,ground-60,18,55,0,0,Math.PI*2);
+  ctx.stroke();
+  ctx.fillStyle="#00eaff";
+  ctx.font="15px Arial";
   ctx.fillText("SHIP",o.x-5,ground-125);
  }
 }
 
 function draw(){
  ctx.clearRect(0,0,900,450);
-
- // Background
  ctx.fillStyle="#172452";
  ctx.fillRect(0,0,900,450);
 
- ctx.strokeStyle="#26366a";ctx.lineWidth=1;
+ ctx.strokeStyle="#26366a";
+ ctx.lineWidth=1;
+
  for(let x=0;x<900;x+=40){
-  ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,450);ctx.stroke();
- }
- for(let y=0;y<450;y+=40){
-  ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(900,y);ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x,0);
+  ctx.lineTo(x,450);
+  ctx.stroke();
  }
 
- // Ground
+ for(let y=0;y<450;y+=40){
+  ctx.beginPath();
+  ctx.moveTo(0,y);
+  ctx.lineTo(900,y);
+  ctx.stroke();
+ }
+
  ctx.fillStyle="#55ff55";
  ctx.fillRect(0,ground,900,8);
  ctx.fillStyle="#263b65";
@@ -186,6 +224,21 @@ function draw(){
  }
 }
 
+function hit(o){
+ let px=player.x,py=player.y;
+ let pw=mode==="ship"?40:player.size;
+ let ph=mode==="ship"?30:player.size;
+ let ox=o.x;
+ let oy=ground-45;
+ let ow=o.type==="block"?45:50;
+ let oh=45;
+
+ return px+pw>ox+8 &&
+        px<ox+ow-8 &&
+        py+ph>oy+8 &&
+        py<oy+oh;
+}
+
 function update(){
  if(!running)return;
  frame++;
@@ -195,31 +248,39 @@ function update(){
  objects.forEach(o=>o.x-=currentSpeed);
 
  if(mode==="cube"){
-  player.vy+=0.8;
+  player.vy+=0.75;
   player.y+=player.vy;
+
   if(player.y+player.size>=ground){
    player.y=ground-player.size;
    player.vy=0;
-  }
-  if(autoJump && player.y+player.size>=ground){
-   player.vy=-12;
+
+   if(autoJump){
+    player.vy=-14;
+   }
   }
  }else{
-  if(jumpPower)player.vy=-0.7;
-  else player.vy=0.7;
+  player.vy=shipHeld?-0.65:0.65;
   player.y+=player.vy*4;
   player.y=Math.max(30,Math.min(ground-35,player.y));
  }
- jumpPower=0;
 
  objects.forEach(o=>{
   if(o.type==="portal" && hit(o)){
-   mode="cube";o.type="used";
+   mode="cube";
+   o.type="used";
+   player.vy=0;
   }
+
   if(o.type==="shipportal" && hit(o)){
-   mode="ship";o.type="used";
+   mode="ship";
+   o.type="used";
+   player.vy=0;
   }
-  if(o.type==="used")o.x=-200;
+
+  if(o.type==="used"){
+   o.x=-200;
+  }
 
   if(!ghost && (o.type==="spike"||o.type==="block") && hit(o)){
    running=false;
@@ -237,56 +298,102 @@ function update(){
    score+=100;
   }
  }
+
  score++;
  document.getElementById("score").textContent=score;
  document.getElementById("level").textContent=level;
 }
 
-function hit(o){
- let px=player.x,py=player.y;
- let pw=mode==="ship"?40:player.size;
- let ph=mode==="ship"?30:player.size;
- let ox=o.x,oy=o.type==="block"?ground-45:ground-45;
- let ow=o.type==="block"?45:50;
- let oh=o.type==="block"?45:45;
- return px+pw>ox && px<ox+ow && py+ph>oy && py<oy+oh;
-}
-
 function jump(){
  if(!running)return;
+
  if(mode==="cube"){
   if(player.y+player.size>=ground-1){
-   player.vy=-12;
+   player.vy=-14;
   }
  }else{
-  jumpPower=1;
+  shipHeld=true;
  }
 }
 
-document.getElementById("jumpBtn").addEventListener("pointerdown",e=>{
- e.preventDefault();jump();
+function releaseJump(){
+ shipHeld=false;
+}
+
+const jumpBtn=document.getElementById("jumpBtn");
+
+jumpBtn.addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ jump();
 });
+
+jumpBtn.addEventListener("pointerup",releaseJump);
+jumpBtn.addEventListener("pointerleave",releaseJump);
+jumpBtn.addEventListener("pointercancel",releaseJump);
+
 canvas.addEventListener("pointerdown",e=>{
- e.preventDefault();jump();
+ e.preventDefault();
+ jump();
 });
+
+canvas.addEventListener("pointerup",releaseJump);
+canvas.addEventListener("pointerleave",releaseJump);
+canvas.addEventListener("pointercancel",releaseJump);
 
 document.addEventListener("keydown",e=>{
  if(e.code==="Space"||e.code==="ArrowUp"){
-  e.preventDefault();jump();
+  e.preventDefault();
+  if(!e.repeat)jump();
+ }
+});
+
+document.addEventListener("keyup",e=>{
+ if(e.code==="Space"||e.code==="ArrowUp"){
+  releaseJump();
  }
 });
 
 function useCheat(){
  let c=document.getElementById("cheatInput").value.toUpperCase().trim();
  let m=document.getElementById("message");
- if(c==="ALPI100"){score+=100;m.textContent="+100 Punkte!";}
- else if(c==="SLOWMO"){slow=!slow;m.textContent="Slow Motion "+slow;}
- else if(c==="JUMP"){player.vy=-16;m.textContent="Extra Jump!";}
- else if(c==="RAINBOW"){rainbow=!rainbow;m.textContent="Rainbow "+rainbow;}
- else if(c==="GHOST"){ghost=!ghost;m.textContent="Ghost "+ghost;}
- else if(c==="RESTART"){startGame();m.textContent="Neustart!";}
- else if(c==="AUTOJUMP"){autoJump=!autoJump;m.textContent="Auto Jump "+autoJump;}
- else {m.textContent="Cheat unbekannt";}
+
+ if(c==="ALPI100"){
+  score+=100;
+  m.textContent="+100 Punkte!";
+ }
+ else if(c==="SLOWMO"){
+  slow=!slow;
+  m.textContent="Slow Motion "+slow;
+ }
+ else if(c==="JUMP"){
+  if(mode==="cube"){
+   player.vy=-18;
+   player.y=Math.min(player.y,ground-player.size-1);
+  }else{
+   player.y=100;
+  }
+  m.textContent="EXTRA JUMP!";
+ }
+ else if(c==="RAINBOW"){
+  rainbow=!rainbow;
+  m.textContent="Rainbow "+rainbow;
+ }
+ else if(c==="GHOST"){
+  ghost=!ghost;
+  m.textContent="Ghost "+ghost;
+ }
+ else if(c==="RESTART"){
+  startGame();
+  m.textContent="Neustart!";
+ }
+ else if(c==="AUTOJUMP"){
+  autoJump=!autoJump;
+  m.textContent="Auto Jump "+autoJump;
+ }
+ else{
+  m.textContent="Cheat unbekannt";
+ }
+
  document.getElementById("cheatInput").value="";
 }
 
@@ -295,6 +402,7 @@ function loop(){
  draw();
  requestAnimationFrame(loop);
 }
+
 draw();
 loop();
 </script>
