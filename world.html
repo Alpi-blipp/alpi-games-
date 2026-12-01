@@ -2,237 +2,439 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Alpi World</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#142018;color:white;font-family:Arial;text-align:center}
-header{background:#182b21;padding:12px}
-h1{color:#65ff9a;margin:5px}
-canvas{display:block;width:min(100%,900px);margin:10px auto;border:3px solid white;border-radius:10px;background:#67b84e}
-button{border:0;border-radius:12px;background:#2678ff;color:white;font-weight:bold;font-size:20px;padding:12px;margin:4px;touch-action:none}
-.pad{display:grid;grid-template-columns:70px 70px 70px;justify-content:center;gap:4px}
-.pad button{height:65px}
-.info{padding:10px}
+body{
+  margin:0;background:#14251b;color:white;
+  font-family:Arial,sans-serif;text-align:center
+}
+h1{color:#52ff91;margin:12px}
+#top{
+  display:flex;justify-content:center;flex-wrap:wrap;
+  gap:15px;margin:10px
+}
+.stat{
+  background:#203b2c;padding:12px 18px;
+  border-radius:12px;border:2px solid #52ff91
+}
+canvas{
+  display:block;margin:10px auto;
+  border:3px solid #52ff91;border-radius:12px;
+  max-width:98%;background:#76bd57;
+  touch-action:none
+}
+button{
+  background:#52ff91;color:#102017;
+  border:0;border-radius:10px;
+  padding:12px 18px;font-weight:bold;
+  margin:5px;cursor:pointer
+}
+#mobile{
+  display:flex;justify-content:center;gap:15px;
+  align-items:center;margin:10px
+}
+.pad{
+  display:grid;grid-template-columns:55px 55px 55px;
+  grid-template-rows:55px 55px 55px;gap:4px
+}
+.pad button{padding:0;font-size:20px;margin:0}
+#action{
+  font-size:18px;padding:20px;
+  background:#ffcf42
+}
+#message{
+  min-height:28px;color:#ffe66d;font-weight:bold
+}
 </style>
 </head>
 <body>
-<header>
+
 <h1>🌍 ALPI WORLD</h1>
-<p>Erkunde deine eigene Welt!</p>
-</header>
 
-<canvas id="c" width="900" height="600"></canvas>
-<div class="info" id="info">Bewege dich mit WASD oder den Pfeiltasten!</div>
-
-<div class="pad">
-<div></div><button id="up">⬆️</button><div></div>
-<button id="left">⬅️</button><button id="down">⬇️</button><button id="right">➡️</button>
+<div id="top">
+  <div class="stat">🪙 Gold: <span id="gold">0</span></div>
+  <div class="stat">⛏️ Schaufel: <span id="shovel">Bereit</span></div>
 </div>
 
-<p>PC: WASD / Pfeiltasten</p>
-<button onclick="location.href='index.html'">🏠 ZUR STARTSEITE</button>
+<p id="message">Suche nach Schätzen! Drücke E, um zu graben oder Bäume zu durchsuchen.</p>
+
+<canvas id="game" width="900" height="600"></canvas>
+
+<div id="mobile">
+  <div class="pad">
+    <div></div><button data-dir="up">⬆️</button><div></div>
+    <button data-dir="left">⬅️</button><div></div><button data-dir="right">➡️</button>
+    <div></div><button data-dir="down">⬇️</button><div></div>
+  </div>
+  <button id="action">⛏️ GRABEN</button>
+</div>
+
+<p>Steuerung: WASD / Pfeiltasten | E = Graben / Bäume durchsuchen</p>
+<button onclick="location.href='index.html'">🏠 Zur Startseite</button>
 
 <script>
-const c=document.getElementById("c");
-const ctx=c.getContext("2d");
-const info=document.getElementById("info");
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const goldText=document.getElementById("gold");
+const message=document.getElementById("message");
+const shovelText=document.getElementById("shovel");
 
-const W=2400,H=1800;
-let player={x:1200,y:900};
+const WORLD_W=2400;
+const WORLD_H=1800;
+
+let gold=0;
 let keys={};
-let speed=4;
+let player={x:1200,y:900,w:28,h:36,speed:4};
 let camera={x:0,y:0};
+let actionCooldown=0;
+let messageTimer=0;
 
-let trees=[];
-let houses=[];
+const trees=[];
+const houses=[];
+const flowers=[];
+const treasures=[];
 
-// Bäume
+function rand(min,max){
+  return Math.random()*(max-min)+min;
+}
+
+// Welt erzeugen
 for(let i=0;i<130;i++){
- let x=100+Math.random()*(W-200);
- let y=100+Math.random()*(H-200);
- trees.push({x,y});
+  let x=rand(50,WORLD_W-50);
+  let y=rand(50,WORLD_H-50);
+  trees.push({
+    x,y,
+    size:rand(0.8,1.25),
+    hiddenGold:Math.random()<0.22,
+    searched:false
+  });
 }
 
-// Häuser
-houses=[
- {x:400,y:400,w:180,h:140,color:"#d86b48"},
- {x:1700,y:300,w:190,h:150,color:"#e5c54a"},
- {x:700,y:1300,w:200,h:150,color:"#8e71dd"},
- {x:1850,y:1250,w:180,h:140,color:"#e28bba"},
- {x:1200,y:600,w:180,h:140,color:"#eeeeee"}
-];
-
-// Wege
-function drawRoad(){
- ctx.fillStyle="#c5ad78";
- ctx.fillRect(0,840,W,120);
- ctx.fillRect(1100,0,120, H);
- ctx.fillRect(400,400,1200,80);
- ctx.fillRect(700,1250,1000,80);
+for(let i=0;i<5;i++){
+  houses.push({
+    x:rand(200,WORLD_W-300),
+    y:rand(200,WORLD_H-300)
+  });
 }
 
-function drawTree(x,y){
- ctx.fillStyle="#63432b";
- ctx.fillRect(x-7,y+10,14,25);
- ctx.fillStyle="#176b34";
- ctx.beginPath();ctx.arc(x,y,28,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#278a40";
- ctx.beginPath();ctx.arc(x-12,y-12,18,0,Math.PI*2);ctx.fill();
+for(let i=0;i<300;i++){
+  flowers.push({
+    x:rand(0,WORLD_W),
+    y:rand(0,WORLD_H),
+    color:["#ffeb3b","#ff75c3","#ffffff","#ff8844"][Math.floor(Math.random()*4)]
+  });
+}
+
+// Schätze
+for(let i=0;i<45;i++){
+  treasures.push({
+    x:rand(80,WORLD_W-80),
+    y:rand(80,WORLD_H-80),
+    value:Math.floor(rand(5,60)),
+    found:false
+  });
+}
+
+function updateGold(){
+  goldText.textContent=gold;
+}
+
+function say(text){
+  message.textContent=text;
+  messageTimer=180;
+}
+
+function drawTree(t){
+  const s=t.size;
+  ctx.fillStyle="#76502e";
+  ctx.fillRect(t.x-8*s,t.y-4*s,16*s,35*s);
+
+  ctx.fillStyle="#237c38";
+  ctx.beginPath();
+  ctx.arc(t.x,t.y-20*s,27*s,0,Math.PI*2);
+  ctx.arc(t.x-20*s,t.y-8*s,20*s,0,Math.PI*2);
+  ctx.arc(t.x+20*s,t.y-8*s,20*s,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle="#31994a";
+  ctx.beginPath();
+  ctx.arc(t.x-7*s,t.y-28*s,12*s,0,Math.PI*2);
+  ctx.fill();
+
+  // Gold-Symbol an unentdeckten goldhaltigen Bäumen
+  if(t.hiddenGold&&!t.searched){
+    ctx.fillStyle="#ffdf45";
+    ctx.beginPath();
+    ctx.arc(t.x+14*s,t.y-16*s,6*s,0,Math.PI*2);
+    ctx.fill();
+  }
 }
 
 function drawHouse(h){
- ctx.fillStyle="#aa4934";
- ctx.fillRect(h.x-10,h.y-25,h.w+20,45);
- ctx.fillStyle=h.color;
- ctx.fillRect(h.x,h.y,h.w,h.h);
- ctx.fillStyle="#62412c";
- ctx.fillRect(h.x+h.w/2-20,h.y+h.h-55,40,55);
- ctx.fillStyle="#a5d9ff";
- ctx.fillRect(h.x+25,h.y+35,45,40);
- ctx.fillRect(h.x+h.w-70,h.y+35,45,40);
- ctx.strokeStyle="#fff";
- ctx.lineWidth=3;
- ctx.strokeRect(h.x+25,h.y+35,45,40);
- ctx.strokeRect(h.x+h.w-70,h.y+35,45,40);
-}
+  ctx.fillStyle="#a65c32";
+  ctx.fillRect(h.x,h.y,100,80);
 
-function drawPlayer(){
- ctx.fillStyle="#2674ff";
- ctx.beginPath();
- ctx.arc(player.x,player.y,18,0,Math.PI*2);
- ctx.fill();
- ctx.strokeStyle="white";ctx.lineWidth=3;ctx.stroke();
- ctx.fillStyle="white";ctx.font="bold 14px Arial";
- ctx.textAlign="center";ctx.fillText("DU",player.x,player.y+5);
-}
+  ctx.fillStyle="#77432d";
+  ctx.beginPath();
+  ctx.moveTo(h.x-10,h.y);
+  ctx.lineTo(h.x+50,h.y-50);
+  ctx.lineTo(h.x+110,h.y);
+  ctx.fill();
 
-function loop(){
- // Kamera
- camera.x=Math.max(0,Math.min(W-c.width,player.x-c.width/2));
- camera.y=Math.max(0,Math.min(H-c.height,player.y-c.height/2));
-
- ctx.clearRect(0,0,c.width,c.height);
- ctx.save();
- ctx.translate(-camera.x,-camera.y);
-
- // Gras
- ctx.fillStyle="#67b84e";
- ctx.fillRect(0,0,W,H);
-
- // Grasmuster
- for(let x=0;x<W;x+=100){
-  for(let y=0;y<H;y+=100){
-   ctx.fillStyle=((x+y)%200===0)?"#70c356":"#67b84e";
-   ctx.fillRect(x,y,50,50);
-  }
- }
-
- drawRoad();
-
- // Kleine Blumen
- for(let i=0;i<100;i++){
-  let x=(i*173)%W,y=(i*241)%H;
-  ctx.fillStyle=i%2?"#ffeb60":"#ffffff";
-  ctx.fillRect(x,y,5,5);
- }
-
- trees.forEach(t=>drawTree(t.x,t.y));
- houses.forEach(drawHouse);
- drawPlayer();
-
- ctx.restore();
-
- if(player.x>1100&&player.x<1250&&player.y>820&&player.y<980)
- info.textContent="Du bist auf dem großen Hauptweg!";
- else
- info.textContent="Alpi World | Position: "+Math.round(player.x)+", "+Math.round(player.y);
-
- requestAnimationFrame(loop);
-}
-
-function move(){
- if(keys.up)player.y-=speed;
- if(keys.down)player.y+=speed;
- if(keys.left)player.x-=speed;
- if(keys.right)player.x+=speed;
-
- player.x=Math.max(25,Math.min(W-25,player.x));
- player.y=Math.max(25,Math.min(H-25,player.y));
-}
-
-function frame(){
- move();
- loopOnce();
-}
-
-function loopOnce(){
- // Bewegung wird in der Hauptschleife erledigt
-}
-
-let running=true;
-function gameLoop(){
- if(!running)return;
- move();
- camera.x=Math.max(0,Math.min(W-c.width,player.x-c.width/2));
- camera.y=Math.max(0,Math.min(H-c.height,player.y-c.height/2));
- drawWorld();
- requestAnimationFrame(gameLoop);
+  ctx.fillStyle="#5b3524";
+  ctx.fillRect(h.x+38,h.y+35,24,45);
 }
 
 function drawWorld(){
- ctx.clearRect(0,0,c.width,c.height);
- ctx.save();
- ctx.translate(-camera.x,-camera.y);
- ctx.fillStyle="#67b84e";ctx.fillRect(0,0,W,H);
- for(let x=0;x<W;x+=100){
-  for(let y=0;y<H;y+=100){
-   ctx.fillStyle=((x+y)%200===0)?"#70c356":"#67b84e";
-   ctx.fillRect(x,y,50,50);
+  ctx.fillStyle="#76bd57";
+  ctx.fillRect(0,0,WORLD_W,WORLD_H);
+
+  // Gras
+  for(let i=0;i<1000;i++){
+    let x=(i*173)%WORLD_W;
+    let y=(i*271)%WORLD_H;
+    ctx.fillStyle="#68ad49";
+    ctx.fillRect(x,y,3,5);
   }
- }
- drawRoad();
- for(let i=0;i<100;i++){
-  let x=(i*173)%W,y=(i*241)%H;
-  ctx.fillStyle=i%2?"#ffeb60":"#ffffff";
-  ctx.fillRect(x,y,5,5);
- }
- trees.forEach(t=>drawTree(t.x,t.y));
- houses.forEach(drawHouse);
- drawPlayer();
- ctx.restore();
- info.textContent="🌍 ALPI WORLD | "+Math.round(player.x)+", "+Math.round(player.y);
+
+  // Blumen
+  for(const f of flowers){
+    ctx.fillStyle=f.color;
+    ctx.fillRect(f.x,f.y,4,4);
+  }
+
+  // Straßen
+  ctx.fillStyle="#b6a17b";
+  ctx.fillRect(0,850,WORLD_W,80);
+  ctx.fillRect(1150,0,80,WORLD_H);
+
+  // Häuser
+  for(const h of houses)drawHouse(h);
+
+  // Schätze am Boden, nur wenn entdeckt
+  for(const t of treasures){
+    if(t.found){
+      ctx.fillStyle="#9a693e";
+      ctx.fillRect(t.x-12,t.y-8,24,16);
+    }
+  }
+
+  // Bäume
+  for(const t of trees)drawTree(t);
 }
 
-window.addEventListener("keydown",e=>{
- let k=e.key.toLowerCase();
- if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();
- if(k==="arrowup"||k==="w")keys.up=true;
- if(k==="arrowdown"||k==="s")keys.down=true;
- if(k==="arrowleft"||k==="a")keys.left=true;
- if(k==="arrowright"||k==="d")keys.right=true;
-});
-window.addEventListener("keyup",e=>{
- let k=e.key.toLowerCase();
- if(k==="arrowup"||k==="w")keys.up=false;
- if(k==="arrowdown"||k==="s")keys.down=false;
- if(k==="arrowleft"||k==="a")keys.left=false;
- if(k==="arrowright"||k==="d")keys.right=false;
-});
+function drawPlayer(){
+  // Körper
+  ctx.fillStyle="#2686ff";
+  ctx.fillRect(player.x-player.w/2,player.y-player.h/2,
+               player.w,player.h);
 
-function bind(id,key){
- const el=document.getElementById(id);
- el.addEventListener("pointerdown",e=>{
-  e.preventDefault();keys[key]=true;
- });
- ["pointerup","pointercancel","pointerleave"].forEach(event=>{
-  el.addEventListener(event,()=>keys[key]=false);
- });
+  // Kopf
+  ctx.fillStyle="#ffe0a6";
+  ctx.beginPath();
+  ctx.arc(player.x,player.y-player.h/2-9,11,0,Math.PI*2);
+  ctx.fill();
+
+  // Schaufel
+  ctx.strokeStyle="#76502e";
+  ctx.lineWidth=4;
+  ctx.beginPath();
+  ctx.moveTo(player.x+12,player.y+8);
+  ctx.lineTo(player.x+26,player.y+25);
+  ctx.stroke();
+
+  ctx.fillStyle="#aab4c0";
+  ctx.beginPath();
+  ctx.arc(player.x+26,player.y+25,6,0,Math.PI*2);
+  ctx.fill();
 }
-bind("up","up");bind("down","down");bind("left","left");bind("right","right");
 
-gameLoop();
+function findNearby(){
+  // Nähe zu Schätzen
+  let nearest=null;
+  let dmin=Infinity;
+
+  for(const t of treasures){
+    if(t.found)continue;
+    let d=Math.hypot(player.x-t.x,player.y-t.y);
+    if(d<dmin){
+      dmin=d;
+      nearest=t;
+    }
+  }
+
+  if(nearest&&dmin<65){
+    return {type:"treasure",object:nearest};
+  }
+
+  // Nähe zu Bäumen
+  let tree=null;
+  dmin=Infinity;
+
+  for(const t of trees){
+    let d=Math.hypot(player.x-t.x,player.y-t.y);
+    if(d<dmin){
+      dmin=d;
+      tree=t;
+    }
+  }
+
+  if(tree&&dmin<65){
+    return {type:"tree",object:tree};
+  }
+
+  return null;
+}
+
+function dig(){
+  if(actionCooldown>0)return;
+
+  actionCooldown=25;
+  shovelText.textContent="Benutzt...";
+
+  const nearby=findNearby();
+
+  if(!nearby){
+    say("Hier ist nichts zum Graben oder Durchsuchen!");
+    return;
+  }
+
+  if(nearby.type==="treasure"){
+    const t=nearby.object;
+    t.found=true;
+    gold+=t.value;
+    updateGold();
+
+    if(t.value>=40){
+      say("💰 RIESENSCHATZ! Du hast "+t.value+" Gold gefunden!");
+    }else{
+      say("🪙 Du hast "+t.value+" Gold gefunden!");
+    }
+    return;
+  }
+
+  if(nearby.type==="tree"){
+    const t=nearby.object;
+
+    if(t.searched){
+      say("Dieser Baum wurde bereits durchsucht!");
+      return;
+    }
+
+    t.searched=true;
+
+    if(t.hiddenGold){
+      let amount=Math.floor(rand(10,80));
+      gold+=amount;
+      updateGold();
+      say("🌳✨ Gold im Baum! Du hast "+amount+" Gold gefunden!");
+    }else{
+      say("🌳 Du hast den Baum durchsucht, aber kein Gold gefunden!");
+    }
+  }
+}
+
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  ctx.save();
+  ctx.translate(-camera.x,-camera.y);
+
+  drawWorld();
+  drawPlayer();
+
+  ctx.restore();
+
+  // Aktionshinweis
+  const nearby=findNearby();
+  if(nearby){
+    ctx.fillStyle="rgba(0,0,0,0.65)";
+    ctx.fillRect(250,20,400,40);
+    ctx.fillStyle="white";
+    ctx.font="bold 20px Arial";
+    ctx.textAlign="center";
+    ctx.fillText(
+      nearby.type==="tree"?"E: Baum durchsuchen":"E: Schatz ausgraben",
+      450,47
+    );
+    ctx.textAlign="left";
+  }
+}
+
+function update(){
+  if(keys["ArrowUp"]||keys["KeyW"])player.y-=player.speed;
+  if(keys["ArrowDown"]||keys["KeyS"])player.y+=player.speed;
+  if(keys["ArrowLeft"]||keys["KeyA"])player.x-=player.speed;
+  if(keys["ArrowRight"]||keys["KeyD"])player.x+=player.speed;
+
+  player.x=Math.max(20,Math.min(WORLD_W-20,player.x));
+  player.y=Math.max(20,Math.min(WORLD_H-20,player.y));
+
+  camera.x=player.x-canvas.width/2;
+  camera.y=player.y-canvas.height/2;
+
+  camera.x=Math.max(0,Math.min(WORLD_W-canvas.width,camera.x));
+  camera.y=Math.max(0,Math.min(WORLD_H-canvas.height,camera.y));
+
+  if(actionCooldown>0){
+    actionCooldown--;
+    if(actionCooldown===0)shovelText.textContent="Bereit";
+  }
+
+  if(messageTimer>0){
+    messageTimer--;
+  }
+}
+
+document.addEventListener("keydown",e=>{
+  keys[e.code]=true;
+
+  if(e.code==="KeyE"){
+    e.preventDefault();
+    dig();
+  }
+
+  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code)){
+    e.preventDefault();
+  }
+});
+
+document.addEventListener("keyup",e=>{
+  keys[e.code]=false;
+});
+
+// Mobile Steuerung
+document.querySelectorAll("[data-dir]").forEach(button=>{
+  const dir=button.dataset.dir;
+  const map={up:"ArrowUp",down:"ArrowDown",left:"ArrowLeft",right:"ArrowRight"};
+  const key=map[dir];
+
+  button.addEventListener("pointerdown",e=>{
+    e.preventDefault();
+    keys[key]=true;
+  });
+  button.addEventListener("pointerup",()=>keys[key]=false);
+  button.addEventListener("pointerleave",()=>keys[key]=false);
+  button.addEventListener("pointercancel",()=>keys[key]=false);
+});
+
+document.getElementById("action").addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  dig();
+});
+
+function loop(){
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+updateGold();
+loop();
 </script>
+
 <script src="music.js"></script>
 </body>
 </html>
