@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -43,6 +42,7 @@ button{
 <script>
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
+const scoreText=document.getElementById("score");
 
 let player={x:180,y:530,w:40,h:85};
 let cars=[];
@@ -57,18 +57,15 @@ function drawLamborghini(x,y){
   ctx.save();
   ctx.translate(x,y);
 
-  // Schatten
   ctx.fillStyle="rgba(0,0,0,0.35)";
   ctx.fillRect(4,5,40,85);
 
-  // Räder
   ctx.fillStyle="#111";
   ctx.fillRect(-3,12,7,18);
   ctx.fillRect(40,12,7,18);
   ctx.fillRect(-3,57,7,18);
   ctx.fillRect(40,57,7,18);
 
-  // Hauptkarosserie
   ctx.fillStyle="#facc15";
   ctx.beginPath();
   ctx.moveTo(20,0);
@@ -83,7 +80,6 @@ function drawLamborghini(x,y){
   ctx.closePath();
   ctx.fill();
 
-  // Front
   ctx.fillStyle="#333";
   ctx.beginPath();
   ctx.moveTo(7,12);
@@ -93,12 +89,10 @@ function drawLamborghini(x,y){
   ctx.closePath();
   ctx.fill();
 
-  // Frontscheinwerfer
   ctx.fillStyle="white";
   ctx.fillRect(4,7,10,5);
   ctx.fillRect(26,7,10,5);
 
-  // Windschutzscheibe
   ctx.fillStyle="#111827";
   ctx.beginPath();
   ctx.moveTo(7,31);
@@ -108,12 +102,9 @@ function drawLamborghini(x,y){
   ctx.closePath();
   ctx.fill();
 
-  // Seitenfenster
-  ctx.fillStyle="#111827";
   ctx.fillRect(3,34,6,14);
   ctx.fillRect(31,34,6,14);
 
-  // Dach
   ctx.fillStyle="#eab308";
   ctx.beginPath();
   ctx.moveTo(10,49);
@@ -123,16 +114,13 @@ function drawLamborghini(x,y){
   ctx.closePath();
   ctx.fill();
 
-  // Heckscheibe
   ctx.fillStyle="#111827";
   ctx.fillRect(10,63,20,8);
 
-  // Heck
   ctx.fillStyle="#991b1b";
   ctx.fillRect(4,76,10,4);
   ctx.fillRect(26,76,10,4);
 
-  // Sportlicher Mittelstreifen
   ctx.fillStyle="#fff";
   ctx.fillRect(18,30,4,43);
 
@@ -174,8 +162,10 @@ function drawRoad(){
     ctx.fillRect(247,y+roadOffset,6,45);
   }
 
-  roadOffset+=6;
-  if(roadOffset>=100)roadOffset=0;
+  if(running){
+    roadOffset+=6;
+    if(roadOffset>=100)roadOffset=0;
+  }
 }
 
 function draw(){
@@ -202,68 +192,88 @@ function draw(){
 
 function reset(){
   player.x=180;
+  player.y=530;
+  player.w=40;
+  player.h=85;
   cars=[];
   score=0;
   spawnTimer=0;
   roadOffset=0;
   gameOver=false;
   running=true;
+  keys={};
   scoreText.textContent="Punkte: 0";
 }
 
 function moveLeft(){
   if(running)player.x-=35;
 }
+
 function moveRight(){
   if(running)player.x+=35;
 }
 
 document.getElementById("left").addEventListener("pointerdown",e=>{
-  e.preventDefault();moveLeft();
+  e.preventDefault();
+  moveLeft();
 });
+
 document.getElementById("right").addEventListener("pointerdown",e=>{
-  e.preventDefault();moveRight();
+  e.preventDefault();
+  moveRight();
 });
-document.getElementById("start").onclick=reset;
+
+document.getElementById("start").addEventListener("click",reset);
 
 document.addEventListener("keydown",e=>{
   keys[e.key.toLowerCase()]=true;
-  if(["ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
+  if(["ArrowLeft","ArrowRight"," "].includes(e.key))
+    e.preventDefault();
 });
+
 document.addEventListener("keyup",e=>{
   keys[e.key.toLowerCase()]=false;
 });
 
 function update(){
+  if(!running)return;
+
+  if(keys["arrowleft"]||keys["a"])player.x-=5;
+  if(keys["arrowright"]||keys["d"])player.x+=5;
+
+  player.x=Math.max(60,Math.min(300,player.x));
+
+  spawnTimer++;
+
+  if(spawnTimer>45){
+    spawnTimer=0;
+    let lane=[70,170,270][Math.floor(Math.random()*3)];
+
+    cars.push({
+      x:lane,y:-90,w:40,h:70,
+      color:["#ff3333","#ffaa00","#bb44ff","#ffffff"]
+        [Math.floor(Math.random()*4)]
+    });
+  }
+
+  cars.forEach(c=>c.y+=5+Math.min(score/100,5));
+  cars=cars.filter(c=>c.y<700);
+
+  for(let c of cars){
+    if(
+      player.x<c.x+c.w &&
+      player.x+player.w>c.x &&
+      player.y<c.y+c.h &&
+      player.y+player.h>c.y
+    ){
+      running=false;
+      gameOver=true;
+      keys={};
+      break;
+    }
+  }
+
   if(running){
-    if(keys["arrowleft"]||keys["a"])player.x-=5;
-    if(keys["arrowright"]||keys["d"])player.x+=5;
-
-    player.x=Math.max(60,Math.min(300,player.x));
-
-    spawnTimer++;
-    if(spawnTimer>45){
-      spawnTimer=0;
-      let lane=[70,170,270][Math.floor(Math.random()*3)];
-      cars.push({
-        x:lane,y:-90,w:40,h:70,
-        color:["#ff3333","#ffaa00","#bb44ff","#ffffff"][Math.floor(Math.random()*4)]
-      });
-    }
-
-    cars.forEach(c=>c.y+=5+Math.min(score/100,5));
-    cars=cars.filter(c=>c.y<700);
-
-    for(let c of cars){
-      if(player.x<c.x+c.w &&
-         player.x+player.w>c.x &&
-         player.y<c.y+c.h &&
-         player.y+player.h>c.y){
-        running=false;
-        gameOver=true;
-      }
-    }
-
     score++;
     scoreText.textContent="Punkte: "+score;
   }
@@ -274,6 +284,7 @@ function loop(){
   draw();
   requestAnimationFrame(loop);
 }
+
 loop();
 </script>
 <script src="music.js"></script>
