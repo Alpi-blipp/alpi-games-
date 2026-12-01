@@ -3,110 +3,149 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Alpi Geometry Dash</title>
+<title>Alpi Games</title>
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;background:#081126;color:white;font-family:Arial,sans-serif;
-  text-align:center;overflow:hidden
+ margin:0;
+ background:linear-gradient(135deg,#10152d,#202c58,#10152d);
+ color:white;
+ font-family:Arial,sans-serif;
+ text-align:center;
 }
-h1{color:#55ff8a;text-shadow:0 0 15px #00ff88;margin:10px}
-#top{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:6px}
+header{
+ padding:30px 15px;
+ background:#10152d;
+ border-bottom:3px solid #40ff70;
+}
+h1{
+ font-size:42px;
+ color:#55ff55;
+ text-shadow:0 0 15px #00ff66;
+ margin:10px;
+}
+header p{color:#bbb}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:20px;
+ max-width:1100px;
+ padding:25px;
+ margin:auto;
+}
+.card{
+ background:#202b50;
+ border:2px solid #3c4d81;
+ border-radius:20px;
+ padding:20px;
+ box-shadow:0 5px 15px #0005;
+ transition:.2s;
+}
+.card:hover{
+ transform:translateY(-5px);
+ border-color:#55ff55;
+}
+.card h2{color:#55ff88}
+.card p{color:#ccc;min-height:40px}
 button{
-  background:#14c968;color:#071526;border:2px solid white;
-  padding:10px 15px;border-radius:12px;font-weight:bold;font-size:15px
+ background:#55ff55;
+ color:#10152d;
+ border:none;
+ border-radius:12px;
+ padding:13px 22px;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
 }
-#game{display:block;width:100%;max-width:900px;margin:auto;
-height:58vh;min-height:300px;background:#101b45;border:3px solid #33eaff;
-border-radius:12px}
-#controls{display:flex;justify-content:center;gap:12px;margin:12px}
-#cheats{margin:8px}
-input{padding:10px;border-radius:8px;width:180px}
-#msg{color:#ffe66d;min-height:24px}
+button:hover{background:#a0ffb0}
+a{text-decoration:none}
+footer{
+ padding:25px;
+ color:#aaa;
+}
 </style>
 </head>
 <body>
-<h1>ALPI GEOMETRY DASH</h1>
-<div id="top">
-<button onclick="chooseLevel(1)">LEVEL 1</button>
-<button onclick="chooseLevel(2)">LEVEL 2</button>
-<button onclick="chooseLevel(3)">LEVEL 3</button>
-<button onclick="restart()">RESTART</button>
+
+<header>
+<h1>🎮 ALPI GAMES</h1>
+<p>Willkommen in deiner Gaming-Welt!</p>
+</header>
+
+<div class="grid">
+
+<div class="card">
+<h2>Geometry Dash</h2>
+<p>Springe, fliege und schaffe deine Level!</p>
+<a href="geometry.html"><button>SPIELEN</button></a>
 </div>
 
-<canvas id="game"></canvas>
-
-<div id="controls">
-<button id="jumpBtn">JUMP / FLY</button>
-<button onclick="restart()">RESET</button>
+<div class="card">
+<h2>Alpi Football</h2>
+<p>Dein eigenes Fußballspiel!</p>
+<a href="football.html"><button>SPIELEN</button></a>
 </div>
 
-<div id="cheats">
-<input id="cheatInput" placeholder="Cheat Code">
-<button onclick="useCheat()">OK</button>
+<div class="card">
+<h2>Alpi Racing</h2>
+<p>Rase über die Strecke!</p>
+<a href="racing.html"><button>SPIELEN</button></a>
 </div>
-<div id="msg">Drücke JUMP, um zu starten!</div>
 
-<script>
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
-const msg=document.getElementById("msg");
+<div class="card">
+<h2>Alpi World</h2>
+<p>Entdecke deine eigene Welt!</p>
+<a href="world.html"><button>SPIELEN</button></a>
+</div>
 
-let W=900,H=400;
-function resize(){
-  let rect=canvas.getBoundingClientRect();
-  canvas.width=rect.width;
-  canvas.height=rect.height;
-  W=canvas.width;H=canvas.height;
-}
-resize();window.addEventListener("resize",resize);
+<div class="card">
+<h2>Alpi Tischtennis</h2>
+<p>Spiele ein Tischtennis-Match!</p>
+<a href="pingpong.html"><button>SPIELEN</button></a>
+</div>
 
-let level=1,mode="cube",running=false,dead=false;
-let score=0,speed=4,ghost=false,rainbow=false;
-let obstacles=[],portal=null,player={x:100,y:0,w:30,h:30,vy:0};
-let hold=false,slow=false,extraJump=false,jumps=0;
-let colorIndex=0,passedPortal=false;
+<div class="card">
+<h2>Alpi Battle Royale</h2>
+<p>Überlebe in deiner Arena!</p>
+<a href="alpi-fortnite.html"><button>SPIELEN</button></a>
+</div>
 
-function ground(){return H-55}
-function chooseLevel(n){
-  level=n;restart();
-}
-function restart(){
-  score=0;speed=4;running=true;dead=false;
-  mode=level===2?"ship":"cube";
-  player={x:100,y:ground()-30,w:30,h:30,vy:0};
-  obstacles=[];passedPortal=false;jumps=0;
-  portal=null;
-  msg="Level "+level+" – Los geht's!";
-  createCourse();
-}
-function createCourse(){
-  obstacles=[];
-  if(level===1){
-    for(let i=0;i<18;i++){
-      let x=350+i*240;
-      if(i%5===3){
-        obstacles.push({x,y:ground()-100,w:45,h:100,type:"block"});
-      }else if(i%4===0){
-        obstacles.push({x,y:ground()-60,w:55,h:60,type:"block"});
-      }else{
-        obstacles.push({x,y:ground()-30,w:35,h:30,type:"spike"});
-      }
-    }
-    portal={x:3500,y:ground()-100,w:55,h:100};
-  }
-  if(level===2){
-    mode="ship";
-    for(let i=0;i<23;i++){
-      let x=350+i*190;
-      let gap=120+(i%4)*40;
-      obstacles.push({x,y:0,w:55,h:gap,type:"wall"});
-      obstacles.push({x,y:gap+120,w:55,h:H-gap-120,type:"wall"});
-    }
-    portal={x:4400,y:ground()-100,w:55,h:100};
-  }
-  if(level===3){
-    for(let i=0;i<20;i++){
-      let x=350+i*230;
-      if(i%3===0){
-        obstacles.push({x,y:ground
+<div class="card">
+<h2>Alpi Kart</h2>
+<p>Fahre dein Kart über die Strecke!</p>
+<a href="alpi-kart.html"><button>SPIELEN</button></a>
+</div>
+
+<div class="card">
+<h2>Alpi Rider</h2>
+<p>Fahre über verrückte Hindernisse!</p>
+<a href="alpi-rider.html"><button>SPIELEN</button></a>
+</div>
+
+<div class="card">
+<h2>Alpi Subway</h2>
+<p>Renne durch die U-Bahn!</p>
+<a href="alpi-subway.html"><button>SPIELEN</button></a>
+</div>
+
+<div class="card">
+<h2>Alpi Snake</h2>
+<p>Werde immer länger!</p>
+<a href="alpi-snake.html"><button>SPIELEN</button></a>
+</div>
+
+<div class="card">
+<h2>Alpi Block Blast</h2>
+<p>Setze die Blöcke richtig ein!</p>
+<a href="alpi-blockblast.html"><button>SPIELEN</button></a>
+</div>
+
+</div>
+
+<footer>
+<p>© 2026 Alpi Games</p>
+<p>Alle Spiele auf einer Seite!</p>
+</footer>
+
+</body>
+</html>
