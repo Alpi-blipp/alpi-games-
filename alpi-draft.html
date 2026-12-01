@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alpi Football Draft</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:linear-gradient(135deg,#061b13,#102b22,#07140f);
+  color:white;font-family:Arial,sans-serif;text-align:center;
+}
+header{padding:22px 10px}
+h1{color:#50ff91;font-size:34px;margin:10px}
+.subtitle{color:#c7e9d4}
+.container{max-width:950px;margin:auto;padding:12px}
+.panel{
+ background:#142c22;border:1px solid #315b43;
+ border-radius:18px;padding:18px;margin:15px 0;
+}
+.stats{display:flex;justify-content:space-around;flex-wrap:wrap;gap:12px}
+.stat{
+ background:#1e3d2c;border-radius:12px;padding:15px;
+ min-width:140px;
+}
+.stat b{display:block;color:#62ff9d;font-size:26px;margin-top:8px}
+#turn{font-size:22px;font-weight:bold;color:#ffe66d}
+.players{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+ gap:12px;margin-top:18px;
+}
+.player{
+ background:linear-gradient(160deg,#254c37,#142b20);
+ border:2px solid #426b4c;border-radius:15px;padding:16px 10px;
+}
+.player h3{margin:8px 0}
+.emoji{font-size:42px}
+.price{font-size:22px;color:#ffe66d;font-weight:bold}
+button{
+ background:#50ff91;color:#092216;border:0;border-radius:12px;
+ padding:13px 18px;font-size:16px;font-weight:bold;
+ cursor:pointer;margin:8px;
+}
+button:hover{filter:brightness(1.1)}
+button:disabled{background:#777;color:#ddd;cursor:not-allowed}
+.secondary{background:#294b37;color:white}
+.team{
+ display:inline-block;vertical-align:top;
+ background:#183729;border:1px solid #426b4c;
+ border-radius:15px;padding:15px;margin:8px;
+ min-width:250px;max-width:100%;
+}
+.team h2{color:#50ff91}
+.pick{padding:9px;border-bottom:1px solid #34523f}
+.hidden{display:none}
+#message{font-size:18px;min-height:28px;color:#ffe66d;margin:10px}
+footer{padding:20px;color:#94b6a0}
+</style>
+</head>
+<body>
+
+<header>
+<h1>⚽ ALPI FOOTBALL DRAFT</h1>
+<p class="subtitle">Stelle dein Traumteam zusammen!</p>
+</header>
+
+<div class="container">
+
+<div class="panel">
+<div class="stats">
+<div class="stat">🟢 Spieler 1 Budget<b id="budget1">20 €</b></div>
+<div class="stat">🔵 Spieler 2 Budget<b id="budget2">20 €</b></div>
+<div class="stat">🏆 Picks<b id="picks">0 / 6</b></div>
+</div>
+</div>
+
+<div class="panel">
+<div id="turn">Spieler 1 ist dran!</div>
+<p id="message">Wählt euren ersten Spieler!</p>
+<div id="players" class="players"></div>
+</div>
+
+<div class="panel">
+<h2>👥 Eure Teams</h2>
+<div id="team1" class="team">
+<h2>🟢 Spieler 1</h2>
+<div id="list1">Noch keine Spieler</div>
+</div>
+<div id="team2" class="team">
+<h2>🔵 Spieler 2</h2>
+<div id="list2">Noch keine Spieler</div>
+</div>
+</div>
+
+<div id="finish" class="panel hidden">
+<h1>🏆 Draft beendet!</h1>
+<p>Ihr habt eure Teams zusammengestellt!</p>
+<h2 id="winner"></h2>
+<button onclick="newRound()">🔄 Neue Runde</button>
+</div>
+
+<button class="secondary" onclick="newRound()">Neue Runde starten</button>
+
+</div>
+
+<footer>ALPI GAMES ⚽</footer>
+
+<script>
+const pool=[
+ {name:"Kylian Mbappé",price:8},
+ {name:"Erling Haaland",price:8},
+ {name:"Jude Bellingham",price:7},
+ {name:"Vinícius Jr.",price:7},
+ {name:"Lamine Yamal",price:6},
+ {name:"Harry Kane",price:7},
+ {name:"Kevin De Bruyne",price:6},
+ {name:"Mohamed Salah",price:7},
+ {name:"Pedri",price:5},
+ {name:"Florian Wirtz",price:6},
+ {name:"Jamál Musiala",price:6},
+ {name:"Bukayo Saka",price:6},
+ {name:"Rodri",price:6},
+ {name:"Lionel Messi",price:5},
+ {name:"Cristiano Ronaldo",price:5},
+ {name:"Neymar",price:4},
+ {name:"Virgil van Dijk",price:5},
+ {name:"Robert Lewandowski",price:6},
+ {name:"Ousmane Dembélé",price:5},
+ {name:"Antoine Griezmann",price:5},
+ {name:"Luka Modrić",price:4},
+ {name:"Phil Foden",price:6},
+ {name:"Cole Palmer",price:6},
+ {name:"Alexander Isak",price:5},
+ {name:"Vincent Kompany",price:3},
+ {name:"Gavi",price:4},
+ {name:"Raphinha",price:5},
+ {name:"Son Heung-min",price:5},
+ {name:"Joshua Kimmich",price:5},
+ {name:"Thomas Müller",price:3},
+ {name:"Xavi Simons",price:4},
+ {name:"Nico Williams",price:5},
+ {name:"Federico Valverde",price:6},
+ {name:"David Alaba",price:3},
+ {name:"Désiré Doué",price:4},
+ {name:"Alisson",price:4},
+ {name:"Ederson",price:4},
+ {name:"Sadio Mané",price:4},
+ {name:"Zlatan Ibrahimović",price:3},
+ {name:"Toni Kroos",price:4}
+];
+
+let available=[];
+let teams=[[],[]];
+let budgets=[20,20];
+let current=0;
+let picks=0;
+let finished=false;
+
+function shuffle(arr){
+ return arr.sort(()=>Math.random()-0.5);
+}
+
+function newRound(){
+ available=shuffle([...pool]).slice(0,6);
+ teams=[[],[]];
+ budgets=[20,20];
+ current=0;
+ picks=0;
+ finished=false;
+ document.getElementById("finish").classList.add("hidden");
+ document.getElementById("message").textContent="Wählt euren ersten Spieler!";
+ render();
+}
+
+function render(){
+ document.getElementById("budget1").textContent=budgets[0]+" €";
+ document.getElementById("budget2").textContent=budgets[1]+" €";
+ document.getElementById("picks").textContent=picks+" / 6";
+
+ if(finished){
+  document.getElementById("turn").textContent="Draft beendet!";
+ }else{
+  document.getElementById("turn").textContent=
+    "Spieler "+(current+1)+" ist dran!";
+ }
+
+ const box=document.getElementById("players");
+ box.innerHTML="";
+
+ available.forEach((p,index)=>{
+  const card=document.createElement("div");
+  card.className="player";
+  card.innerHTML=`
+   <div class="emoji">⚽</div>
+   <h3>${p.name}</h3>
+   <div class="price">${p.price} €</div>
+   <button ${finished||teams[current].length>=3||budgets[current]<p.price?"disabled":""}>
+    Auswählen
+   </button>
+  `;
+  card.querySelector("button").onclick=()=>pick(index);
+  box.appendChild(card);
+ });
+
+ updateTeams();
+}
+
+function pick(index){
+ if(finished)return;
+
+ const p=available[index];
+
+ if(budgets[current]<p.price){
+  document.getElementById("message").textContent="Nicht genug Budget!";
+  return;
+ }
+
+ if(teams[current].length>=3)return;
+
+ teams[current].push(p);
+ budgets[current]-=p.price;
+ available.splice(index,1);
+ picks++;
+
+ document.getElementById("message").textContent=
+  p.name+" wurde von Spieler "+(current+1)+" ausgewählt!";
+
+ if(teams[0].length===3 && teams[1].length===3){
+  finished=true;
+  render();
+  showFinish();
+  return;
+ }
+
+ // Spieler wechseln
+ current=current===0?1:0;
+
+ // Falls der nächste Spieler keine Auswahl mehr leisten kann,
+ // wird automatisch zum anderen Spieler gewechselt.
+ if(teams[current].length>=3 ||
+    !available.some(p=>p.price<=budgets[current])){
+   current=current===0?1:0;
+ }
+
+ render();
+}
+
+function updateTeams(){
+ document.getElementById("list1").innerHTML=
+  teams[0].length?teams[0].map(p=>
+   `<div class="pick">⚽ ${p.name} – ${p.price} €</div>`
+  ).join(""):"Noch keine Spieler";
+
+ document.getElementById("list2").innerHTML=
+  teams[1].length?teams[1].map(p=>
+   `<div class="pick">⚽ ${p.name} – ${p.price} €</div>`
+  ).join(""):"Noch keine Spieler";
+}
+
+function showFinish(){
+ document.getElementById("finish").classList.remove("hidden");
+ document.getElementById("winner").textContent=
+  "Beide Teams sind fertig! Vergleicht eure Auswahl!";
+ document.getElementById("message").textContent=
+  "Ihr habt alle 6 Spieler verteilt!";
+}
+newRound();
+</script>
+</body>
+</html>
