@@ -3,72 +3,83 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Alpi Geometry Dash</title>
+<title>Alpi Dash</title>
 <style>
 *{box-sizing:border-box}
 body{
  margin:0;background:#10152d;color:white;
- font-family:Arial,sans-serif;text-align:center
+ font-family:Arial,sans-serif;text-align:center;
 }
-h1{color:#55ff55;text-shadow:0 0 15px lime}
+h1{color:#55ff55;text-shadow:0 0 12px lime}
 button{
- background:#39df62;color:#111;border:3px solid white;
- border-radius:12px;padding:12px 18px;font-weight:bold;
- font-size:16px;margin:5px;cursor:pointer
+ padding:12px 18px;margin:5px;border-radius:12px;
+ border:2px solid white;background:#55ff55;
+ font-weight:bold;font-size:16px;cursor:pointer
 }
 #game{
- display:block;width:100%;max-width:900px;height:auto;
- margin:auto;background:#111b45;border:3px solid #55ff55;
- touch-action:none
+ width:100%;max-width:900px;height:auto;
+ background:#101a44;border:3px solid #55ff55;
+ display:block;margin:auto;touch-action:none
 }
-#info{margin:10px;font-size:18px}
+#panel{padding:10px}
 #cheatInput{
- padding:12px;border-radius:10px;width:180px;font-size:16px
+ padding:12px;border-radius:10px;font-size:16px;width:180px
 }
-#message{color:yellow;font-weight:bold;min-height:25px}
+#message{min-height:25px;color:yellow}
 </style>
 </head>
 <body>
 
-<h1>ALPI GEOMETRY DASH</h1>
-<div id="info">
-Level <span id="level">1</span> |
-Punkte <span id="score">0</span>
+<h1>ALPI DASH</h1>
+
+<div id="panel">
+ Level: <span id="level">1</span> |
+ Score: <span id="score">0</span>
 </div>
 
-<button onclick="startGame()">START / NEUSTART</button>
+<button onclick="startGame()">START</button>
 <button onclick="nextLevel()">NÄCHSTES LEVEL</button>
 
 <canvas id="game" width="900" height="450"></canvas>
 
 <button id="jumpBtn">SPRINGEN / FLIEGEN</button>
 
-<div style="margin:15px">
-<input id="cheatInput" placeholder="Cheat Code">
-<button onclick="useCheat()">CHEAT</button>
-<div id="message"></div>
+<div id="panel">
+ <input id="cheatInput" placeholder="Cheat Code eingeben">
+ <button onclick="useCheat()">CHEAT AKTIVIEREN</button>
+ <div id="message"></div>
 </div>
 
 <script>
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
 
-const ground=380;
-let level=1,score=0,running=false,frame=0;
-let objects=[],mode="cube",speed=8;
-let ghost=false,slow=false,rainbow=false,autoJump=false;
+const GROUND=380;
+const PLAYER_X=120;
+const SIZE=35;
+
+let level=1;
+let score=0;
+let running=false;
+let frame=0;
+let speed=10;
+let mode="cube";
+let objects=[];
 let shipHeld=false;
 
-let player={
- x:120,y:ground-35,size:35,vy:0
-};
+let ghost=false;
+let slow=false;
+let rainbow=false;
+let autoJump=false;
 
-const patterns=[
- ["spike","spike","block","spike","portal","spike","block","spike","shipportal","spike","block","spike"],
- ["block","spike","spike","portal","block","spike","block","shipportal","spike","spike","block"],
- ["spike","block","portal","spike","spike","block","shipportal","block","spike","block","spike"],
- ["block","block","spike","portal","spike","block","spike","shipportal","block","spike","spike"],
- ["spike","spike","block","shipportal","block","spike","portal","spike","block","spike","spike"]
+let player={x:PLAYER_X,y:GROUND-SIZE,vy:0};
+
+const layouts=[
+ ["spike","spike","block","spike","portal","spike","block","shipportal","spike","block","spike","spike"],
+ ["block","spike","block","spike","portal","spike","spike","shipportal","block","spike","block","spike"],
+ ["spike","block","spike","block","portal","block","spike","shipportal","spike","spike","block"],
+ ["block","block","spike","spike","portal","block","shipportal","spike","block","spike","spike"],
+ ["spike","spike","block","portal","block","spike","shipportal","block","spike","block","spike"]
 ];
 
 function startGame(){
@@ -80,20 +91,16 @@ function startGame(){
 
 function resetLevel(){
  objects=[];
- player.y=ground-player.size;
+ player.y=GROUND-SIZE;
  player.vy=0;
  mode="cube";
  frame=0;
  shipHeld=false;
 
- let pattern=patterns[level-1];
+ let list=layouts[level-1];
 
- pattern.forEach((type,i)=>{
-  objects.push({
-   type:type,
-   x:950+i*330,
-   y:ground-40
-  });
+ list.forEach((type,i)=>{
+  objects.push({type,x:950+i*350});
  });
 }
 
@@ -107,43 +114,40 @@ function nextLevel(){
  }
 }
 
-function drawPlayer(){
- ctx.save();
+function drawCube(){
+ ctx.fillStyle=rainbow?
+ "hsl("+frame*4%360+",100%,50%)":"#55ff55";
 
- if(rainbow){
-  ctx.fillStyle="hsl("+frame*5%360+",100%,50%)";
- }else{
-  ctx.fillStyle=mode==="ship"?"#ffae00":"#55ff55";
- }
+ // Keine Rotation, kein Rollen
+ ctx.fillRect(player.x,player.y,SIZE,SIZE);
+ ctx.strokeStyle="white";
+ ctx.lineWidth=3;
+ ctx.strokeRect(player.x,player.y,SIZE,SIZE);
+}
 
- if(mode==="cube"){
-  ctx.translate(player.x+17.5,player.y+17.5);
-  ctx.fillRect(-17.5,-17.5,35,35);
-  ctx.strokeStyle="white";
-  ctx.lineWidth=3;
-  ctx.strokeRect(-17.5,-17.5,35,35);
- }else{
-  ctx.beginPath();
-  ctx.moveTo(player.x,player.y+17);
-  ctx.lineTo(player.x+40,player.y);
-  ctx.lineTo(player.x+40,player.y+34);
-  ctx.lineTo(player.x,player.y+17);
-  ctx.fill();
+function drawShip(){
+ ctx.fillStyle=rainbow?
+ "hsl("+frame*4%360+",100%,50%)":"#ffae00";
 
-  ctx.fillStyle="#ff5533";
-  ctx.fillRect(player.x-12,player.y+12,12,10);
- }
+ ctx.beginPath();
+ ctx.moveTo(player.x,player.y+17);
+ ctx.lineTo(player.x+40,player.y);
+ ctx.lineTo(player.x+40,player.y+34);
+ ctx.closePath();
+ ctx.fill();
 
- ctx.restore();
+ ctx.fillStyle="#ff5533";
+ ctx.fillRect(player.x-12,player.y+12,12,10);
 }
 
 function drawObject(o){
  if(o.type==="spike"){
   ctx.fillStyle="#ff3355";
   ctx.beginPath();
-  ctx.moveTo(o.x,ground);
-  ctx.lineTo(o.x+25,ground-45);
-  ctx.lineTo(o.x+50,ground);
+  ctx.moveTo(o.x,GROUND);
+  ctx.lineTo(o.x+25,GROUND-45);
+  ctx.lineTo(o.x+50,GROUND);
+  ctx.closePath();
   ctx.fill();
   ctx.strokeStyle="white";
   ctx.stroke();
@@ -151,68 +155,54 @@ function drawObject(o){
 
  if(o.type==="block"){
   ctx.fillStyle="#00c9ff";
-  ctx.fillRect(o.x,ground-45,45,45);
+  ctx.fillRect(o.x,GROUND-45,45,45);
   ctx.strokeStyle="white";
-  ctx.strokeRect(o.x,ground-45,45,45);
+  ctx.strokeRect(o.x,GROUND-45,45,45);
  }
 
- if(o.type==="portal"){
-  ctx.strokeStyle="#bb44ff";
+ if(o.type==="portal" || o.type==="shipportal"){
+  let col=o.type==="portal"?"#bb44ff":"#00eaff";
+  ctx.strokeStyle=col;
   ctx.lineWidth=8;
   ctx.beginPath();
-  ctx.ellipse(o.x+20,ground-60,18,55,0,0,Math.PI*2);
+  ctx.ellipse(o.x+20,GROUND-60,18,55,0,0,Math.PI*2);
   ctx.stroke();
-  ctx.fillStyle="#bb44ff";
+  ctx.fillStyle=col;
   ctx.font="15px Arial";
-  ctx.fillText("CUBE",o.x-5,ground-125);
- }
-
- if(o.type==="shipportal"){
-  ctx.strokeStyle="#00eaff";
-  ctx.lineWidth=8;
-  ctx.beginPath();
-  ctx.ellipse(o.x+20,ground-60,18,55,0,0,Math.PI*2);
-  ctx.stroke();
-  ctx.fillStyle="#00eaff";
-  ctx.font="15px Arial";
-  ctx.fillText("SHIP",o.x-5,ground-125);
+  ctx.fillText(o.type==="portal"?"CUBE":"SHIP",o.x-5,GROUND-125);
  }
 }
 
 function draw(){
  ctx.clearRect(0,0,900,450);
- ctx.fillStyle="#172452";
+ ctx.fillStyle="#101a44";
  ctx.fillRect(0,0,900,450);
 
+ // Hintergrundgitter
  ctx.strokeStyle="#26366a";
  ctx.lineWidth=1;
-
  for(let x=0;x<900;x+=40){
-  ctx.beginPath();
-  ctx.moveTo(x,0);
-  ctx.lineTo(x,450);
-  ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,450);ctx.stroke();
  }
-
  for(let y=0;y<450;y+=40){
-  ctx.beginPath();
-  ctx.moveTo(0,y);
-  ctx.lineTo(900,y);
-  ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(900,y);ctx.stroke();
  }
 
+ // Boden
  ctx.fillStyle="#55ff55";
- ctx.fillRect(0,ground,900,8);
+ ctx.fillRect(0,GROUND,900,8);
  ctx.fillStyle="#263b65";
- ctx.fillRect(0,ground+8,900,70);
+ ctx.fillRect(0,GROUND+8,900,70);
 
  objects.forEach(drawObject);
- drawPlayer();
+
+ if(mode==="cube")drawCube();
+ else drawShip();
 
  ctx.fillStyle="white";
  ctx.font="20px Arial";
  ctx.fillText("LEVEL "+level,20,30);
- ctx.fillText("Punkte: "+score,760,30);
+ ctx.fillText("SCORE "+score,760,30);
 
  if(!running){
   ctx.fillStyle="yellow";
@@ -223,65 +213,69 @@ function draw(){
  }
 }
 
-function hit(o){
- let px=player.x,py=player.y;
- let pw=mode==="ship"?40:player.size;
- let ph=mode==="ship"?30:player.size;
+function collision(o){
+ let px=player.x;
+ let py=player.y;
+ let pw=mode==="ship"?40:SIZE;
+ let ph=mode==="ship"?30:SIZE;
+
  let ox=o.x;
- let oy=ground-45;
+ let oy=GROUND-45;
  let ow=o.type==="block"?45:50;
- let oh=45;
 
  return px+pw>ox+8 &&
         px<ox+ow-8 &&
         py+ph>oy+8 &&
-        py<oy+oh;
+        py<GROUND;
 }
 
 function update(){
  if(!running)return;
  frame++;
 
- let currentSpeed=slow?2.5:speed;
+ // Tempo
+ let velocity=slow?5:10;
 
- objects.forEach(o=>o.x-=currentSpeed);
+ objects.forEach(o=>o.x-=velocity);
 
+ // Cube
  if(mode==="cube"){
-  player.vy+=0.75;
+  player.vy+=0.8;
   player.y+=player.vy;
 
-  if(player.y+player.size>=ground){
-   player.y=ground-player.size;
+  if(player.y+SIZE>=GROUND){
+   player.y=GROUND-SIZE;
    player.vy=0;
 
-   if(autoJump){
-    player.vy=-14;
-   }
+   if(autoJump)player.vy=-14;
   }
- }else{
-  player.vy=shipHeld?-0.65:0.65;
+ }
+
+ // Ship
+ if(mode==="ship"){
+  player.vy=shipHeld?-0.9:0.9;
   player.y+=player.vy*4;
-  player.y=Math.max(30,Math.min(ground-35,player.y));
+  player.y=Math.max(25,Math.min(GROUND-SIZE,player.y));
  }
 
  objects.forEach(o=>{
-  if(o.type==="portal" && hit(o)){
+  if(o.type==="portal" && collision(o)){
    mode="cube";
    o.type="used";
    player.vy=0;
   }
 
-  if(o.type==="shipportal" && hit(o)){
+  if(o.type==="shipportal" && collision(o)){
    mode="ship";
    o.type="used";
    player.vy=0;
   }
 
-  if(o.type==="used"){
-   o.x=-200;
-  }
+  if(o.type==="used")o.x=-500;
 
-  if(!ghost && (o.type==="spike"||o.type==="block") && hit(o)){
+  if(!ghost &&
+     (o.type==="spike"||o.type==="block") &&
+     collision(o)){
    running=false;
   }
  });
@@ -307,7 +301,7 @@ function jump(){
  if(!running)return;
 
  if(mode==="cube"){
-  if(player.y+player.size>=ground-1){
+  if(player.y+SIZE>=GROUND-1){
    player.vy=-14;
   }
  }else{
@@ -315,7 +309,7 @@ function jump(){
  }
 }
 
-function releaseJump(){
+function release(){
  shipHeld=false;
 }
 
@@ -325,19 +319,17 @@ jumpBtn.addEventListener("pointerdown",e=>{
  e.preventDefault();
  jump();
 });
-
-jumpBtn.addEventListener("pointerup",releaseJump);
-jumpBtn.addEventListener("pointerleave",releaseJump);
-jumpBtn.addEventListener("pointercancel",releaseJump);
+jumpBtn.addEventListener("pointerup",release);
+jumpBtn.addEventListener("pointercancel",release);
+jumpBtn.addEventListener("pointerleave",release);
 
 canvas.addEventListener("pointerdown",e=>{
  e.preventDefault();
  jump();
 });
-
-canvas.addEventListener("pointerup",releaseJump);
-canvas.addEventListener("pointerleave",releaseJump);
-canvas.addEventListener("pointercancel",releaseJump);
+canvas.addEventListener("pointerup",release);
+canvas.addEventListener("pointercancel",release);
+canvas.addEventListener("pointerleave",release);
 
 document.addEventListener("keydown",e=>{
  if(e.code==="Space"||e.code==="ArrowUp"){
@@ -345,11 +337,8 @@ document.addEventListener("keydown",e=>{
   if(!e.repeat)jump();
  }
 });
-
 document.addEventListener("keyup",e=>{
- if(e.code==="Space"||e.code==="ArrowUp"){
-  releaseJump();
- }
+ if(e.code==="Space"||e.code==="ArrowUp")release();
 });
 
 function useCheat(){
@@ -358,7 +347,7 @@ function useCheat(){
 
  if(c==="ALPI100"){
   score+=100;
-  m.textContent="+100 Punkte!";
+  m.textContent="+100 Punkte";
  }
  else if(c==="SLOWMO"){
   slow=!slow;
@@ -367,11 +356,10 @@ function useCheat(){
  else if(c==="JUMP"){
   if(mode==="cube"){
    player.vy=-18;
-   player.y=Math.min(player.y,ground-player.size-1);
   }else{
    player.y=100;
   }
-  m.textContent="EXTRA JUMP!";
+  m.textContent="JUMP aktiviert";
  }
  else if(c==="RAINBOW"){
   rainbow=!rainbow;
@@ -383,7 +371,7 @@ function useCheat(){
  }
  else if(c==="RESTART"){
   startGame();
-  m.textContent="Neustart!";
+  m.textContent="Neustart";
  }
  else if(c==="AUTOJUMP"){
   autoJump=!autoJump;
@@ -403,3 +391,7 @@ function loop(){
 }
 
 draw();
+loop();
+</script>
+</body>
+</html>
