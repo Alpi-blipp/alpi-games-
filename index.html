@@ -2,66 +2,68 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Alpi Games</title>
 <style>
 *{box-sizing:border-box}
 body{
  margin:0;
- background:linear-gradient(135deg,#10152d,#202c58,#10152d);
- color:white;
  font-family:Arial,sans-serif;
- text-align:center;
+ background:linear-gradient(135deg,#061b13,#102b22,#07140f);
+ color:white;
 }
 header{
- padding:30px 15px;
- background:#10152d;
- border-bottom:3px solid #40ff70;
+ text-align:center;
+ padding:35px 15px 25px;
 }
-h1{
- font-size:42px;
- color:#55ff55;
- text-shadow:0 0 15px #00ff66;
+header h1{
+ font-size:45px;
+ color:#50ff91;
  margin:10px;
 }
-header p{color:#bbb}
+header p{color:#c7e9d4;font-size:18px}
+.container{max-width:1100px;margin:auto;padding:15px}
 .grid{
  display:grid;
- grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
  gap:20px;
- max-width:1100px;
- padding:25px;
- margin:auto;
 }
 .card{
- background:#202b50;
- border:2px solid #3c4d81;
+ background:linear-gradient(160deg,#254c37,#142b20);
+ border:1px solid #426b4c;
  border-radius:20px;
- padding:20px;
- box-shadow:0 5px 15px #0005;
- transition:.2s;
+ padding:22px;
+ text-align:center;
+ transition:transform .2s, border .2s;
 }
 .card:hover{
  transform:translateY(-5px);
- border-color:#55ff55;
+ border:1px solid #50ff91;
 }
-.card h2{color:#55ff88}
-.card p{color:#ccc;min-height:40px}
+.icon{font-size:55px}
+.card h2{color:#50ff91;margin:12px 0}
+.card p{color:#c7e9d4;min-height:40px}
 button{
- background:#55ff55;
- color:#10152d;
- border:none;
+ background:#50ff91;
+ color:#092216;
+ border:0;
  border-radius:12px;
- padding:13px 22px;
- font-size:16px;
+ padding:13px 20px;
+ font-size:17px;
  font-weight:bold;
  cursor:pointer;
 }
-button:hover{background:#a0ffb0}
+button:hover{filter:brightness(1.1)}
 a{text-decoration:none}
+.draft{
+ border:2px solid #ffe66d;
+ background:linear-gradient(160deg,#4c4020,#243b25);
+}
+.draft h2{color:#ffe66d}
 footer{
- padding:25px;
- color:#aaa;
+ text-align:center;
+ color:#94b6a0;
+ padding:30px 10px;
 }
 </style>
 </head>
@@ -72,79 +74,98 @@ footer{
 <p>Willkommen in deiner Gaming-Welt!</p>
 </header>
 
+<div class="container">
 <div class="grid">
 
 <div class="card">
+<div class="icon">🟦</div>
 <h2>Geometry Dash</h2>
-<p>Springe, fliege und schaffe deine Level!</p>
+<p>Springe über Hindernisse und schaffe neue Rekorde!</p>
 <a href="geometry.html"><button>SPIELEN</button></a>
 </div>
 
 <div class="card">
+<div class="icon">⚽</div>
 <h2>Alpi Football</h2>
-<p>Dein eigenes Fußballspiel!</p>
+<p>Erlebe dein eigenes Fußballspiel!</p>
 <a href="football.html"><button>SPIELEN</button></a>
 </div>
 
 <div class="card">
+<div class="icon">🏎️</div>
 <h2>Alpi Racing</h2>
-<p>Rase über die Strecke!</p>
+<p>Rase über die Strecke und weiche Autos aus!</p>
 <a href="racing.html"><button>SPIELEN</button></a>
 </div>
 
 <div class="card">
+<div class="icon">🌍</div>
 <h2>Alpi World</h2>
 <p>Entdecke deine eigene Welt!</p>
 <a href="world.html"><button>SPIELEN</button></a>
 </div>
 
 <div class="card">
+<div class="icon">🏓</div>
 <h2>Alpi Tischtennis</h2>
-<p>Spiele ein Tischtennis-Match!</p>
+<p>Spiele Tischtennis und gewinne das Match!</p>
 <a href="pingpong.html"><button>SPIELEN</button></a>
 </div>
 
 <div class="card">
+<div class="icon">🔫</div>
 <h2>Alpi Battle Royale</h2>
-<p>Überlebe in deiner Arena!</p>
+<p>Überlebe in deiner Battle-Royale-Spielwelt!</p>
 <a href="alpi-fortnite.html"><button>SPIELEN</button></a>
 </div>
 
 <div class="card">
+<div class="icon">🏁</div>
 <h2>Alpi Kart</h2>
-<p>Fahre dein Kart über die Strecke!</p>
+<p>Fahre dein Kart über die Rennstrecke!</p>
 <a href="alpi-kart.html"><button>SPIELEN</button></a>
 </div>
 
 <div class="card">
+<div class="icon">🚀</div>
 <h2>Alpi Rider</h2>
-<p>Fahre über verrückte Hindernisse!</p>
+<p>Springe über Hindernisse und schaffe neue Rekorde!</p>
 <a href="alpi-rider.html"><button>SPIELEN</button></a>
 </div>
 
 <div class="card">
+<div class="icon">🚇</div>
 <h2>Alpi Subway</h2>
-<p>Renne durch die U-Bahn!</p>
+<p>Weiche Hindernissen aus und sammle Punkte!</p>
 <a href="alpi-subway.html"><button>SPIELEN</button></a>
 </div>
 
 <div class="card">
+<div class="icon">🐍</div>
 <h2>Alpi Snake</h2>
-<p>Werde immer länger!</p>
+<p>Werde immer länger und sammle Punkte!</p>
 <a href="alpi-snake.html"><button>SPIELEN</button></a>
 </div>
 
 <div class="card">
+<div class="icon">🧱</div>
 <h2>Alpi Block Blast</h2>
-<p>Setze die Blöcke richtig ein!</p>
+<p>Setze die Blöcke ein und räume Reihen ab!</p>
 <a href="alpi-blockblast.html"><button>SPIELEN</button></a>
 </div>
 
+<div class="card draft">
+<div class="icon">⚽🏆</div>
+<h2>Alpi Football Draft</h2>
+<p>Wählt eure 3 Spieler mit 20 € Budget und vergleicht eure Teams!</p>
+<a href="alpi-draft.html"><button>SPIELEN</button></a>
+</div>
+
+</div>
 </div>
 
 <footer>
-<p>© 2026 Alpi Games</p>
-<p>Alle Spiele auf einer Seite!</p>
+ALPI GAMES · Deine eigene Gaming-Webseite 🎮
 </footer>
 
 </body>
