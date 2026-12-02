@@ -2,394 +2,546 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ALPI RACING</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Alpi Racing 3D</title>
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;background:#111827;color:white;
-  font-family:Arial,sans-serif;text-align:center;
-}
-h1{color:#facc15;text-shadow:0 0 15px #facc15}
-canvas{
-  display:block;margin:auto;
-  width:min(95vw,400px);height:auto;
-  border:3px solid white;background:#333;
-}
-button{
-  padding:13px 18px;margin:5px;border:0;border-radius:12px;
-  background:#2563eb;color:white;font-size:17px;
-  font-weight:bold;touch-action:none;cursor:pointer
-}
-button:disabled{opacity:.45;cursor:not-allowed}
-.carChoices{
-  display:flex;justify-content:center;flex-wrap:wrap;
-  gap:10px;margin:12px auto;max-width:420px;padding:0 10px
-}
-.carChoice{
-  background:#1e293b;border:2px solid #64748b;
-  min-width:155px;border-radius:13px;padding:12px
-}
-.carChoice.selected{border-color:#45d9ff;box-shadow:0 0 14px #45d9ff66}
-.carChoice.premium{border-color:#e9bd50}
-.carChoice small{display:block;color:#cbd5e1;margin-top:5px}
-#carStatus{color:#ffe27a;min-height:22px}
-#boostStatus{color:#65ed91;font-weight:bold;min-height:22px}
-.back{display:inline-block;margin:15px;color:#67dcff}
+body{margin:0;background:#071321;color:white;font-family:Arial,sans-serif;text-align:center;overflow-x:hidden}
+h1{color:#ffe16b;text-shadow:0 0 18px #ffae00;margin:12px}
+a{color:#6beaff}
+#hud{display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap;padding:10px;background:#101d31}
+.stat{font-weight:bold;font-size:16px}
+#game{width:100%;height:min(68vh,680px);display:block;background:#80c8ef;touch-action:none}
+button{border:0;border-radius:12px;padding:13px 18px;font-size:16px;font-weight:bold;background:#167fe5;color:white;touch-action:none}
+button:disabled{opacity:.45}
+.controls{display:flex;justify-content:center;gap:35px;padding:12px}
+.choices{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:8px}
+.choice{background:#1b2b42;border:2px solid #71839b}
+.choice.selected{border-color:#5ceaff;box-shadow:0 0 15px #5ceaff}
+.choice.premium{border-color:#f6d46b}
+#message{min-height:24px;color:#ffe16b;font-weight:bold}
+#overlay{position:fixed;inset:0;background:#06101ddd;display:flex;align-items:center;justify-content:center;z-index:5;padding:20px}
+#panel{background:#172a44;border:1px solid #6b8eb7;border-radius:20px;padding:25px;max-width:380px;width:100%}
+#panel h2{color:#ffe16b}
+#panel button{margin-top:12px}
 </style>
 </head>
 <body>
+<a href="index.html">← Zurück zu Alpi Games</a>
+<h1>🏎️ ALPI RACING 3D</h1>
 
-<a class="back" href="index.html">← Zurück zu Alpi Games</a>
-<h1>🏎️ ALPI RACING</h1>
-<p id="score">Punkte: 0</p>
-
-<h3>🚘 Wähle dein Auto</h3>
-<div class="carChoices">
-  <button class="carChoice selected" id="normalCar">
-    🚗 Normaler Rennwagen
-    <small>Normale Geschwindigkeit</small>
-  </button>
-  <button class="carChoice premium" id="premiumCar">
-    👑 Lamborghini Boost
-    <small>Premium · Dauerboost</small>
-  </button>
+<div id="hud">
+ <div class="stat">🏁 Punkte: <span id="score">0</span></div>
+ <div class="stat">⚡ Geschwindigkeit: <span id="speed">0</span></div>
+ <div class="stat" id="turbo">Turbo: AUS</div>
 </div>
 
-<p id="carStatus">Normales Auto ausgewählt</p>
-<p id="boostStatus"></p>
+<div class="choices">
+ <button class="choice selected" id="normalChoice">🚗 Normaler Sportwagen</button>
+ <button class="choice premium" id="premiumChoice">👑 Lamborghini Boost</button>
+</div>
+<p id="message">Wähle dein Auto und starte das Rennen.</p>
 
-<canvas id="game" width="400" height="650"></canvas>
+<canvas id="game"></canvas>
 
-<div>
-  <button id="left">⬅️</button>
-  <button id="start">START / NEU</button>
-  <button id="right">➡️</button>
+<div class="controls">
+ <button id="left">⬅ LINKS</button>
+ <button id="right">RECHTS ➡</button>
 </div>
 
-<p>Steuerung: Pfeile oder A / D</p>
-<p>Beim Lamborghini ist der Boost immer aktiv! ⚡</p>
+<div id="overlay">
+ <div id="panel">
+  <h2>🏎️ ALPI RACING</h2>
+  <p>Fahre durch den Verkehr, weiche Autos aus und sammle Punkte!</p>
+  <p>👑 Premium: Lamborghini mit permanentem Boost.</p>
+  <button id="start">RENNEN STARTEN</button>
+ </div>
+</div>
 
-<script>
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
-const scoreText=document.getElementById("score");
-const carStatus=document.getElementById("carStatus");
-const boostStatus=document.getElementById("boostStatus");
-
-const W=400,H=650;
-const isPremium=sessionStorage.getItem("alpiEditionV1")==="premium";
-
-let selectedCar="normal";
-let player,cars,score,running,gameOver;
-let roadOffset,spawnTimer,keys,frame=0;
-
-if(!isPremium){
-  document.getElementById("premiumCar").disabled=true;
-  carStatus.textContent="🔒 Lamborghini Boost ist nur mit Premium verfügbar.";
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+ }
 }
-
-function selectCar(type){
-  if(type==="premium"&&!isPremium){
-    carStatus.textContent="🔒 Dafür brauchst du den Premium-Zugang.";
-    return;
-  }
-  selectedCar=type;
-  document.getElementById("normalCar").classList.toggle("selected",type==="normal");
-  document.getElementById("premiumCar").classList.toggle("selected",type==="premium");
-  carStatus.textContent=type==="premium"
-    ?"👑 Lamborghini Boost ausgewählt!"
-    :"🚗 Normales Auto ausgewählt";
-  boostStatus.textContent=type==="premium"
-    ?"⚡ DAUERBOOST AKTIV – KEINE PAUSE!"
-    :"";
-  if(!running)draw();
-}
-
-document.getElementById("normalCar").addEventListener("click",()=>selectCar("normal"));
-document.getElementById("premiumCar").addEventListener("click",()=>selectCar("premium"));
-
-function reset(){
-  player={x:180,y:530,w:40,h:85};
-  cars=[];
-  score=0;
-  running=true;
-  gameOver=false;
-  roadOffset=0;
-  spawnTimer=0;
-  keys={};
-  frame=0;
-  scoreText.textContent="Punkte: 0";
-  draw();
-}
-
-function drawNormalCar(){
-  const x=player.x,y=player.y;
-  ctx.fillStyle="#111";
-  ctx.fillRect(x-4,y+12,7,18);
-  ctx.fillRect(x+37,y+12,7,18);
-  ctx.fillRect(x-4,y+57,7,18);
-  ctx.fillRect(x+37,y+57,7,18);
-
-  ctx.fillStyle="#facc15";
-  ctx.beginPath();
-  ctx.moveTo(x+20,y);
-  ctx.lineTo(x+34,y+12);
-  ctx.lineTo(x+43,y+65);
-  ctx.lineTo(x+36,y+82);
-  ctx.lineTo(x+4,y+82);
-  ctx.lineTo(x-3,y+65);
-  ctx.lineTo(x,y+28);
-  ctx.lineTo(x+6,y+12);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle="#111827";
-  ctx.fillRect(x+7,y+31,26,17);
-  ctx.fillRect(x+10,y+63,20,8);
-  ctx.fillStyle="white";
-  ctx.fillRect(x+4,y+7,10,5);
-  ctx.fillRect(x+26,y+7,10,5);
-  ctx.fillRect(x+18,y+30,4,43);
-}
-
-function drawLamborghini(){
-  const x=player.x,y=player.y;
-  const pulse=Math.sin(frame*.5)*3;
-
-  // Dauerhafte Boost-Flammen
-  ctx.save();
-  ctx.shadowBlur=22;
-  ctx.shadowColor="#00d9ff";
-  ctx.fillStyle="#00d9ff";
-  ctx.beginPath();
-  ctx.moveTo(x+10,y+73);
-  ctx.lineTo(x+15,y+95+pulse);
-  ctx.lineTo(x+20,y+78);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(x+27,y+73);
-  ctx.lineTo(x+32,y+95+pulse);
-  ctx.lineTo(x+35,y+78);
-  ctx.fill();
-  ctx.restore();
-
-  // Reifen
-  ctx.fillStyle="#080808";
-  ctx.fillRect(x-5,y+15,9,20);
-  ctx.fillRect(x+36,y+15,9,20);
-  ctx.fillRect(x-5,y+58,9,20);
-  ctx.fillRect(x+36,y+58,9,20);
-
-  // Flacher, sportlicher Lamborghini-Look
-  ctx.save();
-  ctx.shadowBlur=15;
-  ctx.shadowColor="#00d9ff";
-  const gradient=ctx.createLinearGradient(x,y,x+40,y+85);
-  gradient.addColorStop(0,"#fff36b");
-  gradient.addColorStop(.45,"#e8bd18");
-  gradient.addColorStop(1,"#a87500");
-  ctx.fillStyle=gradient;
-  ctx.beginPath();
-  ctx.moveTo(x+20,y);
-  ctx.lineTo(x+36,y+14);
-  ctx.lineTo(x+42,y+63);
-  ctx.lineTo(x+35,y+82);
-  ctx.lineTo(x+5,y+82);
-  ctx.lineTo(x-2,y+63);
-  ctx.lineTo(x+4,y+14);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-
-  // Cockpit und Scheiben
-  ctx.fillStyle="#102b43";
-  ctx.beginPath();
-  ctx.moveTo(x+10,y+25);
-  ctx.lineTo(x+30,y+25);
-  ctx.lineTo(x+34,y+43);
-  ctx.lineTo(x+6,y+43);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle="#b8f5ff";
-  ctx.fillRect(x+5,y+8,9,4);
-  ctx.fillRect(x+26,y+8,9,4);
-  ctx.fillStyle="#fff";
-  ctx.fillRect(x+8,y+65,8,4);
-  ctx.fillRect(x+25,y+65,8,4);
-
-  // Boost-Streifen
-  ctx.strokeStyle="#00eaff";
-  ctx.lineWidth=3;
-  ctx.beginPath();
-  ctx.moveTo(x+20,y+46);
-  ctx.lineTo(x+20,y+72);
-  ctx.stroke();
-}
-
-function drawPlayer(){
-  if(selectedCar==="premium")drawLamborghini();
-  else drawNormalCar();
-}
-
-function drawCar(c){
-  ctx.fillStyle="#111";
-  ctx.fillRect(c.x-4,c.y+12,7,18);
-  ctx.fillRect(c.x+c.w-3,c.y+12,7,18);
-  ctx.fillRect(c.x-4,c.y+c.h-25,7,18);
-  ctx.fillRect(c.x+c.w-3,c.y+c.h-25,7,18);
-  ctx.fillStyle=c.color;
-  ctx.fillRect(c.x,c.y,c.w,c.h);
-  ctx.fillStyle="#222";
-  ctx.fillRect(c.x+5,c.y+10,c.w-10,15);
-  ctx.fillRect(c.x+5,c.y+c.h-25,c.w-10,15);
-  ctx.fillStyle="white";
-  ctx.fillRect(c.x+4,c.y+4,8,5);
-  ctx.fillRect(c.x+c.w-12,c.y+4,8,5);
-}
-
-function drawRoad(){
-  ctx.fillStyle="#228833";
-  ctx.fillRect(0,0,W,H);
-  ctx.fillStyle="#444";
-  ctx.fillRect(50,0,300,H);
-  ctx.fillStyle="white";
-  ctx.fillRect(50,0,5,H);
-  ctx.fillRect(345,0,5,H);
-
-  for(let y=-100;y<H;y+=100){
-    let pos=(y+roadOffset)%100;
-    ctx.fillRect(147,pos,6,45);
-    ctx.fillRect(247,pos,6,45);
-  }
-
-  if(selectedCar==="premium"){
-    ctx.fillStyle="rgba(0,220,255,.12)";
-    ctx.fillRect(55,0,290,H);
-  }
-}
-
-function draw(){
-  drawRoad();
-  cars.forEach(drawCar);
-  drawPlayer();
-
-  if(!running){
-    ctx.fillStyle="rgba(0,0,0,.78)";
-    ctx.fillRect(50,200,300,180);
-    ctx.fillStyle="white";
-    ctx.textAlign="center";
-    ctx.font="bold 28px Arial";
-    ctx.fillText(gameOver?"GAME OVER":"ALPI RACING",200,260);
-    ctx.font="20px Arial";
-    ctx.fillText(gameOver?"Drücke START / NEU":"Drücke START zum Spielen",200,310);
-    if(gameOver)ctx.fillText("Punkte: "+score,200,350);
-  }
-}
-
-function spawnCar(){
-  const lanes=[70,170,270];
-  const lane=lanes[Math.floor(Math.random()*lanes.length)];
-  cars.push({
-    x:lane,y:-90,w:40,h:70,
-    color:["#ff3333","#ffaa00","#bb44ff","#ffffff"]
-      [Math.floor(Math.random()*4)]
-  });
-}
-
-function collision(a,b){
-  return (
-    a.x+5<b.x+b.w-5 &&
-    a.x+a.w-5>b.x+5 &&
-    a.y+10<b.y+b.h &&
-    a.y+a.h-10>b.y
-  );
-}
-
-function update(){
-  if(!running)return;
-
-  const boost=selectedCar==="premium";
-  const steeringSpeed=boost?9:5;
-  const roadSpeed=boost?12:6;
-  const trafficSpeed=boost?10:6;
-
-  if(keys.left)player.x-=steeringSpeed;
-  if(keys.right)player.x+=steeringSpeed;
-
-  player.x=Math.max(55,Math.min(305,player.x));
-
-  roadOffset=(roadOffset+roadSpeed)%100;
-  spawnTimer++;
-
-  const spawnInterval=boost?34:50;
-  if(spawnTimer>=spawnInterval){
-    spawnTimer=0;
-    spawnCar();
-  }
-
-  for(let c of cars){
-    c.y+=trafficSpeed+Math.min(score/150,4);
-  }
-
-  cars=cars.filter(c=>c.y<H+100);
-
-  for(let c of cars){
-    if(collision(player,c)){
-      running=false;
-      gameOver=true;
-      keys={};
-      draw();
-      return;
-    }
-  }
-
-  score+=boost?2:1;
-  scoreText.textContent="Punkte: "+score+
-    (boost?"  ⚡ BOOST":"");
-  frame++;
-}
-
-function loop(){
-  update();
-  draw();
-  requestAnimationFrame(loop);
-}
-
-document.getElementById("start").addEventListener("click",reset);
-
-function setKey(direction,value){
-  keys[direction]=value;
-}
-["pointerup","pointerleave","pointercancel"].forEach(event=>{
-  document.getElementById("left").addEventListener(event,()=>setKey("left",false));
-  document.getElementById("right").addEventListener(event,()=>setKey("right",false));
-});
-document.getElementById("left").addEventListener("pointerdown",e=>{
-  e.preventDefault();setKey("left",true);
-});
-document.getElementById("right").addEventListener("pointerdown",e=>{
-  e.preventDefault();setKey("right",true);
-});
-
-document.addEventListener("keydown",e=>{
-  if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a"){
-    keys.left=true;e.preventDefault();
-  }
-  if(e.key==="ArrowRight"||e.key.toLowerCase()==="d"){
-    keys.right=true;e.preventDefault();
-  }
-});
-document.addEventListener("keyup",e=>{
-  if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")keys.left=false;
-  if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")keys.right=false;
-});
-
-selectCar("normal");
-reset();
-loop();
 </script>
-<script src="music.js"></script>
+
+<script type="module">
+import * as THREE from "three";
+
+const canvas=document.getElementById("game");
+const scoreEl=document.getElementById("score");
+const speedEl=document.getElementById("speed");
+const turboEl=document.getElementById("turbo");
+const message=document.getElementById("message");
+const overlay=document.getElementById("overlay");
+
+const premium=sessionStorage.getItem("alpiEditionV1")==="premium";
+let selected="normal";
+let running=false;
+let score=0;
+let speed=0;
+let playerX=3;
+let targetX=3;
+let roadTime=0;
+let spawnTimer=0;
+let traffic=[];
+let scenery=[];
+let laneMarkers=[];
+let lastTime=0;
+let animationId=0;
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x87c9ee);
+scene.fog=new THREE.Fog(0x87c9ee,75,260);
+
+const camera=new THREE.PerspectiveCamera(65,1,0.1,500);
+camera.position.set(0,7,13);
+camera.lookAt(0,1,-18);
+
+const renderer=new THREE.WebGLRenderer({
+ canvas,
+ antialias:true,
+ powerPreference:"high-performance"
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+
+scene.add(new THREE.HemisphereLight(0xc8eaff,0x40512d,2.1));
+
+const sun=new THREE.DirectionalLight(0xfff1d2,3.2);
+sun.position.set(-35,60,25);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-55;
+sun.shadow.camera.right=55;
+sun.shadow.camera.top=55;
+sun.shadow.camera.bottom=-55;
+scene.add(sun);
+
+function material(color,roughness=.65,metalness=0){
+ return new THREE.MeshStandardMaterial({color,roughness,metalness});
+}
+
+const roadMat=material(0x292f39,.95);
+const grassMat=material(0x347d38);
+const lineMat=material(0xf5f2dc);
+const railMat=material(0xb8c3ce,.35,.7);
+
+const road=new THREE.Mesh(
+ new THREE.PlaneGeometry(24,500),
+ roadMat
+);
+road.rotation.x=-Math.PI/2;
+road.position.z=-180;
+road.receiveShadow=true;
+scene.add(road);
+
+const ground=new THREE.Mesh(
+ new THREE.PlaneGeometry(500,600),
+ grassMat
+);
+ground.rotation.x=-Math.PI/2;
+ground.position.set(0,-.12,-180);
+ground.receiveShadow=true;
+scene.add(ground);
+
+// Fahrbahnmarkierungen
+for(let z=-420;z<20;z+=15){
+ for(const x of [-8,-4,0,4,8]){
+  if(x===0)continue;
+  const marker=new THREE.Mesh(
+   new THREE.BoxGeometry(.13,.035,7),
+   lineMat
+  );
+  marker.position.set(x,.025,z);
+  scene.add(marker);
+  laneMarkers.push(marker);
+ }
+}
+
+// Mittelstreifen
+const centerLine=new THREE.Mesh(
+ new THREE.BoxGeometry(.35,.08,500),
+ material(0xffd34d)
+);
+centerLine.position.set(0,.04,-180);
+scene.add(centerLine);
+
+// Berge
+function makeMountain(x,z,height,width,color){
+ const mountain=new THREE.Mesh(
+  new THREE.ConeGeometry(width,height,5),
+  material(color)
+ );
+ mountain.position.set(x,height/2-1,z);
+ mountain.rotation.y=.4;
+ mountain.castShadow=true;
+ scene.add(mountain);
+}
+for(let i=0;i<24;i++){
+ const z=-i*22;
+ makeMountain(-65-Math.random()*20,z,35+Math.random()*40,20+Math.random()*15,0x526d7b);
+ makeMountain(65+Math.random()*20,z,35+Math.random()*40,20+Math.random()*15,0x607a78);
+}
+
+// Bäume
+function makeTree(x,z){
+ const group=new THREE.Group();
+ const trunk=new THREE.Mesh(
+  new THREE.CylinderGeometry(.25,.4,3,8),
+  material(0x65402a)
+ );
+ trunk.position.y=1.5;
+ trunk.castShadow=true;
+ group.add(trunk);
+
+ for(let i=0;i<3;i++){
+  const leaves=new THREE.Mesh(
+   new THREE.ConeGeometry(1.7-i*.25,3.4,8),
+   material(i===0?0x17652e:0x23813a)
+  );
+  leaves.position.y=3.2+i*1.25;
+  leaves.castShadow=true;
+  group.add(leaves);
+ }
+ group.position.set(x,0,z);
+ scene.add(group);
+ scenery.push(group);
+}
+for(let i=0;i<70;i++){
+ const z=-i*8;
+ makeTree(-17-Math.random()*8,z);
+ makeTree(17+Math.random()*8,z-3);
+}
+
+// Leitplanken
+for(const side of [-1,1]){
+ const rail=new THREE.Mesh(
+  new THREE.BoxGeometry(.35,.65,500),
+  railMat
+ );
+ rail.position.set(side*12,.65,-180);
+ rail.castShadow=true;
+ scene.add(rail);
+ for(let z=-420;z<20;z+=12){
+  const post=new THREE.Mesh(
+   new THREE.BoxGeometry(.25,1.1,.25),
+   railMat
+  );
+  post.position.set(side*12,.55,z);
+  scene.add(post);
+ }
+}
+
+// Straßenlaternen
+function makeLamp(x,z){
+ const group=new THREE.Group();
+ const pole=new THREE.Mesh(
+  new THREE.CylinderGeometry(.08,.13,7,8),
+  railMat
+ );
+ pole.position.y=3.5;
+ group.add(pole);
+ const arm=new THREE.Mesh(
+  new THREE.BoxGeometry(2,.12,.12),
+  railMat
+ );
+ arm.position.set(x<0?1:-1,6.9,0);
+ group.add(arm);
+ const bulb=new THREE.Mesh(
+  new THREE.SphereGeometry(.28,12,12),
+  new THREE.MeshBasicMaterial({color:0xfff1b1})
+ );
+ bulb.position.set(x<0?2:-2,6.8,0);
+ group.add(bulb);
+ group.position.set(x,0,z);
+ scene.add(group);
+ scenery.push(group);
+}
+for(let i=0;i<25;i++){
+ makeLamp(-13,-i*18);
+ makeLamp(13,-i*18-9);
+}
+
+function createCar(color,isPlayer=false,isPremium=false){
+ const group=new THREE.Group();
+ const paint=new THREE.MeshPhysicalMaterial({
+  color,metalness:.65,roughness:.25,clearcoat:1,clearcoatRoughness:.12
+ });
+ const dark=material(0x101923,.3);
+ const glass=new THREE.MeshPhysicalMaterial({
+  color:0x173b50,metalness:.35,roughness:.12,transparent:true,opacity:.9
+ });
+
+ const body=new THREE.Mesh(
+  new THREE.BoxGeometry(1.8,.65,4.1),paint
+ );
+ body.position.y=.72;
+ body.castShadow=true;
+ group.add(body);
+
+ const hood=new THREE.Mesh(
+  new THREE.BoxGeometry(1.72,.22,1.25),paint
+ );
+ hood.position.set(0,1.08,-1.15);
+ group.add(hood);
+
+ const cabin=new THREE.Mesh(
+  new THREE.BoxGeometry(1.45,.75,1.85),glass
+ );
+ cabin.position.set(0,1.3,.15);
+ cabin.castShadow=true;
+ group.add(cabin);
+
+ const roof=new THREE.Mesh(
+  new THREE.BoxGeometry(1.35,.13,1.3),paint
+ );
+ roof.position.set(0,1.72,.2);
+ group.add(roof);
+
+ for(const side of [-1,1]){
+  for(const z of [-1.25,1.25]){
+   const wheel=new THREE.Mesh(
+    new THREE.CylinderGeometry(.42,.42,.25,20),
+    dark
+   );
+   wheel.rotation.z=Math.PI/2;
+   wheel.position.set(side*.92,.48,z);
+   wheel.castShadow=true;
+   group.add(wheel);
+  }
+ }
+
+ const frontLight=material(0xeafaff,.15);
+ for(const x of [-.58,.58]){
+  const lamp=new THREE.Mesh(
+   new THREE.BoxGeometry(.42,.14,.08),
+   isPlayer?frontLight:material(0xfff1b3)
+  );
+  lamp.position.set(x,.9,-2.07);
+  group.add(lamp);
+
+  const tail=new THREE.Mesh(
+   new THREE.BoxGeometry(.4,.16,.08),
+   material(0xff1717)
+  );
+  tail.position.set(x,.85,2.07);
+  group.add(tail);
+ }
+
+ if(isPremium){
+  const stripe=new THREE.Mesh(
+   new THREE.BoxGeometry(.12,.025,3.6),
+   new THREE.MeshBasicMaterial({color:0x00eaff})
+  );
+  stripe.position.set(0,1.09,0);
+  group.add(stripe);
+
+  const glow=new THREE.PointLight(0x00cfff,3,9);
+  glow.position.set(0,.3,2.7);
+  group.add(glow);
+ }
+
+ return group;
+}
+
+const player=createCar(0xf4c928,true,false);
+player.position.set(playerX,0,3);
+scene.add(player);
+
+const premiumPlayer=createCar(0xe6c12a,true,true);
+premiumPlayer.position.set(playerX,0,3);
+premiumPlayer.visible=false;
+scene.add(premiumPlayer);
+
+function activePlayer(){
+ return selected==="premium"?premiumPlayer:player;
+}
+
+const trafficColors=[0xe63c35,0x1875df,0xe9e9e9,0x20252d,0x24a56a,0xe58c27,0x8e55d9];
+
+function spawnTraffic(){
+ const oncoming=Math.random()<.48;
+ const lanes=oncoming?[-10,-6,-2]:[2,6,10];
+ const lane=lanes[Math.floor(Math.random()*lanes.length)];
+ const color=trafficColors[Math.floor(Math.random()*trafficColors.length)];
+ const car=createCar(color,false,false);
+ car.position.set(lane,0,-170-Math.random()*45);
+
+ // Oncoming cars show their front to the player.
+ if(oncoming)car.rotation.y=Math.PI;
+
+ scene.add(car);
+ traffic.push({
+  mesh:car,
+  lane,
+  oncoming,
+  speed:oncoming?1.55+Math.random()*.55:.65+Math.random()*.45
+ });
+}
+
+function resize(){
+ const width=canvas.clientWidth;
+ const height=canvas.clientHeight;
+ if(!width||!height)return;
+ renderer.setSize(width,height,false);
+ camera.aspect=width/height;
+ camera.updateProjectionMatrix();
+}
+window.addEventListener("resize",resize);
+resize();
+
+function chooseCar(type){
+ if(type==="premium"&&!premium){
+  message.textContent="🔒 Der Lamborghini ist nur mit Premium verfügbar.";
+  return;
+ }
+ selected=type;
+ document.getElementById("normalChoice").classList.toggle("selected",type==="normal");
+ document.getElementById("premiumChoice").classList.toggle("selected",type==="premium");
+ player.visible=type==="normal";
+ premiumPlayer.visible=type==="premium";
+ message.textContent=type==="premium"?"👑 Lamborghini ausgewählt – Dauerboost aktiv!":"Normaler Sportwagen ausgewählt.";
+ turboEl.textContent=type==="premium"?"⚡ DAUERBOOST AKTIV":"Turbo: AUS";
+}
+document.getElementById("normalChoice").onclick=()=>chooseCar("normal");
+document.getElementById("premiumChoice").onclick=()=>chooseCar("premium");
+
+if(!premium){
+ document.getElementById("premiumChoice").disabled=true;
+}
+
+function startGame(){
+ traffic.forEach(c=>scene.remove(c.mesh));
+ traffic=[];
+ score=0;
+ speed=0;
+ playerX=3;
+ targetX=3;
+ spawnTimer=0;
+ roadTime=0;
+ running=true;
+ overlay.style.display="none";
+ lastTime=performance.now();
+}
+
+document.getElementById("start").onclick=startGame;
+
+const keys={left:false,right:false};
+function bindHold(id,key){
+ const button=document.getElementById(id);
+ button.addEventListener("pointerdown",e=>{
+  e.preventDefault();keys[key]=true;
+ });
+ ["pointerup","pointerleave","pointercancel"].forEach(event=>{
+  button.addEventListener(event,()=>keys[key]=false);
+ });
+}
+bindHold("left","left");
+bindHold("right","right");
+
+window.addEventListener("keydown",e=>{
+ if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")keys.left=true;
+ if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")keys.right=true;
+});
+window.addEventListener("keyup",e=>{
+ if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")keys.left=false;
+ if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")keys.right=false;
+});
+
+function endGame(){
+ running=false;
+ overlay.style.display="flex";
+ document.querySelector("#panel h2").textContent="🏁 RENNEN BEENDET";
+ document.querySelector("#panel p").textContent="Deine Punkte: "+score+" – versuche es noch einmal!";
+ document.getElementById("start").textContent="NOCHMAL SPIELEN";
+}
+
+function update(dt){
+ if(!running)return;
+
+ const boost=selected==="premium";
+ const baseSpeed=boost?75:38;
+ speed=baseSpeed;
+
+ if(keys.left)targetX-=12*dt;
+ if(keys.right)targetX+=12*dt;
+ targetX=Math.max(-10,Math.min(10,targetX));
+
+ playerX+=(targetX-playerX)*Math.min(1,dt*8);
+ activePlayer().position.x=playerX;
+
+ // Permanente Turbo-Effekte beim Premium-Auto
+ if(boost){
+  premiumPlayer.position.y=.035+Math.sin(performance.now()*.018)*.035;
+  premiumPlayer.rotation.z=(targetX-playerX)*-.025;
+ }else{
+  player.position.y=.015+Math.sin(performance.now()*.012)*.015;
+  player.rotation.z=(targetX-playerX)*-.025;
+ }
+
+ roadTime+=dt*baseSpeed*.6;
+ laneMarkers.forEach(marker=>{
+  marker.position.z+=dt*baseSpeed*.6;
+  if(marker.position.z>20)marker.position.z-=450;
+ });
+
+ scenery.forEach(item=>{
+  item.position.z+=dt*baseSpeed*.6;
+  if(item.position.z>35)item.position.z-=480;
+ });
+
+ spawnTimer+=dt;
+ if(spawnTimer>(boost?.72:1.05)){
+  spawnTimer=0;
+  spawnTraffic();
+ }
+
+ for(let i=traffic.length-1;i>=0;i--){
+  const car=traffic[i];
+  const relativeSpeed=baseSpeed*car.speed;
+  car.mesh.position.z+=dt*relativeSpeed;
+
+  // Leichte Fahrzeugbewegung
+  car.mesh.position.x=car.lane+Math.sin(performance.now()*.001+i)*.08;
+
+  const dz=Math.abs(car.mesh.position.z-3);
+  const dx=Math.abs(car.mesh.position.x-playerX);
+
+  if(dz<3.1&&dx<2.1){
+   endGame();
+   return;
+  }
+
+  if(car.mesh.position.z>18){
+   scene.remove(car.mesh);
+   traffic.splice(i,1);
+   score+=car.oncoming?15:10;
+   scoreEl.textContent=score;
+  }
+ }
+
+ camera.position.x+=(playerX*.17-camera.position.x)*dt*2.5;
+ camera.position.y=7+Math.sin(performance.now()*.001)*.04;
+ camera.lookAt(playerX*.12,1,-18);
+
+ speedEl.textContent=boost?"MAX + TURBO":Math.round(speed)+" km/h";
+}
+
+function animate(time){
+ animationId=requestAnimationFrame(animate);
+ const dt=Math.min((time-lastTime)/1000||0,.04);
+ lastTime=time;
+ update(dt);
+ renderer.render(scene,camera);
+}
+chooseCar("normal");
+animate(performance.now());
+</script>
 </body>
 </html>
