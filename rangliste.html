@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alpi Games – Rangliste</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:20px;
+  background:linear-gradient(135deg,#10152d,#202c52);
+  color:white;font-family:Arial,sans-serif;text-align:center;
+}
+h1{color:#ffe45c;font-size:35px}
+.panel{
+  max-width:750px;margin:18px auto;padding:18px;
+  background:#263657;border:1px solid #526b98;
+  border-radius:17px;
+}
+.stat{
+  display:inline-block;padding:13px 20px;margin:5px;
+  background:#14213a;border-radius:12px;
+}
+.stat strong{display:block;color:#ffe45c;font-size:25px}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{padding:13px 7px;border-bottom:1px solid #536585}
+th{color:#ffe45c}
+button{
+  padding:13px 20px;border:0;border-radius:10px;
+  background:#35c9f0;color:#071827;font-weight:bold;
+  font-size:16px;cursor:pointer;margin:8px;
+}
+.small{color:#cbd5e1;font-size:13px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<h1>🏆 ALPI RANGLISTE</h1>
+<p>Deine persönlichen Spielrekorde</p>
+
+<div class="panel">
+  <div class="stat">🪙 Coins<strong id="coins">0</strong></div>
+  <div class="stat">🎮 Spiele<strong id="sessions">0</strong></div>
+  <div class="stat">⏱️ Spielzeit<strong id="minutes">0</strong></div>
+</div>
+
+<div class="panel">
+  <h2>🥇 Deine Top-Spiele</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Platz</th>
+        <th>Spiel</th>
+        <th>Spielzeit</th>
+        <th>Starts</th>
+      </tr>
+    </thead>
+    <tbody id="ranking"></tbody>
+  </table>
+  <p id="empty" class="small"></p>
+</div>
+
+<p class="small">
+  Diese Rangliste zeigt deine Spielzeit auf diesem Browser und Gerät.
+  Sie ist noch keine öffentliche Rangliste mit anderen Spielern.
+</p>
+
+<button onclick="location.href='index.html'">🏠 Zur Startseite</button>
+
+<script>
+const STORAGE="alpiProfileV1";
+
+let profile={};
+try{
+  profile=JSON.parse(localStorage.getItem(STORAGE))||{};
+}catch(e){profile={};}
+
+const stats=profile.stats||{};
+const entries=Object.entries(stats)
+  .sort((a,b)=>(b[1].seconds||0)-(a[1].seconds||0));
+
+document.getElementById("coins").textContent=profile.coins||0;
+
+const totalSeconds=entries.reduce(
+  (sum,item)=>sum+(item[1].seconds||0),0
+);
+const totalSessions=entries.reduce(
+  (sum,item)=>sum+(item[1].sessions||0),0
+);
+
+document.getElementById("minutes").textContent=
+  Math.floor(totalSeconds/60);
+document.getElementById("sessions").textContent=totalSessions;
+
+const tbody=document.getElementById("ranking");
+
+if(entries.length===0){
+  document.getElementById("empty").textContent=
+    "Du hast noch keine Spiele gespielt. Starte dein erstes Spiel!";
+}else{
+  entries.forEach((entry,index)=>{
+    const [name,data]=entry;
+    const minutes=Math.floor((data.seconds||0)/60);
+    const seconds=(data.seconds||0)%60;
+    const tr=document.createElement("tr");
+
+    const place=index===0?"🥇":index===1?"🥈":index===2?"🥉":index+1;
+
+    [place,name,minutes+" Min. "+seconds+" Sek.",data.sessions||0]
+      .forEach(value=>{
+        const td=document.createElement("td");
+        td.textContent=value;
+        tr.appendChild(td);
+      });
+
+    tbody.appendChild(tr);
+  });
+}
+</script>
+</body>
+</html>
