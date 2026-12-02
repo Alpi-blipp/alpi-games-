@@ -2,21 +2,549 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ALPI GTA 6 – ALPI CITY</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;background:#101820;font-family:Arial,sans-serif;color:white}
 canvas{display:block}
-#hud{position:fixed;top:12px;left:12px;z-index:5;display:flex;gap:9px;flex-wrap:wrap}
-.panel{background:#101820dc;border:1px solid #ffffff35;border-radius:12px;padding:10px 14px;box-shadow:0 4px 15px #0005}
-#title{font-weight:900;color:#5dffb0;font-size:19px;letter-spacing:1px}
-#mission{position:fixed;top:12px;right:12px;z-index:5;max-width:230px;text-align:right}
-#help{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:5;background:#101820dc;padding:9px 14px;border-radius:12px;font-size:12px;text-align:center;white-space:nowrap}
-#message{position:fixed;top:85px;left:50%;transform:translateX(-50%);z-index:8;background:#10251eea;border:1px solid #5dffb0;padding:12px 18px;border-radius:12px;display:none;text-align:center}
-#touch{position:fixed;bottom:55px;left:12px;right:12px;z-index:6;display:flex;justify-content:space-between;pointer-events:none}
-.pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:5px;pointer-events:auto}
-.actions{display:flex;flex-direction:column;gap:9px;pointer-events:auto;justify-content:end}
-.ctrl{border:1px solid #ffffff55;background:#152b2be0;color:white;border-radius:13px;font-size:20px;font-weight:bold;touch-action:none;user-select:none;min-width:52px;min-height:48px}
+#hud{position:fixed;top:62px;left:10px;z-index:5;display:flex;gap:8px;flex-wrap:wrap;max-width:65%}
+.panel{background:#101820df;border:1px solid #ffffff35;border-radius:12px;padding:9px 12px;box-shadow:0 4px 15px #0005}
+#title{font-weight:900;color:#5dffb0;font-size:18px;letter-spacing:1px}
+#mission{position:fixed;top:62px;right:10px;z-index:5;max-width:210px;text-align:right}
+#help{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:5;background:#101820df;padding:9px 12px;border-radius:12px;font-size:12px;text-align:center;max-width:94vw}
+#message{position:fixed;top:125px;left:50%;transform:translateX(-50%);z-index:8;background:#10251eee;border:1px solid #5dffb0;padding:12px 18px;border-radius:12px;display:none;text-align:center;max-width:90vw}
+#touch{position:fixed;bottom:55px;left:10px;right:10px;z-index:6;display:flex;justify-content:space-between;pointer-events:none}
+.pad{display:grid;grid-template-columns:repeat(3,50px);grid-template-rows:repeat(2,48px);gap:5px;pointer-events:auto}
+.actions{display:flex;flex-direction:column;gap:8px;pointer-events:auto;justify-content:end}
+.ctrl{border:1px solid #ffffff66;background:#152b2be8;color:white;border-radius:13px;font-size:19px;font-weight:bold;touch-action:none;user-select:none;min-width:50px;min-height:46px}
 .ctrl:active{background:#16a36b}
-#up{grid-column:2}#left{grid
+#up{grid-column:2}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
+@media(min-width:850px){#touch{opacity:.45}.pad .ctrl{min-width:44px;min-height:40px}}
+@media(max-width:600px){
+ #hud{top:62px;max-width:70%}
+ #mission{top:125px;max-width:175px;font-size:12px}
+ #help{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="hud">
+ <div class="panel"><div id="title">ALPI GTA 6</div><small>ALPI CITY</small></div>
+ <div class="panel">💵 <b id="money">0</b> $</div>
+ <div class="panel">🚗 <b id="speed">0</b> km/h</div>
+</div>
+
+<div id="mission" class="panel">
+ <b>📍 DEINE MISSION</b>
+ <div id="missionText">Sammle die grünen Geldpakete!</div>
+ <small id="collected">0 / 5 gesammelt</small>
+</div>
+
+<div id="message"></div>
+
+<div id="help">WASD: Bewegen · Maus ziehen: Kamera · E: Auto · Shift: schneller laufen</div>
+
+<div id="touch">
+ <div class="pad">
+  <button class="ctrl" id="up">▲</button>
+  <button class="ctrl" id="left">◀</button>
+  <button class="ctrl" id="down">▼</button>
+  <button class="ctrl" id="right">▶</button>
+ </div>
+ <div class="actions">
+  <button class="ctrl" id="run">⚡ Rennen</button>
+  <button class="ctrl" id="enter">🚗 Auto</button>
+ </div>
+</div>
+
+<script src="alpi-coins.js"></script>
+
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87c9e8);
+scene.fog = new THREE.Fog(0x87c9e8,75,240);
+
+const camera = new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,500);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+renderer.domElement.style.position="fixed";
+renderer.domElement.style.inset="0";
+renderer.domElement.style.zIndex="0";
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xd9f2ff,0x40533b,2));
+
+const sun=new THREE.DirectionalLight(0xfff0cf,2.4);
+sun.position.set(-45,80,35);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-100;
+sun.shadow.camera.right=100;
+sun.shadow.camera.top=100;
+sun.shadow.camera.bottom=-100;
+scene.add(sun);
+
+function material(color,roughness=.85){
+ return new THREE.MeshStandardMaterial({color,roughness});
+}
+
+const grass=material(0x4c9657);
+const road=material(0x303943);
+const sidewalk=material(0xa6a9a0);
+const white=material(0xffffff);
+const dark=material(0x202a32);
+const glass=new THREE.MeshStandardMaterial({
+ color:0x72b9d1,metalness:.2,roughness:.2
+});
+
+function box(w,h,d,mat,x,y,z,parent=scene){
+ const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+ mesh.position.set(x,y,z);
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ parent.add(mesh);
+ return mesh;
+}
+
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),grass);
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-.12;
+ground.receiveShadow=true;
+scene.add(ground);
+
+// Straßen und Markierungen
+for(let i=-2;i<=2;i++){
+ const x=i*42;
+
+ const vertical=new THREE.Mesh(new THREE.PlaneGeometry(10,250),road);
+ vertical.rotation.x=-Math.PI/2;
+ vertical.position.set(x,.005,0);
+ scene.add(vertical);
+
+ const horizontal=new THREE.Mesh(new THREE.PlaneGeometry(250,10),road);
+ horizontal.rotation.x=-Math.PI/2;
+ horizontal.position.set(0,.006,x);
+ scene.add(horizontal);
+
+ for(let z=-115;z<120;z+=9){
+  box(.16,.025,4,white,x,.035,z);
+ }
+ for(let a=-115;a<120;a+=9){
+  box(4,.025,.16,white,a,.036,x);
+ }
+}
+
+// Gebäude der Stadt
+const buildingColors=[
+ 0xd5b89a,0xc6d4d8,0xe0d5bd,
+ 0x9caec0,0xe3c4a4,0xb7c9ae,0xc5b6d9
+];
+
+for(let gx=-2;gx<=2;gx++){
+ for(let gz=-2;gz<=2;gz++){
+  const cx=gx*42,cz=gz*42;
+  box(29,.25,29,sidewalk,cx,.02,cz);
+
+  for(let j=0;j<3;j++){
+   const bx=cx+(j-1)*8;
+   const bz=cz+(j%2?5:-5);
+   const height=8+((Math.abs(gx*7+gz*11+j*5)*13)%25);
+   const color=buildingColors[Math.abs(gx*3+gz*5+j)%buildingColors.length];
+
+   box(6,height,7,material(color),bx,height/2,bz);
+   box(6.2,.35,7.2,material(0x48515a),bx,height+.15,bz);
+
+   for(let yy=2;yy<height-1;yy+=3){
+    for(let xx=-2;xx<=2;xx+=2){
+     box(.9,1.25,.08,glass,bx+xx,yy,bz+3.56);
+     box(.9,1.25,.08,glass,bx+xx,yy,bz-3.56);
+    }
+   }
+   box(1.3,2,.1,dark,bx,1,bz+3.62);
+  }
+ }
+}
+
+// Palmen
+function palm(x,z){
+ const trunk=box(.55,5,.55,material(0x93633b),x,2.5,z);
+ for(let i=0;i<7;i++){
+  const leaf=new THREE.Mesh(
+   new THREE.ConeGeometry(.45,4,5),
+   material(0x16864b)
+  );
+  leaf.position.set(
+   x+Math.cos(i*Math.PI/3.5)*1.3,
+   5.1,
+   z+Math.sin(i*Math.PI/3.5)*1.3
+  );
+  leaf.rotation.z=-Math.cos(i*Math.PI/3.5)*.8;
+  leaf.rotation.x=Math.sin(i*Math.PI/3.5)*.8;
+  leaf.castShadow=true;
+  scene.add(leaf);
+ }
+}
+for(let i=-5;i<=5;i++){
+ palm(i*12,-17);
+ palm(i*12,17);
+}
+
+// Park und Teich
+const water=new THREE.Mesh(
+ new THREE.CircleGeometry(10,40),
+ new THREE.MeshStandardMaterial({color:0x26a8c9,metalness:.25,roughness:.2})
+);
+water.rotation.x=-Math.PI/2;
+water.position.set(13,.02,13);
+scene.add(water);
+
+for(let i=0;i<9;i++){
+ const tree=new THREE.Group();
+ const trunk=new THREE.Mesh(
+  new THREE.CylinderGeometry(.25,.35,2,10),
+  material(0x79502c)
+ );
+ trunk.position.y=1;
+ tree.add(trunk);
+
+ const crown=new THREE.Mesh(
+  new THREE.IcosahedronGeometry(1.6,1),
+  material(0x247b3d)
+ );
+ crown.position.y=2.4;
+ crown.castShadow=true;
+ tree.add(crown);
+
+ tree.position.set(
+  13+Math.cos(i*.7)*14,0,
+  13+Math.sin(i*.7)*14
+ );
+ scene.add(tree);
+}
+
+// Spielfigur
+const player=new THREE.Group();
+scene.add(player);
+
+const skin=material(0xd69b70);
+const shirt=material(0x18a879);
+const pants=material(0x26374d);
+const shoe=material(0x171b22);
+
+const body=new THREE.Mesh(
+ new THREE.CapsuleGeometry(.48,.75,5,10),
+ shirt
+);
+body.position.y=1.25;
+body.castShadow=true;
+player.add(body);
+
+const head=new THREE.Mesh(
+ new THREE.SphereGeometry(.34,16,12),
+ skin
+);
+head.position.y=2.05;
+head.castShadow=true;
+player.add(head);
+
+const hair=new THREE.Mesh(
+ new THREE.SphereGeometry(.35,16,10,0,Math.PI*2,0,Math.PI/2),
+ material(0x29201b)
+);
+hair.position.y=2.17;
+player.add(hair);
+
+for(const side of [-1,1]){
+ box(.27,.75,.32,pants,side*.25,.42,0,player);
+ box(.3,.18,.48,shoe,side*.25,.12,.08,player);
+}
+
+// Sportauto
+const car=new THREE.Group();
+scene.add(car);
+
+box(2.2,.7,4.1,material(0xf0b51d,.35),0,.8,0,car);
+box(1.65,.8,1.9,material(0x263c4b,.25),0,1.48,-.25,car);
+box(1.9,.12,1.1,material(0xf4d45a),0,1.93,-.3,car);
+
+for(const x of [-1.12,1.12]){
+ for(const z of [-1.3,1.3]){
+  const wheel=new THREE.Mesh(
+   new THREE.CylinderGeometry(.42,.42,.25,18),
+   material(0x15191e)
+  );
+  wheel.rotation.z=Math.PI/2;
+  wheel.position.set(x,.48,z);
+  wheel.castShadow=true;
+  car.add(wheel);
+ }
+}
+
+for(const x of [-.7,.7]){
+ box(.38,.22,.08,material(0xfff4c4),x,.85,2.08,car);
+ box(.38,.22,.08,material(0xf02b28),x,.85,-2.08,car);
+}
+car.position.set(5,0,4);
+
+// Geldpakete
+const packages=[];
+const packagePositions=[
+ [-13,-12],[25,-18],[-28,24],[32,30],[-35,-35]
+];
+
+const goldMat=new THREE.MeshStandardMaterial({
+ color:0x38ff9a,
+ emissive:0x087d43,
+ emissiveIntensity:1.2
+});
+
+for(const [x,z] of packagePositions){
+ const group=new THREE.Group();
+
+ const cube=new THREE.Mesh(
+  new THREE.BoxGeometry(.8,.8,.8),
+  goldMat
+ );
+ cube.castShadow=true;
+ group.add(cube);
+
+ const ring=new THREE.Mesh(
+  new THREE.TorusGeometry(.8,.07,8,24),
+  material(0x8affc1)
+ );
+ ring.rotation.x=Math.PI/2;
+ ring.position.y=.2;
+ group.add(ring);
+
+ group.position.set(x,.9,z);
+ scene.add(group);
+ packages.push({group,active:true});
+}
+
+// Steuerung
+const keys={};
+const touchKeys={};
+
+addEventListener("keydown",e=>{
+ keys[e.key.toLowerCase()]=true;
+ if(e.key.toLowerCase()==="e")toggleCar();
+});
+
+addEventListener("keyup",e=>{
+ keys[e.key.toLowerCase()]=false;
+});
+
+function bind(id,key){
+ const el=document.getElementById(id);
+ el.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  touchKeys[key]=true;
+  el.setPointerCapture(e.pointerId);
+ });
+ ["pointerup","pointercancel","lostpointercapture"].forEach(event=>{
+  el.addEventListener(event,()=>touchKeys[key]=false);
+ });
+}
+
+bind("up","w");
+bind("down","s");
+bind("left","a");
+bind("right","d");
+bind("run","shift");
+
+document.getElementById("enter").addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ toggleCar();
+});
+
+let inCar=false;
+let carSpeed=0;
+let playerYaw=0;
+let cameraYaw=0;
+let money=0;
+let collected=0;
+let messageTimer=null;
+
+function say(text){
+ const el=document.getElementById("message");
+ el.textContent=text;
+ el.style.display="block";
+ clearTimeout(messageTimer);
+ messageTimer=setTimeout(()=>el.style.display="none",2200);
+}
+
+function toggleCar(){
+ if(!inCar&&player.position.distanceTo(car.position)<4){
+  inCar=true;
+  player.visible=false;
+  carSpeed=0;
+  say("Du sitzt im Sportauto! Los geht's!");
+ }else if(inCar){
+  inCar=false;
+  player.visible=true;
+  player.position.copy(car.position).add(new THREE.Vector3(2,0,0));
+  say("Du bist ausgestiegen.");
+ }else{
+  say("Geh näher an dein Auto heran!");
+ }
+}
+
+// Kamera mit Maus oder Finger drehen
+let dragging=false;
+let lastX=0;
+
+renderer.domElement.addEventListener("pointerdown",e=>{
+ dragging=true;
+ lastX=e.clientX;
+});
+
+addEventListener("pointerup",()=>dragging=false);
+
+addEventListener("pointermove",e=>{
+ if(dragging){
+  cameraYaw-=(e.clientX-lastX)*.006;
+  lastX=e.clientX;
+ }
+});
+
+function pressed(k){
+ return !!(keys[k]||touchKeys[k]);
+}
+
+const clock=new THREE.Clock();
+
+function update(dt){
+ const forward=(pressed("w")||pressed("arrowup"))?1:0;
+ const backward=(pressed("s")||pressed("arrowdown"))?1:0;
+ const left=(pressed("a")||pressed("arrowleft"))?1:0;
+ const right=(pressed("d")||pressed("arrowright"))?1:0;
+
+ if(inCar){
+  if(forward){
+   carSpeed=Math.min(carSpeed+dt*18,pressed("shift")?34:24);
+  }else if(backward){
+   carSpeed=Math.max(carSpeed-dt*25,-9);
+  }else{
+   carSpeed*=Math.pow(.94,dt*60);
+  }
+
+  car.rotation.y+=(right-left)*dt*(carSpeed>=0?1:-1)*1.6;
+  car.position.x+=Math.sin(car.rotation.y)*carSpeed*dt;
+  car.position.z+=Math.cos(car.rotation.y)*carSpeed*dt;
+
+  car.position.x=THREE.MathUtils.clamp(car.position.x,-115,115);
+  car.position.z=THREE.MathUtils.clamp(car.position.z,-115,115);
+
+  document.getElementById("speed").textContent=
+   Math.round(Math.abs(carSpeed)*4);
+ }else{
+  const moving=forward||backward||left||right;
+
+  if(moving){
+   const angle=cameraYaw;
+   const dx=Math.sin(angle)*(forward-backward)+Math.cos(angle)*(right-left);
+   const dz=Math.cos(angle)*(forward-backward)-Math.sin(angle)*(right-left);
+   const length=Math.hypot(dx,dz)||1;
+   const speed=pressed("shift")?10:5.5;
+
+   player.position.x+=dx/length*speed*dt;
+   player.position.z+=dz/length*speed*dt;
+
+   player.position.x=THREE.MathUtils.clamp(player.position.x,-115,115);
+   player.position.z=THREE.MathUtils.clamp(player.position.z,-115,115);
+
+   playerYaw=Math.atan2(dx/length,dz/length);
+   player.rotation.y=playerYaw;
+  }
+
+  document.getElementById("speed").textContent="0";
+ }
+
+ const focus=inCar?car:player;
+
+ // Geld einsammeln
+ for(const item of packages){
+  if(!item.active)continue;
+
+  item.group.rotation.y+=dt*1.6;
+  item.group.position.y=.9+
+   Math.sin(performance.now()*.003+item.group.position.x)*.18;
+
+  if(focus.position.distanceTo(item.group.position)<2.5){
+   item.active=false;
+   item.group.visible=false;
+   money+=100;
+   collected++;
+
+   document.getElementById("money").textContent=money;
+   document.getElementById("collected").textContent=collected+" / 5 gesammelt";
+
+   if(window.AlpiCoins){
+    window.AlpiCoins.add(10,"Geldpaket in Alpi GTA 6");
+   }else{
+    say("💵 +100 $ eingesammelt!");
+   }
+
+   if(collected===5){
+    money+=500;
+    document.getElementById("money").textContent=money;
+    document.getElementById("missionText").textContent="Mission geschafft! 🎉";
+    say("MISSION GESCHAFFT! +500 $ Bonus!");
+    if(window.AlpiCoins){
+     window.AlpiCoins.add(25,"Mission geschafft");
+    }
+   }
+  }
+ }
+
+ // Third-Person-Kamera
+ const yaw=inCar?car.rotation.y:cameraYaw;
+ const distance=inCar?9:7;
+ const height=inCar?4.5:3.5;
+
+ const target=focus.position.clone().add(
+  new THREE.Vector3(0,inCar?1.5:1.4,0)
+ );
+
+ const desired=new THREE.Vector3(
+  target.x-Math.sin(yaw)*distance,
+  target.y+height,
+  target.z-Math.cos(yaw)*distance
+ );
+
+ camera.position.lerp(desired,1-Math.pow(.001,dt));
+ camera.lookAt(target);
+}
+
+camera.position.set(0,5,-8);
+camera.lookAt(0,1,0);
+
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
+ update(dt);
+ renderer.render(scene,camera);
+}
+animate();
+
+addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+
+say("Willkommen in ALPI CITY! Sammle alle 5 Geldpakete.");
+</script>
+</body>
+</html>
