@@ -2,653 +2,353 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Alpi Football 3D</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#071321;color:white;font-family:Arial,sans-serif;text-align:center}
-header{padding:10px;background:#101d31}
-h1{color:#65ed91;text-shadow:0 0 16px #27d96c;margin:8px}
-a{color:#65dcff}
-#hud{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;padding:10px;background:#172b45;font-weight:bold}
-#score{font-size:24px;color:#ffe66b}
-#game{display:block;width:100%;height:min(67vh,680px);touch-action:none}
-select,button{padding:12px;border:0;border-radius:10px;margin:5px;font-weight:bold;font-size:15px}
-select{background:#e8f4ff;color:#111}
-button{background:#2478e9;color:white;touch-action:none}
-button:active{filter:brightness(1.3)}
-.controls{display:flex;justify-content:center;align-items:center;gap:25px;padding:8px}
-.pad{display:grid;grid-template-columns:repeat(3,55px);gap:4px}
-.pad button{height:48px;font-size:20px;margin:0;padding:4px}
-#shoot{background:#e86b20;min-width:120px;height:60px}
-#msg{min-height:22px;color:#ffe66b;font-weight:bold}
-#overlay{position:fixed;inset:0;z-index:10;background:#06101ddd;display:flex;align-items:center;justify-content:center;padding:15px}
-#panel{width:100%;max-width:430px;background:#172b45;border:1px solid #65dcff;border-radius:20px;padding:22px}
-#panel h2{color:#65dcff}
-.teamRow{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
-small{color:#b9c9dc}
+body{margin:0;background:#07101d;color:white;font-family:Arial,sans-serif;text-align:center;overflow-x:hidden}
+header{padding:10px;background:#111d31}
+h1{margin:4px;color:#42ed91}
+#hud{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;padding:9px;font-weight:bold}
+#game{width:100%;height:68vh;min-height:390px;display:block;touch-action:none}
+.controls{display:flex;justify-content:center;align-items:center;gap:25px;padding:12px;flex-wrap:wrap}
+.pad{display:grid;grid-template-columns:repeat(3,58px);gap:5px}
+button{border:0;border-radius:12px;background:#2468ed;color:white;font-size:20px;font-weight:bold;padding:13px;touch-action:none}
+.pad button{height:54px;padding:5px}
+#shoot{background:#ff762c;min-width:125px;height:65px}
+#start{background:#16a66a}
+small{color:#c6d3e6}
 </style>
 </head>
 <body>
-
 <header>
-<a href="index.html">← Zurück zu Alpi Games</a>
 <h1>⚽ ALPI FOOTBALL 3D</h1>
+<div>Das große 3D-Fußballstadion</div>
 </header>
 
 <div id="hud">
- <div id="score">0 : 0</div>
- <div id="timer">90:00</div>
- <div id="teams">BARCELONA – REAL MADRID</div>
+ <span id="score">🔵 0 : 0 🔴</span>
+ <span id="time">Spielzeit: 90:00</span>
+ <span id="status">Bereit zum Spielen</span>
 </div>
 
 <div id="game"></div>
 
-<p id="msg">Wähle deine Mannschaft und starte das Spiel!</p>
-
+<button id="start">▶ START / NEUSTART</button>
 <div class="controls">
  <div class="pad">
-  <div></div><button id="up">⬆</button><div></div>
-  <button id="left">⬅</button><button id="down">⬇</button><button id="right">➡</button>
+  <div></div><button data-key="up">⬆️</button><div></div>
+  <button data-key="left">⬅️</button>
+  <button data-key="down">⬇️</button>
+  <button data-key="right">➡️</button>
  </div>
  <button id="shoot">⚽ SCHIESSEN</button>
 </div>
-<p><small>PC: WASD oder Pfeiltasten · Leertaste = Schuss · iPad: Tasten drücken</small></p>
-
-<div id="overlay">
- <div id="panel">
-  <h2>⚽ ALPI FOOTBALL 3D</h2>
-  <p>Wähle deine Mannschaften!</p>
-  <div class="teamRow">
-   <select id="home">
-    <option value="barca">FC Barcelona</option>
-    <option value="real">Real Madrid</option>
-    <option value="paris">Paris</option>
-    <option value="bayern">Bayern München</option>
-    <option value="besiktas">Beşiktaş</option>
-   </select>
-   <select id="away">
-    <option value="real">Real Madrid</option>
-    <option value="barca">FC Barcelona</option>
-    <option value="paris">Paris</option>
-    <option value="bayern">Bayern München</option>
-    <option value="besiktas">Beşiktaş</option>
-   </select>
-  </div>
-  <p><small>11 gegen 11 · 3D-Stadion · automatische Mitspieler</small></p>
-  <button id="start">ANPFIFF – SPIEL STARTEN</button>
- </div>
-</div>
+<p><small>PC: WASD oder Pfeiltasten · Leertaste: Schießen</small></p>
+<button onclick="location.href='index.html'">🏠 Zur Startseite</button>
 
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
-
 <script type="module">
 import * as THREE from "three";
 
-const root=document.getElementById("game");
-const scoreText=document.getElementById("score");
-const timerText=document.getElementById("timer");
-const teamText=document.getElementById("teams");
-const msg=document.getElementById("msg");
-const overlay=document.getElementById("overlay");
-
+const host=document.getElementById("game");
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x87bce0);
-scene.fog=new THREE.Fog(0x87bce0,115,230);
+scene.background=new THREE.Color(0x91c9ef);
+scene.fog=new THREE.Fog(0x91c9ef,230,430);
 
-const camera=new THREE.PerspectiveCamera(48,1,.1,500);
-camera.position.set(0,112,112);
+const camera=new THREE.OrthographicCamera(-100,100,100,-100,0.1,700);
+camera.position.set(0,155,175);
 camera.lookAt(0,0,0);
 
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.15;
-root.appendChild(renderer.domElement);
+renderer.setSize(host.clientWidth,host.clientHeight);
+host.appendChild(renderer.domElement);
 
+scene.add(new THREE.HemisphereLight(0xffffff,0x34523c,2));
+const sun=new THREE.DirectionalLight(0xffffff,2.2);
+sun.position.set(-60,120,70);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+scene.add(sun);
+
+function mat(color,roughness=0.8){
+ return new THREE.MeshStandardMaterial({color,roughness});
+}
+const green=mat(0x238b43);
+const darkGreen=mat(0x176e36);
+const white=mat(0xffffff);
+const blue=mat(0x1769e8);
+const red=mat(0xe83c43);
+const black=mat(0x101827);
+const gold=mat(0xffd34d);
+
+function box(w,h,d,material,x,y,z){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+ m.position.set(x,y,z);
+ m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;
+}
+
+// Boden und Stadionumgebung
+box(240,1,280,mat(0x315b38),0,-2,0);
+box(112,0.5,160,green,0,-0.8,0);
+
+// Spielfeldstreifen
+for(let i=0;i<10;i++){
+ box(11.2,0.08,160,i%2?green:darkGreen,-50.4+i*11.2,-0.5,0);
+}
+
+// Linien auf dem Spielfeld
+function line(x1,z1,x2,z2){
+ const dx=x2-x1,dz=z2-z1;
+ const length=Math.hypot(dx,dz);
+ const m=new THREE.Mesh(new THREE.BoxGeometry(length,0.12,0.22),white);
+ m.position.set((x1+x2)/2,-0.36,(z1+z2)/2);
+ m.rotation.y=-Math.atan2(dz,dx);
+ scene.add(m);
+}
+line(-52,-75,52,-75);line(-52,75,52,75);
+line(-52,-75,-52,75);line(52,-75,52,75);
+line(-52,0,52,0);
+
+const circle=new THREE.Mesh(new THREE.RingGeometry(14.5,14.9,80),white);
+circle.rotation.x=-Math.PI/2;circle.position.y=-0.3;scene.add(circle);
+
+function penaltyArea(z){
+ const sign=z<0?-1:1;
+ box(64,0.12,24,white,0,-0.35,z+sign*12);
+ box(0.25,0.13,24,green,-32,-0.27,z+sign*12);
+ box(0.25,0.13,24,green,32,-0.27,z+sign*12);
+}
+penaltyArea(-75);penaltyArea(75);
+
+// Tore
+function makeGoal(z){
+ const frame=mat(0xffffff);
+ box(0.7,9,0.7,frame,-18,-0.1,z);
+ box(0.7,9,0.7,frame,18,-0.1,z);
+ box(36,0.7,0.7,frame,0,4.4,z);
+ const net=new THREE.Mesh(
+  new THREE.BoxGeometry(36,8,7),
+  new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:0.18,wireframe:true})
+ );
+ net.position.set(0,3.5,z+(z<0?-3.5:3.5));scene.add(net);
+}
+makeGoal(-78);makeGoal(78);
+
+// Stadiontribünen: vier große Tribünenblöcke
+const stand=mat(0x263957);
+const seatA=mat(0x526681);
+const seatB=mat(0x344c6b);
+box(150,15,12,stand,0,5,-91);
+box(150,15,12,stand,0,5,91);
+box(12,15,170,stand,-68,5,0);
+box(12,15,170,stand,68,5,0);
+
+for(let row=0;row<5;row++){
+ const y=1+row*2.7;
+ const depth=10-row*0.8;
+ box(146,0.8,depth,row%2?seatA:seatB,0,y,-84-row*1.5);
+ box(146,0.8,depth,row%2?seatB:seatA,0,y,84+row*1.5);
+ box(depth,0.8,160,row%2?seatA:seatB,-61-row*1.5,y,0);
+ box(depth,0.8,160,row%2?seatB:seatA,61+row*1.5,y,0);
+}
+
+// Flutlichtmasten
+for(const x of [-76,76]){
+ for(const z of [-88,88]){
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.8,37,8),mat(0x9caec2));
+  pole.position.set(x,18,z);scene.add(pole);
+  const lamp=box(9,1,2,mat(0xfff4c7),x,37,z);
+  const light=new THREE.PointLight(0xffffff,35,100);
+  light.position.set(x,35,z);scene.add(light);
+ }
+}
+
+// Spieler
+function makePlayer(color,x,z,number){
+ const group=new THREE.Group();
+ const jersey=mat(color);
+ const skin=mat(0xe7b58b);
+ const shorts=mat(0x18263b);
+ const body=new THREE.Mesh(new THREE.CapsuleGeometry(1.35,2.1,4,8),jersey);
+ body.position.y=3.3;body.castShadow=true;group.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(0.85,12,12),skin);
+ head.position.y=5.6;head.castShadow=true;group.add(head);
+ const legs=new THREE.Mesh(new THREE.BoxGeometry(2.1,1.1,1.2),shorts);
+ legs.position.y=1.3;group.add(legs);
+ const n=new THREE.Mesh(new THREE.SphereGeometry(0.12,8,8),gold);
+ n.position.set(0,3.3,1.3);group.add(n);
+ group.position.set(x,0,z);scene.add(group);
+ return group;
+}
+
+let home=[],away=[],controlled=null;
+function buildTeams(){
+ [...home,...away].forEach(p=>scene.remove(p));
+ home=[];away=[];
+ // 11 Spieler pro Team
+ const positions=[
+  [0, -67],[-38,-48],[-13,-49],[13,-49],[38,-48],
+  [-40,-20],[-14,-18],[14,-18],[40,-20],
+  [-18,-5],[18,-5]
+ ];
+ positions.forEach((p,i)=>home.push(makePlayer(0x1769e8,p[0],p[1],i+1)));
+ const opposite=[
+  [0,67],[-38,48],[-13,49],[13,49],[38,48],
+  [-40,20],[-14,18],[14,18],[40,20],
+  [-18,5],[18,5]
+ ];
+ opposite.forEach((p,i)=>away.push(makePlayer(0xe83c43,p[0],p[1],i+1)));
+ controlled=home[9];
+}
+
+// Ball
+const ball=new THREE.Mesh(new THREE.SphereGeometry(1.15,24,18),white);
+ball.position.set(0,1,0);ball.castShadow=true;scene.add(ball);
+const ballMark=new THREE.Mesh(new THREE.CircleGeometry(1.2,20),mat(0x202020));
+ballMark.rotation.x=-Math.PI/2;ballMark.position.y=1.05;ball.add(ballMark);
+
+let ballV=new THREE.Vector3();
+let scoreA=0,scoreB=0,playing=false,seconds=90*60,last=0;
+const keys={up:false,down:false,left:false,right:false};
+
+function resetPositions(){
+ ball.position.set(0,1,0);ballV.set(0,0,0);
+ home.forEach((p,i)=>{
+  const a=[0,-67,-38,-13,13,38,-40,-14,14,40,-18,18];
+ });
+}
+
+function start(){
+ scoreA=0;scoreB=0;seconds=90*60;
+ buildTeams();resetPositions();playing=true;last=0;
+ document.getElementById("status").textContent="Spiel läuft!";
+ document.getElementById("score").textContent="🔵 0 : 0 🔴";
+ requestAnimationFrame(loop);
+}
+
+function shoot(){
+ if(!playing||!controlled)return;
+ const dx=ball.position.x-controlled.position.x;
+ const dz=ball.position.z-controlled.position.z;
+ if(Math.hypot(dx,dz)<13){
+  const dir=new THREE.Vector3(dx,0,dz);
+  if(dir.length()<0.1)dir.set(0,0,-1);
+  dir.normalize();
+  // Schuss in Richtung des gegnerischen Tores
+  dir.z=-Math.abs(dir.z)-0.25;
+  dir.normalize();
+  ballV.copy(dir.multiplyScalar(1.7));
+  ballV.y=0.35;
+ }
+}
+
+function updateHud(){
+ document.getElementById("score").textContent=`🔵 ${scoreA} : ${scoreB} 🔴`;
+ const m=Math.floor(seconds/60),s=Math.floor(seconds%60);
+ document.getElementById("time").textContent=`Spielzeit: ${m}:${String(s).padStart(2,"0")}`;
+}
+
+function loop(t){
+ requestAnimationFrame(loop);
+ const dt=Math.min((t-last)/1000||0.016,0.04);last=t;
+ if(playing){
+  seconds-=dt*60;
+  if(seconds<=0){seconds=0;playing=false;document.getElementById("status").textContent="Abpfiff!";}
+  const speed=24*dt;
+  if(keys.up)controlled.position.z-=speed;
+  if(keys.down)controlled.position.z+=speed;
+  if(keys.left)controlled.position.x-=speed;
+  if(keys.right)controlled.position.x+=speed;
+  controlled.position.x=THREE.MathUtils.clamp(controlled.position.x,-48,48);
+  controlled.position.z=THREE.MathUtils.clamp(controlled.position.z,-70,70);
+
+  // Ballkontakt
+  const dx=ball.position.x-controlled.position.x;
+  const dz=ball.position.z-controlled.position.z;
+  const dist=Math.hypot(dx,dz);
+  if(dist<4){
+   ballV.x+=dx/(dist||1)*0.035;
+   ballV.z+=dz/(dist||1)*0.035;
+  }
+
+  // Gegner laufen zum Ball
+  away.forEach((p,i)=>{
+   const vx=ball.position.x-p.position.x;
+   const vz=ball.position.z-p.position.z;
+   const d=Math.hypot(vx,vz)||1;
+   if(d>3){p.position.x+=vx/d*dt*5;p.position.z+=vz/d*dt*5;}
+  });
+
+  // Mitspieler bewegen sich leicht
+  home.forEach((p,i)=>{
+   if(p!==controlled){
+    const targetX=(i%4-1.5)*15;
+    const targetZ=-30+(i%3)*15;
+    p.position.x+=(targetX-p.position.x)*dt*0.15;
+    p.position.z+=(targetZ-p.position.z)*dt*0.15;
+   }
+  });
+
+  ball.position.x+=ballV.x;
+  ball.position.z+=ballV.z;
+  ball.position.y=Math.max(1,ball.position.y+ballV.y);
+  ballV.y-=0.018;
+  ballV.multiplyScalar(0.985);
+  if(ball.position.x<-51||ball.position.x>51)ballV.x*=-0.7;
+
+  if(ball.position.z<-78&&Math.abs(ball.position.x)<18){
+   scoreA++;ball.position.set(0,1,0);ballV.set(0,0,0);
+  }else if(ball.position.z>78&&Math.abs(ball.position.x)<18){
+   scoreB++;ball.position.set(0,1,0);ballV.set(0,0,0);
+  }else if(Math.abs(ball.position.z)>79){
+   ballV.z*=-0.7;
+  }
+  updateHud();
+ }
+ renderer.render(scene,camera);
+}
+
+// Kamera bleibt weit draußen und zeigt das ganze Stadion.
+// Die Ansicht wird automatisch an die Bildschirmgröße angepasst.
 function resize(){
- const w=root.clientWidth,h=root.clientHeight;
- if(!w||!h)return;
- renderer.setSize(w,h,false);
- camera.aspect=w/h;
+ const w=host.clientWidth,h=host.clientHeight;
+ renderer.setSize(w,h);
+ const aspect=w/h;
+ const viewHeight=190;
+ camera.left=-viewHeight*aspect/2;
+ camera.right=viewHeight*aspect/2;
+ camera.top=viewHeight/2;
+ camera.bottom=-viewHeight/2;
  camera.updateProjectionMatrix();
 }
 window.addEventListener("resize",resize);
 resize();
 
-scene.add(new THREE.HemisphereLight(0xd8efff,0x40552d,2));
+document.getElementById("start").addEventListener("click",start);
+document.getElementById("shoot").addEventListener("pointerdown",e=>{e.preventDefault();shoot();});
 
-const sun=new THREE.DirectionalLight(0xfff0d0,3);
-sun.position.set(-45,90,40);
-sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);
-sun.shadow.camera.left=-80;
-sun.shadow.camera.right=80;
-sun.shadow.camera.top=80;
-sun.shadow.camera.bottom=-80;
-scene.add(sun);
-
-const mat=(color,roughness=.7,metalness=0)=>
- new THREE.MeshStandardMaterial({color,roughness,metalness});
-
-const grass=mat(0x197c36);
-const white=mat(0xffffff);
-const dark=mat(0x14202a);
-const pitch=new THREE.Mesh(new THREE.PlaneGeometry(76,112),grass);
-pitch.rotation.x=-Math.PI/2;
-pitch.receiveShadow=true;
-scene.add(pitch);
-
-const ground=new THREE.Mesh(
- new THREE.PlaneGeometry(300,300),
- mat(0x315e38)
-);
-ground.rotation.x=-Math.PI/2;
-ground.position.y=-.12;
-scene.add(ground);
-
-// Rasenstreifen
-for(let i=0;i<14;i++){
- const strip=new THREE.Mesh(
-  new THREE.PlaneGeometry(76,8),
-  mat(i%2?0x218841:0x197c36)
+document.querySelectorAll("[data-key]").forEach(btn=>{
+ const k=btn.dataset.key;
+ btn.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=true;});
+ ["pointerup","pointerleave","pointercancel"].forEach(ev=>
+  btn.addEventListener(ev,()=>keys[k]=false)
  );
- strip.rotation.x=-Math.PI/2;
- strip.position.set(0,.012,-52+i*8);
- scene.add(strip);
-}
-
-// Spielfeldlinien
-function line(x,z,w,d){
- const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,.035,d),white);
- mesh.position.set(x,.025,z);
- scene.add(mesh);
-}
-line(0,-56,76,.25);
-line(0,56,76,.25);
-line(-38,0,.25,112);
-line(38,0,.25,112);
-line(0,0,76,.2);
-
-const circle=new THREE.Mesh(
- new THREE.TorusGeometry(9.15,.12,8,80),
- white
-);
-circle.rotation.x=Math.PI/2;
-circle.position.y=.04;
-scene.add(circle);
-
-const centerSpot=new THREE.Mesh(
- new THREE.CircleGeometry(.35,20),
- white
-);
-centerSpot.rotation.x=-Math.PI/2;
-centerSpot.position.y=.04;
-scene.add(centerSpot);
-
-function box(x,y,z,w,h,d,material){
- const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
- mesh.position.set(x,y,z);
- mesh.castShadow=true;
- mesh.receiveShadow=true;
- scene.add(mesh);
- return mesh;
-}
-
-// Strafräume
-for(const sign of [-1,1]){
- const z=sign*43;
- line(0,z,40,.16);
- line(-20,z-sign*6,.16,12);
- line(20,z-sign*6,.16,12);
- line(0,z-sign*12,40,.16);
-}
-
-// Tore und Netze
-function makeGoal(z){
- const postMat=mat(0xffffff,.25,.4);
- const sign=z<0?-1:1;
- box(-5,2.1,z, .22,4.2,.22,postMat);
- box(5,2.1,z, .22,4.2,.22,postMat);
- box(0,4.2,z,10.2,.22,.22,postMat);
-
- const net=new THREE.Mesh(
-  new THREE.BoxGeometry(10,4,3),
-  new THREE.MeshBasicMaterial({
-   color:0xffffff,wireframe:true,transparent:true,opacity:.35
-  })
- );
- net.position.set(0,2,z+sign*1.5);
- scene.add(net);
-}
-makeGoal(-56);
-makeGoal(56);
-
-// Tribünen und Zuschauer
-const standMat=mat(0x34465d);
-for(const side of [-1,1]){
- for(let row=0;row<5;row++){
-  const stand=new THREE.Mesh(
-   new THREE.BoxGeometry(15,2.5,118),
-   standMat
-  );
-  stand.position.set(side*(46+row*2),row*2+1,0);
-  scene.add(stand);
- }
-}
-
-// Publikum als farbige kleine Figuren
-const crowdColors=[0xe9e9e9,0x244f9d,0xc93232,0xf2bd3c,0x38a56a];
-for(let i=0;i<420;i++){
- const side=i%2?1:-1;
- const x=side*(43+Math.random()*11);
- const z=-55+Math.random()*110;
- const y=2+Math.floor(Math.random()*5)*2;
- const dot=new THREE.Mesh(
-  new THREE.SphereGeometry(.35,7,6),
-  mat(crowdColors[Math.floor(Math.random()*crowdColors.length)])
- );
- dot.position.set(x,y,z);
- scene.add(dot);
-}
-
-// Flutlichter
-for(const x of [-55,55]){
- for(const z of [-48,48]){
-  const pole=new THREE.Mesh(
-   new THREE.CylinderGeometry(.3,.5,28,8),
-   mat(0x9caab5,.35,.7)
-  );
-  pole.position.set(x,14,z);
-  scene.add(pole);
-  const lamp=new THREE.PointLight(0xe4f3ff,35,65);
-  lamp.position.set(x,28,z);
-  scene.add(lamp);
- }
-}
-
-const teams={
- barca:{name:"BARCELONA",shirt:0x173b9a,shorts:0x152a65},
- real:{name:"REAL MADRID",shirt:0xf2f2f2,shorts:0xeeeeee},
- paris:{name:"PARIS",shirt:0x163c87,shorts:0x101c3b},
- bayern:{name:"BAYERN",shirt:0xc92532,shorts:0xeeeeee},
- besiktas:{name:"BEŞİKTAŞ",shirt:0x171717,shorts:0xf4f4f4}
-};
-
-function createPlayer(color,shortColor,number){
- const group=new THREE.Group();
- const shirt=mat(color,.48);
- const shorts=mat(shortColor,.65);
- const skin=mat(0xd9a17c);
- const boots=mat(0x151515,.35);
- const socks=mat(color);
-
- const torso=new THREE.Mesh(
-  new THREE.CapsuleGeometry(.48,.75,5,10),shirt
- );
- torso.position.y=1.45;
- torso.castShadow=true;
- group.add(torso);
-
- const head=new THREE.Mesh(
-  new THREE.SphereGeometry(.3,16,12),skin
- );
- head.position.y=2.35;
- head.castShadow=true;
- group.add(head);
-
- const hair=new THREE.Mesh(
-  new THREE.SphereGeometry(.31,12,8,0,Math.PI*2,0,Math.PI*.5),
-  dark
- );
- hair.position.y=2.48;
- group.add(hair);
-
- const shortsMesh=new THREE.Mesh(
-  new THREE.BoxGeometry(.78,.4,.48),shorts
- );
- shortsMesh.position.y=.88;
- group.add(shortsMesh);
-
- for(const side of [-1,1]){
-  const leg=new THREE.Mesh(
-   new THREE.CylinderGeometry(.13,.12,.75,10),skin
-  );
-  leg.position.set(side*.2,.45,0);
-  leg.castShadow=true;
-  group.add(leg);
-
-  const shoe=new THREE.Mesh(
-   new THREE.BoxGeometry(.22,.16,.4),boots
-  );
-  shoe.position.set(side*.2,.12,-.1);
-  group.add(shoe);
-
-  const arm=new THREE.Mesh(
-   new THREE.CapsuleGeometry(.12,.55,4,8),shirt
-  );
-  arm.position.set(side*.58,1.42,0);
-  arm.rotation.z=side*.15;
-  group.add(arm);
- }
-
- // Trikotnummer
- const canvas=document.createElement("canvas");
- canvas.width=128;canvas.height=128;
- const c=canvas.getContext("2d");
- c.fillStyle="white";
- c.font="bold 80px Arial";
- c.textAlign="center";
- c.textBaseline="middle";
- c.fillText(String(number),64,64);
- const texture=new THREE.CanvasTexture(canvas);
- const numberMesh=new THREE.Mesh(
-  new THREE.PlaneGeometry(.38,.38),
-  new THREE.MeshBasicMaterial({map:texture,transparent:true})
- );
- numberMesh.position.set(0,1.55,-.49);
- group.add(numberMesh);
-
- group.userData.number=number;
- return group;
-}
-
-const homePlayers=[];
-const awayPlayers=[];
-
-const formation=[
- [0,0],
- [-25,-12],[25,-12],
- [-12,-18],[12,-18],
- [-29,-30],[-10,-31],[10,-31],[29,-30],
- [-12,-43],[12,-43]
-];
-
-const awayFormation=[
- [0,0],
- [-25,12],[25,12],
- [-12,18],[12,18],
- [-29,30],[-10,31],[10,31],[29,30],
- [-12,43],[12,43]
-];
-
-let homeTeam=teams.barca;
-let awayTeam=teams.real;
-
-function buildTeams(){
- for(const p of [...homePlayers,...awayPlayers])scene.remove(p.mesh);
- homePlayers.length=0;
- awayPlayers.length=0;
-
- formation.forEach((pos,i)=>{
-  const mesh=createPlayer(homeTeam.shirt,homeTeam.shorts,i+1);
-  mesh.position.set(pos[0],0,pos[1]);
-  scene.add(mesh);
-  homePlayers.push({mesh,homeX:pos[0],homeZ:pos[1],controlled:i===9});
- });
-
- awayFormation.forEach((pos,i)=>{
-  const mesh=createPlayer(awayTeam.shirt,awayTeam.shorts,i+1);
-  mesh.position.set(pos[0],0,pos[1]);
-  mesh.rotation.y=Math.PI;
-  scene.add(mesh);
-  awayPlayers.push({mesh,homeX:pos[0],homeZ:pos[1]});
- });
-}
-
-let ball;
-function createBall(){
- if(ball)scene.remove(ball);
- ball=new THREE.Group();
- const sphere=new THREE.Mesh(
-  new THREE.SphereGeometry(.65,24,18),
-  mat(0xffffff,.35)
- );
- sphere.castShadow=true;
- ball.add(sphere);
-
- const stripe=new THREE.Mesh(
-  new THREE.TorusGeometry(.48,.045,6,32),
-  dark
- );
- stripe.rotation.x=Math.PI/2;
- ball.add(stripe);
-
- const stripe2=stripe.clone();
- stripe2.rotation.y=Math.PI/2;
- ball.add(stripe2);
-
- ball.position.set(0,.7,0);
- scene.add(ball);
-}
-createBall();
-
-let ballVelocity=new THREE.Vector3();
-let keys={};
-let scoreHome=0,scoreAway=0;
-let remaining=90*60;
-let playing=false;
-let last=0;
-let controlled=homePlayers[9];
-
-function resetPositions(){
- homePlayers.forEach(p=>{
-  p.mesh.position.set(p.homeX,0,p.homeZ);
- });
- awayPlayers.forEach(p=>{
-  p.mesh.position.set(p.homeX,0,p.homeZ);
- });
- ball.position.set(0,.7,0);
- ballVelocity.set(0,0,0);
- controlled=homePlayers[9];
-}
-
-function updateScore(){
- scoreText.textContent=scoreHome+" : "+scoreAway;
-}
-
-function start(){
- scoreHome=0;scoreAway=0;
- remaining=90*60;
- updateScore();
-
- homeTeam=teams[document.getElementById("home").value];
- awayTeam=teams[document.getElementById("away").value];
-
- if(homeTeam===awayTeam){
-  msg.textContent="Bitte wähle zwei verschiedene Mannschaften!";
-  return;
- }
-
- teamText.textContent=homeTeam.name+" – "+awayTeam.name;
- buildTeams();
- createBall();
- resetPositions();
- playing=true;
- overlay.style.display="none";
- msg.textContent="Anpfiff! Laufe zum Ball und schieße!";
- last=0;
-}
-
-document.getElementById("start").onclick=start;
-
-function closestPlayer(){
- let best=homePlayers[0],distance=Infinity;
- for(const p of homePlayers){
-  const d=p.mesh.position.distanceTo(ball.position);
-  if(d<distance){distance=d;best=p;}
- }
- controlled=best;
-}
-
-function shoot(){
- if(!playing)return;
- const player=controlled.mesh;
- const dx=ball.position.x-player.position.x;
- const dz=ball.position.z-player.position.z;
- const distance=Math.hypot(dx,dz);
-
- if(distance<5){
-  const direction=new THREE.Vector3(dx,0,dz);
-  if(direction.length()<.1)direction.set(0,0,-1);
-  direction.normalize();
-  // Schuss in Richtung des gegnerischen Tores
-  direction.z-=.8;
-  direction.normalize();
-  ballVelocity.add(direction.multiplyScalar(24));
-  msg.textContent="⚽ SCHUSS!";
- }
-}
-
-document.getElementById("shoot").addEventListener("pointerdown",e=>{
- e.preventDefault();shoot();
 });
 
-function movePlayer(p,dx,dz,dt){
- p.mesh.position.x+=dx*dt;
- p.mesh.position.z+=dz*dt;
- p.mesh.position.x=THREE.MathUtils.clamp(p.mesh.position.x,-35,35);
- p.mesh.position.z=THREE.MathUtils.clamp(p.mesh.position.z,-52,52);
- if(Math.abs(dx)+Math.abs(dz)>.1){
-  p.mesh.rotation.y=Math.atan2(dx,dz);
- }
-}
-
-function update(dt){
- if(!playing)return;
-
- remaining-=dt*60;
- if(remaining<=0){
-  remaining=0;
-  playing=false;
-  msg.textContent="🏁 Abpfiff! Endstand: "+scoreHome+" : "+scoreAway;
-  overlay.style.display="flex";
-  document.querySelector("#panel h2").textContent="🏁 ABPFIFF!";
-  document.querySelector("#panel p").textContent="Endstand: "+scoreHome+" : "+scoreAway;
-  document.getElementById("start").textContent="NEUES SPIEL";
-  return;
- }
-
- const mins=Math.floor(remaining/60);
- const secs=Math.floor(remaining%60);
- timerText.textContent=mins+":"+String(secs).padStart(2,"0");
-
- closestPlayer();
-
- const active=controlled;
- let dx=0,dz=0;
- if(keys.up)dz-=1;
- if(keys.down)dz+=1;
- if(keys.left)dx-=1;
- if(keys.right)dx+=1;
-
- if(dx||dz){
-  const len=Math.hypot(dx,dz);
-  movePlayer(active,dx/len*13,dz/len*13,dt);
- }
-
- // Mitspieler bewegen sich zu ihren Positionen und unterstützen den Angriff
- homePlayers.forEach(p=>{
-  if(p===active)return;
-  const targetX=p.homeX+(ball.position.x*.12);
-  const targetZ=p.homeZ+(ball.position.z*.1);
-  const vx=targetX-p.mesh.position.x;
-  const vz=targetZ-p.mesh.position.z;
-  const d=Math.hypot(vx,vz);
-  if(d>2){
-   movePlayer(p,vx/d*3,vz/d*3,dt);
-  }
- });
-
- // Gegner verfolgen den Ball und verteidigen
- awayPlayers.forEach((p,i)=>{
-  const targetX=i===0?0:ball.position.x*.55+p.homeX*.35;
-  const targetZ=ball.position.z*.48+p.homeZ*.35;
-  const vx=targetX-p.mesh.position.x;
-  const vz=targetZ-p.mesh.position.z;
-  const d=Math.hypot(vx,vz);
-  if(d>1.5){
-   movePlayer(p,vx/d*4.1,vz/d*4.1,dt);
-  }
-  const close=p.mesh.position.distanceTo(ball.position);
-  if(close<2.1&&Math.random()<dt*.5){
-   ballVelocity.set((ball.position.x-p.mesh.position.x)*2,0,10);
-  }
- });
-
- // Ball und Reibung
- ball.position.x+=ballVelocity.x*dt;
- ball.position.z+=ballVelocity.z*dt;
- ballVelocity.multiplyScalar(Math.pow(.985,dt*60));
- ball.position.y=.65+Math.abs(Math.sin(performance.now()*.01))*Math.min(.25,ballVelocity.length()*.008);
-
- // Spieler schiebt den Ball
- for(const p of homePlayers){
-  const distance=p.mesh.position.distanceTo(ball.position);
-  if(distance<1.8){
-   const push=new THREE.Vector3(
-    ball.position.x-p.mesh.position.x,0,
-    ball.position.z-p.mesh.position.z
-   );
-   if(push.length()<.1)push.set(0,0,-1);
-   push.normalize();
-   ballVelocity.add(push.multiplyScalar(5*dt));
-  }
- }
-
- // Ball bleibt auf dem Spielfeld
- if(ball.position.x<-37||ball.position.x>37){
-  ball.position.x=THREE.MathUtils.clamp(ball.position.x,-37,37);
-  ballVelocity.x*=-.65;
- }
-
- // Tore
- if(ball.position.z<-56&&Math.abs(ball.position.x)<5){
-  scoreHome++;
-  updateScore();
-  msg.textContent="⚽ TOOOOR für "+homeTeam.name+"!";
-  resetPositions();
- }else if(ball.position.z>56&&Math.abs(ball.position.x)<5){
-  scoreAway++;
-  updateScore();
-  msg.textContent="⚽ Tor für "+awayTeam.name+"!";
-  resetPositions();
- }else{
-  if(ball.position.z<-56||ball.position.z>56){
-   ball.position.z=THREE.MathUtils.clamp(ball.position.z,-55,55);
-   ballVelocity.z*=-.7;
-  }
- }
-
- // Kamera folgt leicht dem aktiven Spieler
- camera.position.x+=(active.mesh.position.x*.15-camera.position.x)*dt*1.2;
- camera.lookAt(active.mesh.position.x*.08,0,0);
-}
-
-function animate(time){
- requestAnimationFrame(animate);
- const dt=Math.min((time-last)/1000||0,.035);
- last=time;
- update(dt);
- ball.rotation.x+=ballVelocity.z*dt;
- ball.rotation.z-=ballVelocity.x*dt;
- renderer.render(scene,camera);
-}
-animate(performance.now());
-
-// Tastatur
 window.addEventListener("keydown",e=>{
  const k=e.key.toLowerCase();
  if(k==="arrowup"||k==="w")keys.up=true;
  if(k==="arrowdown"||k==="s")keys.down=true;
  if(k==="arrowleft"||k==="a")keys.left=true;
  if(k==="arrowright"||k==="d")keys.right=true;
- if(k===" "){e.preventDefault();shoot();}
+ if(k===" ") {e.preventDefault();shoot();}
 });
 window.addEventListener("keyup",e=>{
  const k=e.key.toLowerCase();
@@ -658,21 +358,10 @@ window.addEventListener("keyup",e=>{
  if(k==="arrowright"||k==="d")keys.right=false;
 });
 
-// iPad-Steuerung
-function bind(id,key){
- const el=document.getElementById(id);
- el.addEventListener("pointerdown",e=>{
-  e.preventDefault();keys[key]=true;
- });
- ["pointerup","pointerleave","pointercancel"].forEach(event=>{
-  el.addEventListener(event,()=>keys[key]=false);
- });
-}
-bind("up","up");
-bind("down","down");
-bind("left","left");
-bind("right","right");
+buildTeams();
+renderer.render(scene,camera);
 </script>
 <script src="music.js"></script>
+<script src="alpi-coins.js"></script>
 </body>
 </html>
