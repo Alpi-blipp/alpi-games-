@@ -1,17 +1,15 @@
 (() => {
-  "use strict";
-
   const STORAGE = "alpiProfileV1";
 
-  function loadProfile() {
+  function load() {
     try {
       return JSON.parse(localStorage.getItem(STORAGE)) || {};
-    } catch (e) {
+    } catch {
       return {};
     }
   }
 
-  let profile = loadProfile();
+  let profile = load();
   profile.coins = Number(profile.coins || 0);
   profile.skin = profile.skin || "neon";
   profile.ownedSkins = profile.ownedSkins || ["neon"];
@@ -33,17 +31,18 @@
     "alpi-gta6.html": "Alpi GTA 6"
   };
 
-  const filename = location.pathname.split("/").pop().toLowerCase();
+  const filename = location.pathname.split("/").pop();
   const gameName = games[filename];
 
-  // Auf Seiten ohne registriertes Spiel nichts verändern.
+  // Racing und World bleiben wie bisher vom Coin-System ausgeschlossen.
   if (!gameName) return;
 
-  const now = new Date();
+  const premium = sessionStorage.getItem("alpiEditionV1") === "premium";
+
   const today = [
-    now.getFullYear(),
-    String(now.getMonth() + 1).padStart(2, "0"),
-    String(now.getDate()).padStart(2, "0")
+    new Date().getFullYear(),
+    String(new Date().getMonth() + 1).padStart(2, "0"),
+    String(new Date().getDate()).padStart(2, "0")
   ].join("-");
 
   if (!profile.stats[gameName]) {
@@ -58,8 +57,6 @@
   const stat = profile.stats[gameName];
   stat.seconds = Number(stat.seconds || 0);
   stat.sessions = Number(stat.sessions || 0);
-
-  // Spielstart zählen
   stat.sessions++;
 
   function save() {
@@ -70,34 +67,23 @@
   function updateBalance() {
     const balance = document.getElementById("alpiBalance");
     if (balance) balance.textContent = profile.coins;
-
-    const shopBalance = document.getElementById("coinBalance");
-    if (shopBalance) shopBalance.textContent = profile.coins;
   }
 
   function showMessage(message) {
-    const old = document.getElementById("alpiCoinNotice");
-    if (old) old.remove();
-
     const notice = document.createElement("div");
-    notice.id = "alpiCoinNotice";
     notice.textContent = message;
     notice.style.cssText =
-      "position:fixed;z-index:99999;top:58px;left:50%;" +
+      "position:fixed;z-index:99999;top:65px;left:50%;" +
       "transform:translateX(-50%);background:#173d2c;color:#fff;" +
-      "padding:11px 16px;border:1px solid #65ed91;border-radius:12px;" +
-      "font-weight:bold;box-shadow:0 5px 20px #0008;" +
-      "font-family:Arial,sans-serif;text-align:center;max-width:90vw";
-
+      "padding:12px 18px;border:1px solid #65ed91;border-radius:12px;" +
+      "font-weight:bold;box-shadow:0 5px 20px #0008";
     document.body.appendChild(notice);
-    setTimeout(() => notice.remove(), 3000);
+    setTimeout(() => notice.remove(), 3500);
   }
 
-  // Tagesbonus nur einmal pro Spiel und Tag
   if (stat.bonusDay !== today) {
     profile.coins += 5;
     stat.bonusDay = today;
-    save();
     showMessage("🎁 Tagesbonus: +5 Alpi Coins!");
   }
 
@@ -121,11 +107,36 @@
     galaxy: {
       accent: "#c49aff",
       background: "linear-gradient(135deg,#17102e,#39245f)"
+    },
+    diamond: {
+      accent: "#9df5ff",
+      background: "linear-gradient(135deg,#123b55,#54c9e8)"
+    },
+    fire: {
+      accent: "#ff7544",
+      background: "linear-gradient(135deg,#46120b,#a83216)"
+    },
+    royal: {
+      accent: "#ffe27a",
+      background: "linear-gradient(135deg,#302052,#7953a8)"
     }
   };
 
+  const premiumSkins = ["diamond", "fire", "royal"];
+
   function applySkin() {
-    const skin = skins[profile.skin] || skins.neon;
+    let selected = profile.skin || "neon";
+
+    // Premium-Skins funktionieren nur mit aktivem Premium-Zugang.
+    if (premiumSkins.includes(selected) && !premium) {
+      selected = "neon";
+    }
+
+    if (!profile.ownedSkins.includes(selected)) {
+      selected = "neon";
+    }
+
+    const skin = skins[selected] || skins.neon;
     const style = document.createElement("style");
 
     style.textContent = `
@@ -133,7 +144,10 @@
         background: ${skin.background} !important;
       }
       body h1 {
-        color: ${skin.accent};
+        color: ${skin.accent} !important;
+      }
+      body canvas {
+        border-color: ${skin.accent} !important;
       }
       #alpiCoinBar {
         border-color: ${skin.accent} !important;
@@ -144,15 +158,13 @@
   }
 
   function createBar() {
-    if (document.getElementById("alpiCoinBar")) return;
-
     const bar = document.createElement("div");
     bar.id = "alpiCoinBar";
 
     bar.innerHTML = `
       <span>🪙 <b id="alpiBalance">${profile.coins}</b> Coins</span>
-      <span class="alpiGameName">${gameName}</span>
-      <span class="alpiLinks">
+      <span>${gameName}${premium ? " 👑 PREMIUM" : ""}</span>
+      <span>
         <a href="index.html#shop">🛍️ Shop</a>
         <a href="rangliste.html">🏆 Rangliste</a>
       </span>
@@ -160,14 +172,13 @@
 
     bar.style.cssText =
       "display:flex;justify-content:space-between;align-items:center;" +
-      "flex-wrap:wrap;gap:9px;padding:9px 13px;margin:8px auto;" +
+      "flex-wrap:wrap;gap:10px;padding:12px 15px;margin:8px auto;" +
       "max-width:950px;background:#101b2c;color:white;" +
-      "border:2px solid #45d9ff;border-radius:13px;" +
-      "font-size:13px;font-family:Arial,sans-serif;";
+      "border:2px solid #45d9ff;border-radius:13px;font-size:14px";
 
     bar.querySelectorAll("a").forEach(a => {
       a.style.cssText =
-        "color:#ffe66b;font-weight:bold;margin-left:9px;text-decoration:none";
+        "color:#ffe66b;font-weight:bold;margin-left:10px";
     });
 
     document.body.prepend(bar);
@@ -188,7 +199,10 @@
 
   function recordScore(score) {
     const value = Math.max(0, Number(score) || 0);
-    stat.bestScore = Math.max(Number(stat.bestScore || 0), value);
+    stat.bestScore = Math.max(
+      Number(stat.bestScore || 0),
+      value
+    );
     save();
   }
 
@@ -196,7 +210,6 @@
   createBar();
   save();
 
-  // Eine Münze pro aktiver Spielminute
   let secondsSinceCoin = 0;
 
   setInterval(() => {
@@ -215,7 +228,7 @@
 
   window.AlpiCoins = {
     add: addCoins,
-    recordScore: recordScore,
+    recordScore,
     getBalance: () => profile.coins
   };
 
