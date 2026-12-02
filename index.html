@@ -18,16 +18,18 @@ body{
 
 header{
   text-align:center;
-  padding:35px 15px 20px;
+  padding:30px 15px 20px;
 }
 
-header h1{
-  font-size:42px;
-  margin:0;
-  color:#55d9ff;
+.main-logo{
+  width:230px;
+  max-width:80%;
+  height:auto;
+  display:block;
+  margin:0 auto 15px;
 }
 
-header p{color:#cbd5e1}
+header p{color:#cbd5e1;font-size:18px}
 
 main{
   max-width:1100px;
@@ -50,7 +52,6 @@ main{
 }
 
 .game .emoji{font-size:42px}
-
 .game h2{margin:12px 0 8px}
 
 .game p{
@@ -79,7 +80,7 @@ footer{
 #gate{
   position:fixed;
   inset:0;
-  z-index:10;
+  z-index:100;
   background:linear-gradient(135deg,#10152d,#202c52);
   display:flex;
   align-items:center;
@@ -128,9 +129,10 @@ footer{
 
 <body>
 
-<!-- PASSWORT UND SPERRBILDSCHIRM -->
+<!-- PASSWORTBEREICH -->
 <div id="gate">
-  <div class="login">
+
+  <div class="login" id="loginPanel">
     <div style="font-size:55px">🔒</div>
     <h1>Alpi Games</h1>
     <p>Gib dein Passwort ein, um die Spiele zu öffnen.</p>
@@ -148,13 +150,25 @@ footer{
 
     <p id="error"></p>
   </div>
+
+  <div class="login" id="blockedPanel" style="display:none">
+    <div style="font-size:55px">⏰</div>
+    <h1>Alpi Games ist gesperrt</h1>
+    <p>Die tägliche Pause dauert von 09:00 bis 09:10 Uhr.</p>
+    <p>Danach kannst du wieder spielen!</p>
+  </div>
+
 </div>
 
-<!-- ALPI GAMES STARTSEITE -->
+<!-- STARTSEITE -->
 <div id="site" style="display:none">
 
 <header>
-  <h1>🎮 ALPI GAMES</h1>
+  <img
+    src="alpi-logo.png"
+    alt="Alpi Games Logo"
+    class="main-logo"
+  >
   <p>Deine eigene Welt voller Spiele!</p>
 </header>
 
@@ -274,34 +288,33 @@ const correctPassword = "MatchAttax20";
 function isBlockedTime(){
   const now = new Date();
   const minutes = now.getHours()*60 + now.getMinutes();
+
   return minutes >= 540 && minutes < 550;
 }
 
 function showPage(){
   const gate = document.getElementById("gate");
   const site = document.getElementById("site");
+  const loginPanel = document.getElementById("loginPanel");
+  const blockedPanel = document.getElementById("blockedPanel");
 
   if(isBlockedTime()){
-    gate.style.display="flex";
-    site.style.display="none";
-
-    gate.innerHTML=`
-      <div class="login">
-        <div style="font-size:55px">⏰</div>
-        <h1>Alpi Games ist gesperrt</h1>
-        <p>Die tägliche Pause dauert bis 09:10 Uhr.</p>
-        <p>Danach kannst du wieder spielen!</p>
-      </div>
-    `;
+    gate.style.display = "flex";
+    site.style.display = "none";
+    loginPanel.style.display = "none";
+    blockedPanel.style.display = "block";
     return;
   }
 
-  if(sessionStorage.getItem("alpiUnlocked")==="yes"){
-    gate.style.display="none";
-    site.style.display="block";
+  blockedPanel.style.display = "none";
+
+  if(sessionStorage.getItem("alpiUnlocked") === "yes"){
+    gate.style.display = "none";
+    site.style.display = "block";
   }else{
-    gate.style.display="flex";
-    site.style.display="none";
+    gate.style.display = "flex";
+    site.style.display = "none";
+    loginPanel.style.display = "block";
   }
 }
 
@@ -313,13 +326,14 @@ document.getElementById("loginForm").addEventListener("submit",function(e){
     return;
   }
 
-  const entered=document.getElementById("password").value;
+  const entered = document.getElementById("password").value;
 
-  if(entered===correctPassword){
+  if(entered === correctPassword){
     sessionStorage.setItem("alpiUnlocked","yes");
+    document.getElementById("error").textContent = "";
     showPage();
   }else{
-    document.getElementById("error").textContent=
+    document.getElementById("error").textContent =
       "Falsches Passwort! Versuch es noch einmal.";
   }
 });
