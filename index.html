@@ -135,22 +135,15 @@ footer{
 
 <body>
 
-<!-- PASSWORTBEREICH -->
 <div id="gate">
-
   <div class="login" id="loginPanel">
     <div style="font-size:55px">🔒</div>
     <h1>Alpi Games</h1>
     <p>Gib dein Passwort ein, um die Spiele zu öffnen.</p>
 
     <form id="loginForm">
-      <input
-        id="password"
-        type="password"
-        placeholder="Passwort eingeben"
-        autocomplete="current-password"
-        required
-      >
+      <input id="password" type="password"
+        placeholder="Passwort eingeben" required>
       <button type="submit">ENTSPERREN</button>
     </form>
 
@@ -160,13 +153,11 @@ footer{
   <div class="login" id="blockedPanel" style="display:none">
     <div style="font-size:55px">⏰</div>
     <h1>Alpi Games ist gesperrt</h1>
-    <p>Die tägliche Pause dauert von 09:00 bis 09:10 Uhr.</p>
-    <p>Danach kannst du wieder spielen!</p>
+    <p>Die tägliche Spielpause ist gerade aktiv.</p>
+    <p>Du kannst nach der Pause wieder spielen!</p>
   </div>
-
 </div>
 
-<!-- STARTSEITE -->
 <div id="site" style="display:none">
 
 <header>
@@ -295,7 +286,15 @@ function isBlockedTime(){
   const now = new Date();
   const minutes = now.getHours()*60 + now.getMinutes();
 
-  return minutes >= 540 && minutes < 550;
+  // Sperre 1: 09:00 bis 09:10 Uhr
+  const morningBlock =
+    minutes >= 540 && minutes < 550;
+
+  // Sperre 2: 13:00 bis 13:20 Uhr
+  const afternoonBlock =
+    minutes >= 780 && minutes < 800;
+
+  return morningBlock || afternoonBlock;
 }
 
 function showPage(){
