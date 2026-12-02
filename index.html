@@ -9,172 +9,244 @@
 body{
   margin:0;
   font-family:Arial,sans-serif;
+  background:linear-gradient(135deg,#10152d,#202c52);
   color:white;
-  background:linear-gradient(135deg,#10152b,#182d50);
+  min-height:100vh;
 }
 header{
-  background:#0b1020;
-  padding:25px 15px;
   text-align:center;
-  border-bottom:3px solid #52ff91;
+  padding:35px 15px 20px;
 }
-header h1{
-  color:#52ff91;
-  margin:0;
-  font-size:38px;
-}
-header p{
-  margin:10px 0 0;
-  color:#d5dfff;
+header h1{font-size:42px;margin:0;color:#55d9ff}
+header p{color:#cbd5e1}
+main{
+  max-width:1100px;
+  margin:auto;
+  padding:20px;
 }
 .games{
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
-  gap:20px;
-  max-width:1200px;
-  padding:25px;
-  margin:auto;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:18px;
 }
-.game-card{
-  background:#202839;
-  border:2px solid #34445e;
+.game{
+  background:#263657;
+  border:1px solid #40577f;
   border-radius:16px;
   padding:22px;
   text-align:center;
-  transition:transform .2s,border .2s;
 }
-.game-card:hover{
-  transform:translateY(-5px);
-  border-color:#52ff91;
-}
-.game-card h2{
-  margin-top:5px;
-  color:#52ff91;
-}
-.game-card p{
-  color:#d5dfff;
-  min-height:45px;
-}
-.play{
+.game .emoji{font-size:42px}
+.game h2{margin:12px 0 8px}
+.game p{color:#cbd5e1;min-height:38px}
+.game a{
   display:inline-block;
-  text-decoration:none;
-  background:#52ff91;
-  color:#10131c;
+  background:#18b9e8;
+  color:#071827;
   font-weight:bold;
-  padding:12px 20px;
-  border-radius:10px;
-  margin-top:10px;
+  text-decoration:none;
+  padding:12px 25px;
+  border-radius:9px;
 }
-.play:hover{
-  background:#9affbd;
+.game a:hover{background:#75e3ff}
+footer{text-align:center;padding:30px;color:#aab8d0}
+#gate{
+  position:fixed;
+  inset:0;
+  z-index:10;
+  background:linear-gradient(135deg,#10152d,#202c52);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
 }
-footer{
+.login{
+  width:100%;
+  max-width:380px;
+  background:#263657;
+  border:1px solid #40577f;
+  border-radius:20px;
+  padding:30px;
   text-align:center;
-  padding:25px;
-  color:#aab8d0;
 }
+.login h1{color:#55d9ff}
+.login input{
+  width:100%;
+  padding:14px;
+  margin:12px 0;
+  border:0;
+  border-radius:9px;
+  font-size:17px;
+}
+.login button{
+  width:100%;
+  padding:14px;
+  border:0;
+  border-radius:9px;
+  background:#18b9e8;
+  font-size:17px;
+  font-weight:bold;
+  cursor:pointer;
+}
+#error{color:#ff8585;min-height:22px}
+#site{display:none}
 </style>
 </head>
 <body>
 
+<div id="gate">
+  <div class="login">
+    <div style="font-size:55px">🔒</div>
+    <h1>Alpi Games</h1>
+    <p>Gib dein Passwort ein, um die Spiele zu öffnen.</p>
+    <form id="loginForm">
+      <input id="password" type="password"
+        placeholder="Passwort eingeben" autocomplete="current-password">
+      <button type="submit">ENTSPERREN</button>
+    </form>
+    <p id="error"></p>
+  </div>
+</div>
+
+<div id="site">
 <header>
   <h1>🎮 ALPI GAMES</h1>
-  <p>Willkommen auf deiner Gaming-Webseite!</p>
+  <p>Deine eigene Welt voller Spiele!</p>
 </header>
 
+<main>
 <div class="games">
 
-  <div class="game-card">
+  <div class="game">
+    <div class="emoji">🟦</div>
     <h2>Geometry Dash</h2>
-    <p>Springe über Hindernisse und schaffe neue Level!</p>
-    <a class="play" href="geometry.html">SPIELEN</a>
+    <p>Springe über Hindernisse und schaffe neue Rekorde!</p>
+    <a href="geometry.html">SPIELEN</a>
   </div>
 
-  <div class="game-card">
-    <h2>⚽ Alpi Football</h2>
-    <p>Erlebe dein eigenes Fußballspiel!</p>
-    <a class="play" href="football.html">SPIELEN</a>
+  <div class="game">
+    <div class="emoji">⚽</div>
+    <h2>Alpi Football</h2>
+    <p>Dein eigenes Fußball-Abenteuer.</p>
+    <a href="football.html">SPIELEN</a>
   </div>
 
-  <div class="game-card">
-    <h2>🏎️ Alpi Racing</h2>
-    <p>Rase durch die Straßen und überhole deine Gegner!</p>
-    <a class="play" href="racing.html">SPIELEN</a>
+  <div class="game">
+    <div class="emoji">🏎️</div>
+    <h2>Alpi Racing</h2>
+    <p>Rase durch spannende Strecken.</p>
+    <a href="racing.html">SPIELEN</a>
   </div>
 
-  <div class="game-card">
-    <h2>🌍 Alpi World</h2>
-    <p>Entdecke deine eigene Welt!</p>
-    <a class="play" href="world.html">SPIELEN</a>
+  <div class="game">
+    <div class="emoji">🌍</div>
+    <h2>Alpi World</h2>
+    <p>Erkunde die Welt und grabe nach Gold und Schätzen.</p>
+    <a href="world.html">SPIELEN</a>
   </div>
 
-  <div class="game-card">
-    <h2>🏓 Alpi Tischtennis</h2>
-    <p>Spiele Tischtennis gegen einen Gegner!</p>
-    <a class="play" href="pingpong.html">SPIELEN</a>
+  <div class="game">
+    <div class="emoji">🏓</div>
+    <h2>Alpi Tischtennis</h2>
+    <p>Spiele gegen den Roboter.</p>
+    <a href="pingpong.html">SPIELEN</a>
   </div>
 
-  <div class="game-card">
-    <h2>🎮 Alpi Battle Royale</h2>
-    <p>Überlebe in deiner Battle-Royale-Welt!</p>
-    <a class="play" href="alpi-fortnite.html">SPIELEN</a>
+  <div class="game">
+    <div class="emoji">🪂</div>
+    <h2>Alpi Battle Royale</h2>
+    <p>Überlebe und werde der Champion.</p>
+    <a href="alpi-fortnite.html">SPIELEN</a>
   </div>
 
-  <div class="game-card">
-    <h2>🏁 Alpi Kart</h2>
-    <p>Fahre Rennen mit deinem eigenen Kart!</p>
-    <a class="play" href="alpi-kart.html">SPIELEN</a>
+  <div class="game">
+    <div class="emoji">🏁</div>
+    <h2>Alpi Kart</h2>
+    <p>Fahre spannende Rennen.</p>
+    <a href="alpi-kart.html">SPIELEN</a>
   </div>
 
-  <div class="game-card">
-    <h2>🏍️ Alpi Rider</h2>
-    <p>Springe über Hindernisse und fahre weiter!</p>
-    <a class="play" href="alpi-rider.html">SPIELEN</a>
+  <div class="game">
+    <div class="emoji">🏍️</div>
+    <h2>Alpi Rider</h2>
+    <p>Springe über Hindernisse und fahre durch die Strecke.</p>
+    <a href="alpi-rider.html">SPIELEN</a>
   </div>
 
-  <div class="game-card">
-    <h2>🚇 Alpi Subway</h2>
-    <p>Weiche Hindernissen aus und sammle Punkte!</p>
-    <a class="play" href="alpi-subway.html">SPIELEN</a>
+  <div class="game">
+    <div class="emoji">🚇</div>
+    <h2>Alpi Subway</h2>
+    <p>Weiche Zügen und Hindernissen aus.</p>
+    <a href="alpi-subway.html">SPIELEN</a>
   </div>
 
-  <div class="game-card">
-    <h2>🐍 Alpi Snake</h2>
-    <p>Werde immer länger und sammle Punkte!</p>
-    <a class="play" href="alpi-snake.html">SPIELEN</a>
+  <div class="game">
+    <div class="emoji">🐍</div>
+    <h2>Alpi Snake</h2>
+    <p>Sammle Punkte und werde immer länger.</p>
+    <a href="alpi-snake.html">SPIELEN</a>
   </div>
 
-  <div class="game-card">
-    <h2>🧱 Alpi Block Blast</h2>
-    <p>Platziere Blöcke und räume das Spielfeld!</p>
-    <a class="play" href="alpi-blockblast.html">SPIELEN</a>
+  <div class="game">
+    <div class="emoji">🧱</div>
+    <h2>Alpi Block Blast</h2>
+    <p>Setze Blöcke clever ins Spielfeld.</p>
+    <a href="alpi-blockblast.html">SPIELEN</a>
   </div>
 
-  <div class="game-card">
-    <h2>⚽ Alpi Football Draft</h2>
-    <p>Stelle dein Team mit 20 € Budget zusammen!</p>
-    <a class="play" href="alpi-draft.html">SPIELEN</a>
+  <div class="game">
+    <div class="emoji">⚽</div>
+    <h2>Alpi Football Draft</h2>
+    <p>Stelle dein eigenes Team zusammen.</p>
+    <a href="alpi-draft.html">SPIELEN</a>
   </div>
 
-  <div class="game-card">
-    <h2>🎨 Alpi Draw</h2>
-    <p>Zeichne die Aufgaben und erhalte deine Note!</p>
-    <a class="play" href="alpi-draw.html">SPIELEN</a>
+  <div class="game">
+    <div class="emoji">🎨</div>
+    <h2>Alpi Draw</h2>
+    <p>Zeichne kreative Bilder und sammle Punkte.</p>
+    <a href="alpi-draw.html">SPIELEN</a>
   </div>
 
-  <div class="game-card">
-    <h2>👥 Alpi 2 Player</h2>
-    <p>10 Minispiele für zwei Spieler auf einer Tastatur!</p>
-    <a class="play" href="alpi-2player.html">SPIELEN</a>
+  <div class="game">
+    <div class="emoji">👥</div>
+    <h2>Alpi 2 Player</h2>
+    <p>Spiele lustige Duelle mit einem Freund.</p>
+    <a href="alpi-2player.html">SPIELEN</a>
   </div>
 
 </div>
+</main>
 
-<footer>
-  © 2026 Alpi Games | Alle Spiele selbst erstellt
-</footer>
+<footer>© Alpi Games – Deine Spielewelt</footer>
+</div>
+
+<script>
+const correctPassword = "MatchAttax20";
+
+function unlockSite(){
+  document.getElementById("gate").style.display="none";
+  document.getElementById("site").style.display="block";
+}
+
+if(sessionStorage.getItem("alpiUnlocked")==="yes"){
+  unlockSite();
+}
+
+document.getElementById("loginForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  const entered=document.getElementById("password").value;
+
+  if(entered===correctPassword){
+    sessionStorage.setItem("alpiUnlocked","yes");
+    document.getElementById("error").textContent="";
+    unlockSite();
+  }else{
+    document.getElementById("error").textContent="Falsches Passwort! Versuch es noch einmal.";
+  }
+});
+</script>
 
 <script src="music.js?v=2"></script>
-
 </body>
 </html>
