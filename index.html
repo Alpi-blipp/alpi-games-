@@ -128,21 +128,44 @@ footer{text-align:center;padding:30px;color:#aab8d0}
     <input id="gameSearch" type="search" placeholder="🔎 Spiel suchen...">
   </div>
   <div class="games" id="gameGrid">
+
     <div class="game"><div class="emoji">🟦</div><h2>Geometry Dash</h2><p>Springe über Hindernisse und schaffe neue Rekorde!</p><a href="geometry.html">SPIELEN</a></div>
+
     <div class="game"><div class="emoji">⚽</div><h2>Alpi Football</h2><p>Dein eigenes Fußball-Abenteuer.</p><a href="football.html">SPIELEN</a></div>
+
     <div class="game"><div class="emoji">🏎️</div><h2>Alpi Racing</h2><p>Rase durch spannende Strecken.</p><a href="racing.html">SPIELEN</a></div>
+
     <div class="game"><div class="emoji">🌍</div><h2>Alpi World</h2><p>Erkunde die Welt und grabe nach Gold und Schätzen.</p><a href="world.html">SPIELEN</a></div>
+
     <div class="game"><div class="emoji">🏓</div><h2>Alpi Tischtennis</h2><p>Spiele gegen den Roboter.</p><a href="pingpong.html">SPIELEN</a></div>
+
     <div class="game"><div class="emoji">🪂</div><h2>Alpi Battle Royale</h2><p>Überlebe und werde der Champion.</p><a href="alpi-fortnite.html">SPIELEN</a></div>
+
     <div class="game"><div class="emoji">🏁</div><h2>Alpi Kart</h2><p>Fahre spannende Rennen.</p><a href="alpi-kart.html">SPIELEN</a></div>
+
     <div class="game"><div class="emoji">🏍️</div><h2>Alpi Rider</h2><p>Springe über Hindernisse und fahre durch die Strecke.</p><a href="alpi-rider.html">SPIELEN</a></div>
+
     <div class="game"><div class="emoji">🚇</div><h2>Alpi Subway</h2><p>Weiche Zügen und Hindernissen aus.</p><a href="alpi-subway.html">SPIELEN</a></div>
+
     <div class="game"><div class="emoji">🐍</div><h2>Alpi Snake</h2><p>Sammle Punkte und werde immer länger.</p><a href="alpi-snake.html">SPIELEN</a></div>
+
     <div class="game"><div class="emoji">🧱</div><h2>Alpi Block Blast</h2><p>Setze Blöcke clever ins Spielfeld.</p><a href="alpi-blockblast.html">SPIELEN</a></div>
+
     <div class="game"><div class="emoji">⚽</div><h2>Alpi Football Draft</h2><p>Stelle dein eigenes Team zusammen.</p><a href="alpi-draft.html">SPIELEN</a></div>
+
     <div class="game"><div class="emoji">🎨</div><h2>Alpi Draw</h2><p>Zeichne kreative Bilder und sammle Punkte.</p><a href="alpi-draw.html">SPIELEN</a></div>
+
     <div class="game"><div class="emoji">👥</div><h2>Alpi 2 Player</h2><p>Spiele lustige Duelle mit einem Freund.</p><a href="alpi-2player.html">SPIELEN</a></div>
+
     <div class="game"><div class="emoji">🚘</div><h2>Alpi GTA 6</h2><p>Erkunde die Stadt und erledige Spielmissionen.</p><a href="alpi-gta6.html">SPIELEN</a></div>
+
+    <div class="game">
+      <div class="emoji">🌋</div>
+      <h2>Alpi Elementare</h2>
+      <p>Erkunde vier Welten, kämpfe gegen Monster, sammle Münzen und verbessere deine Ausrüstung!</p>
+      <a href="alpi-elementare.html">SPIELEN</a>
+    </div>
+
   </div>
 </section>
 
@@ -174,11 +197,16 @@ function isBlockedTime(){
   const minutes=now.getHours()*60+now.getMinutes();
   return (minutes>=540&&minutes<550)||(minutes>=780&&minutes<800);
 }
+
 function getProfile(){
   try{return JSON.parse(localStorage.getItem(PROFILE_KEY))||{}}
   catch(e){return {}}
 }
-function saveProfile(p){localStorage.setItem(PROFILE_KEY,JSON.stringify(p))}
+
+function saveProfile(p){
+  localStorage.setItem(PROFILE_KEY,JSON.stringify(p));
+}
+
 function showPage(){
   const gate=document.getElementById("gate");
   const site=document.getElementById("site");
@@ -186,49 +214,71 @@ function showPage(){
   const blocked=document.getElementById("blockedPanel");
 
   if(isBlockedTime()){
-    gate.style.display="flex";site.style.display="none";
-    login.style.display="none";blocked.style.display="block";return;
+    gate.style.display="flex";
+    site.style.display="none";
+    login.style.display="none";
+    blocked.style.display="block";
+    return;
   }
+
   blocked.style.display="none";
+
   if(sessionStorage.getItem("alpiUnlocked")==="yes"){
-    gate.style.display="none";site.style.display="block";
+    gate.style.display="none";
+    site.style.display="block";
     updateEdition();
   }else{
-    gate.style.display="flex";site.style.display="none";login.style.display="block";
+    gate.style.display="flex";
+    site.style.display="none";
+    login.style.display="block";
   }
 }
+
 function updateEdition(){
   const premium=sessionStorage.getItem("alpiEditionV1")==="premium";
   document.getElementById("premiumBanner").style.display=premium?"block":"none";
   document.getElementById("editionLabel").textContent=premium?"👑 Premium-Zugang aktiv":"Normaler Zugang aktiv";
 }
+
 document.getElementById("loginForm").addEventListener("submit",e=>{
   e.preventDefault();
-  if(isBlockedTime()){showPage();return}
+
+  if(isBlockedTime()){
+    showPage();
+    return;
+  }
+
   const code=document.getElementById("password").value;
   const error=document.getElementById("error");
+
   if(code===NORMAL_CODE){
     sessionStorage.setItem("alpiUnlocked","yes");
     sessionStorage.setItem("alpiEditionV1","normal");
     error.textContent="";
-    showPage();renderShop();
+    showPage();
+    renderShop();
+
   }else if(code===PREMIUM_CODE){
     sessionStorage.setItem("alpiUnlocked","yes");
     sessionStorage.setItem("alpiEditionV1","premium");
+
     const profile=getProfile();
+
     if(!profile.premiumBonusClaimed){
       profile.coins=Number(profile.coins||0)+100;
       profile.premiumBonusClaimed=true;
       saveProfile(profile);
     }
+
     error.textContent="";
-    showPage();renderShop();
+    showPage();
+    renderShop();
+
   }else{
     error.textContent="Falscher Zugangscode! Bitte versuche es erneut.";
   }
 });
 
-const premiumSkins=["diamond","fire","royal"];
 const skins=[
   {id:"neon",name:"Neon Blau",price:0,color:"#45d9ff",background:"linear-gradient(135deg,#10152d,#202c52)"},
   {id:"sunset",name:"Sunset",price:50,color:"#ff9060",background:"linear-gradient(135deg,#35152c,#713b45)"},
@@ -244,8 +294,13 @@ function renderShop(){
   const profile=getProfile();
   profile.coins=Number(profile.coins||0);
   profile.ownedSkins=profile.ownedSkins||["neon"];
-  if(!profile.ownedSkins.includes("neon"))profile.ownedSkins.push("neon");
+
+  if(!profile.ownedSkins.includes("neon")){
+    profile.ownedSkins.push("neon");
+  }
+
   document.getElementById("coinBalance").textContent=profile.coins;
+
   const premium=sessionStorage.getItem("alpiEditionV1")==="premium";
   const grid=document.getElementById("skinGrid");
   grid.innerHTML="";
@@ -254,6 +309,7 @@ function renderShop(){
     const locked=skin.premium&&!premium;
     const owned=profile.ownedSkins.includes(skin.id);
     const active=profile.skin===skin.id;
+
     const card=document.createElement("div");
     card.className="skin"+(skin.premium?" premiumSkin":"");
 
@@ -264,34 +320,44 @@ function renderShop(){
 
     const title=document.createElement("strong");
     title.textContent=skin.name;
+
     const price=document.createElement("p");
     price.textContent=locked?"Nur mit Premium":skin.price===0?"Kostenlos":skin.price+" Coins";
-    const button=document.createElement("button");
 
+    const button=document.createElement("button");
     button.textContent=locked?"🔒 Premium":active?"Aktiv":owned?"Auswählen":"Kaufen";
     button.disabled=locked||active||(!owned&&profile.coins<skin.price);
+
     button.addEventListener("click",()=>{
       const current=getProfile();
       current.coins=Number(current.coins||0);
       current.ownedSkins=current.ownedSkins||["neon"];
+
       if(skin.premium&&sessionStorage.getItem("alpiEditionV1")!=="premium")return;
+
       if(!current.ownedSkins.includes(skin.id)){
         if(current.coins<skin.price)return;
         current.coins-=skin.price;
         current.ownedSkins.push(skin.id);
       }
+
       current.skin=skin.id;
       saveProfile(current);
       renderShop();
     });
+
     card.append(color,title,price,button);
+
     if(skin.premium){
       const tag=document.createElement("p");
-      tag.className="premiumTag";tag.textContent="PREMIUM EXKLUSIV";
+      tag.className="premiumTag";
+      tag.textContent="PREMIUM EXKLUSIV";
       card.appendChild(tag);
     }
+
     grid.appendChild(card);
   });
+
   saveProfile(profile);
 }
 
@@ -306,6 +372,7 @@ showPage();
 renderShop();
 setInterval(showPage,1000);
 </script>
+
 <script src="music.js?v=2"></script>
 </body>
 </html>
