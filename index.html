@@ -7,16 +7,26 @@
 
 <style>
 *{box-sizing:border-box}
+
 body{
   margin:0;
   font-family:Arial,sans-serif;
   color:white;
   background:linear-gradient(135deg,#050914,#102950,#080d19);
+  min-height:100vh;
 }
+
 header{text-align:center;padding:25px 15px}
 header img{width:125px;max-width:80%}
-h1{color:#52c9ff;text-shadow:0 0 20px #008cff;font-size:42px}
+
+h1{
+  color:#52c9ff;
+  text-shadow:0 0 20px #008cff;
+  font-size:42px;
+}
+
 .subtitle{color:#c9dcf4}
+
 .panel{
   max-width:800px;
   margin:20px auto;
@@ -26,6 +36,7 @@ h1{color:#52c9ff;text-shadow:0 0 20px #008cff;font-size:42px}
   border-radius:18px;
   text-align:center;
 }
+
 input{
   padding:12px;
   border-radius:8px;
@@ -35,6 +46,7 @@ input{
   width:100%;
   margin:8px 0;
 }
+
 button{
   background:#087ee8;
   color:white;
@@ -44,11 +56,20 @@ button{
   font-weight:bold;
   cursor:pointer;
 }
+
 button:hover{background:#25a1ff}
+
 #site{display:none}
 #adminPanel{display:none}
+
 #message,#adminMessage,#shopMessage{color:#ffe36a}
-.coins{color:#ffd64d;font-size:23px;font-weight:bold}
+
+.coins{
+  color:#ffd64d;
+  font-size:23px;
+  font-weight:bold;
+}
+
 .games{
   max-width:1150px;
   margin:25px auto;
@@ -57,6 +78,7 @@ button:hover{background:#25a1ff}
   grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
   gap:18px;
 }
+
 .game{
   background:linear-gradient(145deg,#172b47,#0c1729);
   border:1px solid #315078;
@@ -66,9 +88,11 @@ button:hover{background:#25a1ff}
   box-shadow:0 6px 20px #0005;
   transition:transform .2s;
 }
+
 .game:hover{transform:translateY(-4px)}
 .game h2{color:#5fcaff}
 .game p{color:#c9d8ec;min-height:42px}
+
 .game a{
   display:inline-block;
   background:#087ee8;
@@ -78,31 +102,165 @@ button:hover{background:#25a1ff}
   border-radius:9px;
   font-weight:bold;
 }
+
 .game a:hover{background:#25a1ff}
+
 .shop{
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
   gap:12px;
 }
+
 .skin{
   background:#0a172a;
   border:1px solid #315078;
   padding:15px;
   border-radius:12px;
 }
+
 .skin button{width:100%;margin-top:8px}
+
 #search{max-width:700px}
-footer{text-align:center;padding:25px;color:#8ca7c8}
+
+footer{
+  text-align:center;
+  padding:25px;
+  color:#8ca7c8;
+}
+
+/* ALPI GAMES INTRO */
+
+#alpiIntro{
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  background:radial-gradient(circle,#102b50 0%,#030711 75%);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+  animation:introFade 1s ease 2.6s forwards;
+}
+
+.introGlow{
+  position:absolute;
+  width:280px;
+  height:280px;
+  background:#008cff;
+  filter:blur(100px);
+  opacity:.5;
+  animation:glowPulse 2s infinite alternate;
+}
+
+.introLogo{
+  width:180px;
+  max-width:65%;
+  z-index:2;
+  opacity:0;
+  transform:scale(.3) rotate(-12deg);
+  animation:logoAppear 1s cubic-bezier(.2,.8,.2,1) .3s forwards;
+  filter:drop-shadow(0 0 25px #00aaff);
+}
+
+.introTitle{
+  z-index:2;
+  margin-top:25px;
+  font-size:clamp(35px,8vw,65px);
+  letter-spacing:8px;
+  color:#fff;
+  text-shadow:0 0 15px #00aaff,0 0 35px #0077ff;
+  opacity:0;
+  transform:translateY(35px);
+  animation:titleAppear 1s ease 1s forwards;
+}
+
+.introSubtitle{
+  z-index:2;
+  color:#70cfff;
+  letter-spacing:5px;
+  font-size:12px;
+  opacity:0;
+  animation:subtitleAppear .8s ease 1.6s forwards;
+}
+
+.introLine{
+  z-index:2;
+  width:0;
+  height:3px;
+  margin-top:20px;
+  background:#00aaff;
+  box-shadow:0 0 20px #00aaff;
+  animation:lineAppear 1s ease 1.5s forwards;
+}
+
+.introSkip{
+  position:absolute;
+  bottom:25px;
+  right:20px;
+  z-index:3;
+  background:#142a45;
+  border:1px solid #45baff;
+  color:white;
+  font-size:12px;
+}
+
+@keyframes logoAppear{
+  to{opacity:1;transform:scale(1) rotate(0)}
+}
+
+@keyframes titleAppear{
+  to{opacity:1;transform:translateY(0)}
+}
+
+@keyframes subtitleAppear{
+  to{opacity:1}
+}
+
+@keyframes lineAppear{
+  to{width:230px}
+}
+
+@keyframes glowPulse{
+  from{transform:scale(.8);opacity:.3}
+  to{transform:scale(1.4);opacity:.7}
+}
+
+@keyframes introFade{
+  to{opacity:0;visibility:hidden;pointer-events:none}
+}
+
+@media(max-width:600px){
+  h1{font-size:32px}
+  .panel{margin:15px;padding:15px}
+  .games{grid-template-columns:1fr}
+  .introTitle{letter-spacing:4px}
+}
 </style>
 </head>
 
 <body>
+
+<!-- INTRO -->
+
+<div id="alpiIntro">
+  <div class="introGlow"></div>
+  <img src="Neon-Alpen-Gaminglogo%20mit%20Controller.png"
+       class="introLogo"
+       alt="Alpi Games Logo">
+  <h1 class="introTitle">ALPI GAMES</h1>
+  <p class="introSubtitle">YOUR GAMING UNIVERSE</p>
+  <div class="introLine"></div>
+  <button class="introSkip" onclick="skipIntro()">ÜBERSPRINGEN ⏩</button>
+</div>
 
 <header>
   <img src="Neon-Alpen-Gaminglogo%20mit%20Controller.png" alt="Alpi Games Logo">
   <h1>ALPI GAMES</h1>
   <p class="subtitle">Deine Gaming-Welt. Alle Spiele an einem Ort.</p>
 </header>
+
+<!-- WEBSITE LOGIN -->
 
 <div class="panel" id="login">
   <h2>🔐 Alpi Games Zugang</h2>
@@ -113,12 +271,16 @@ footer{text-align:center;padding:25px;color:#8ca7c8}
 
 <div id="site">
 
+  <!-- PROFIL -->
+
   <div class="panel">
     <h2>👤 Dein Alpi-Profil</h2>
     <p class="coins">🪙 Coins: <span id="coinDisplay">0</span></p>
     <p id="premiumStatus">Standard Edition</p>
     <button onclick="openAdmin()">⚙️ Admin</button>
   </div>
+
+  <!-- ADMIN -->
 
   <div class="panel" id="adminPanel">
     <h2>👑 Admin-Zugang</h2>
@@ -129,51 +291,75 @@ footer{text-align:center;padding:25px;color:#8ca7c8}
     <button onclick="closeAdmin()">Schließen</button>
   </div>
 
+  <!-- COIN SHOP -->
+
   <div class="panel">
     <h2>🛍️ Alpi Coin-Shop</h2>
     <p>Kaufe Skins mit deinen gesammelten Coins.</p>
 
     <div class="shop">
+
       <div class="skin">
-        <h3>Neon Blau</h3><p>Gratis</p>
+        <h3>Neon Blau</h3>
+        <p>Gratis</p>
         <button onclick="buySkin('neon',0)">Auswählen</button>
       </div>
+
       <div class="skin">
-        <h3>Sunset</h3><p>50 Coins</p>
+        <h3>Sunset</h3>
+        <p>50 Coins</p>
         <button onclick="buySkin('sunset',50)">Kaufen</button>
       </div>
+
       <div class="skin">
-        <h3>Emerald</h3><p>80 Coins</p>
+        <h3>Emerald</h3>
+        <p>80 Coins</p>
         <button onclick="buySkin('emerald',80)">Kaufen</button>
       </div>
+
       <div class="skin">
-        <h3>Gold Edition</h3><p>120 Coins</p>
+        <h3>Gold Edition</h3>
+        <p>120 Coins</p>
         <button onclick="buySkin('gold',120)">Kaufen</button>
       </div>
+
       <div class="skin">
-        <h3>Galaxy</h3><p>180 Coins</p>
+        <h3>Galaxy</h3>
+        <p>180 Coins</p>
         <button onclick="buySkin('galaxy',180)">Kaufen</button>
       </div>
+
       <div class="skin">
-        <h3>💎 Premium Diamond</h3><p>Premium</p>
+        <h3>💎 Premium Diamond</h3>
+        <p>Premium</p>
         <button onclick="buyPremiumSkin('diamond')">Auswählen</button>
       </div>
+
       <div class="skin">
-        <h3>🔥 Premium Fire</h3><p>Premium</p>
+        <h3>🔥 Premium Fire</h3>
+        <p>Premium</p>
         <button onclick="buyPremiumSkin('fire')">Auswählen</button>
       </div>
+
       <div class="skin">
-        <h3>👑 Premium Royal</h3><p>Premium</p>
+        <h3>👑 Premium Royal</h3>
+        <p>Premium</p>
         <button onclick="buyPremiumSkin('royal')">Auswählen</button>
       </div>
+
     </div>
+
     <p id="shopMessage"></p>
   </div>
+
+  <!-- SUCHE -->
 
   <div class="panel">
     <h2>🔎 Spiele suchen</h2>
     <input id="search" placeholder="Spiel suchen..." oninput="filterGames()">
   </div>
+
+  <!-- SPIELE -->
 
   <div class="games" id="games">
 
@@ -281,6 +467,8 @@ footer{text-align:center;padding:25px;color:#8ca7c8}
 
   </div>
 
+  <!-- RANGLISTE -->
+
   <div class="panel">
     <h2>🏆 Rangliste</h2>
     <a href="rangliste.html" style="color:#65caff">Rangliste öffnen</a>
@@ -295,63 +483,87 @@ const WEBSITE_PASSWORD = "MatchAttax20";
 const PREMIUM_PASSWORD = "MatchAttax20premium";
 const ADMIN_CODE = "Admin.de";
 
+/* INTRO */
+
+function skipIntro(){
+  const intro=document.getElementById("alpiIntro");
+  if(intro){
+    intro.style.animation="none";
+    intro.style.opacity="0";
+    intro.style.visibility="hidden";
+    intro.style.pointerEvents="none";
+  }
+}
+
+/* SPERRZEITEN */
+
 function isBlockedTime(){
-  const now = new Date();
-  const minutes = now.getHours()*60 + now.getMinutes();
+  const now=new Date();
+  const minutes=now.getHours()*60+now.getMinutes();
 
   return (
-    (minutes >= 480 && minutes < 575) ||
-    (minutes >= 780 && minutes < 800)
+    (minutes>=480 && minutes<575) ||
+    (minutes>=780 && minutes<800)
   );
 }
 
+/* LOGIN */
+
 function login(){
   if(isBlockedTime()){
-    document.getElementById("message").textContent =
+    document.getElementById("message").textContent=
       "Alpi Games ist gerade gesperrt. Bitte später wiederkommen.";
     return;
   }
 
-  const pass = document.getElementById("sitePassword").value;
+  const pass=document.getElementById("sitePassword").value;
 
-  if(pass === WEBSITE_PASSWORD || pass === PREMIUM_PASSWORD){
-    document.getElementById("login").style.display = "none";
-    document.getElementById("site").style.display = "block";
+  if(pass===WEBSITE_PASSWORD || pass===PREMIUM_PASSWORD){
+    document.getElementById("login").style.display="none";
+    document.getElementById("site").style.display="block";
 
-    if(pass === PREMIUM_PASSWORD){
+    if(pass===PREMIUM_PASSWORD){
       sessionStorage.setItem("alpiEditionV1","premium");
 
-      let profile = getProfile();
+      let profile=getProfile();
+
       if(!profile.premiumBonusClaimed){
-        profile.coins = (profile.coins || 0) + 100;
-        profile.premiumBonusClaimed = true;
+        profile.coins=(profile.coins||0)+100;
+        profile.premiumBonusClaimed=true;
         saveProfile(profile);
       }
     }
 
-    document.getElementById("premiumStatus").textContent =
-      pass === PREMIUM_PASSWORD ? "🌟 Premium Edition aktiviert" : "Standard Edition";
+    document.getElementById("premiumStatus").textContent=
+      pass===PREMIUM_PASSWORD
+      ? "🌟 Premium Edition aktiviert"
+      : "Standard Edition";
 
     loadCoinSystem();
     updateCoins();
   }else{
-    document.getElementById("message").textContent = "Falsches Passwort!";
+    document.getElementById("message").textContent="Falsches Passwort!";
   }
 }
 
+/* COIN SYSTEM */
+
 function loadCoinSystem(){
-  if(document.getElementById("coinScript")) return;
-  const script = document.createElement("script");
-  script.id = "coinScript";
-  script.src = "alpi-coins.js?v=2";
-  script.onload = updateCoins;
+  if(document.getElementById("coinScript"))return;
+
+  const script=document.createElement("script");
+  script.id="coinScript";
+  script.src="alpi-coins.js?v=2";
+  script.onload=updateCoins;
   document.body.appendChild(script);
 }
 
 function getProfile(){
   try{
-    return JSON.parse(localStorage.getItem("alpiProfileV1") || "{}");
-  }catch(e){return {};}
+    return JSON.parse(localStorage.getItem("alpiProfileV1")||"{}");
+  }catch(e){
+    return {};
+  }
 }
 
 function saveProfile(profile){
@@ -359,87 +571,98 @@ function saveProfile(profile){
 }
 
 function updateCoins(){
-  const profile = getProfile();
-  document.getElementById("coinDisplay").textContent =
-    Number(profile.coins || 0).toLocaleString("de-DE");
+  const profile=getProfile();
+
+  document.getElementById("coinDisplay").textContent=
+    Number(profile.coins||0).toLocaleString("de-DE");
 }
 
+/* ADMIN */
+
 function openAdmin(){
-  document.getElementById("adminPanel").style.display = "block";
+  document.getElementById("adminPanel").style.display="block";
 }
 
 function closeAdmin(){
-  document.getElementById("adminPanel").style.display = "none";
+  document.getElementById("adminPanel").style.display="none";
 }
 
 function activateAdmin(){
-  const code = document.getElementById("adminCode").value;
-  const msg = document.getElementById("adminMessage");
+  const code=document.getElementById("adminCode").value;
+  const msg=document.getElementById("adminMessage");
 
-  if(code !== ADMIN_CODE){
-    msg.textContent = "Admin-Code falsch!";
+  if(code!==ADMIN_CODE){
+    msg.textContent="Admin-Code falsch!";
     return;
   }
 
-  let profile = getProfile();
-  profile.coins = 999999999;
-  profile.adminUnlimited = true;
+  let profile=getProfile();
+  profile.coins=999999999;
+  profile.adminUnlimited=true;
   saveProfile(profile);
 
-  msg.textContent = "👑 Admin aktiviert! 999.999.999 Coins freigeschaltet!";
+  msg.textContent="👑 Admin aktiviert! 999.999.999 Coins freigeschaltet!";
   updateCoins();
 }
 
+/* COIN SHOP */
+
 function buySkin(skin,cost){
-  let profile = getProfile();
-  profile.ownedSkins = profile.ownedSkins || ["neon"];
-  const msg = document.getElementById("shopMessage");
+  let profile=getProfile();
+  profile.ownedSkins=profile.ownedSkins||["neon"];
+
+  const msg=document.getElementById("shopMessage");
 
   if(profile.ownedSkins.includes(skin)){
-    profile.skin = skin;
+    profile.skin=skin;
     saveProfile(profile);
-    msg.textContent = "Skin ausgewählt!";
+    msg.textContent="Skin ausgewählt!";
     return;
   }
 
-  if((profile.coins || 0) < cost){
-    msg.textContent = "Du hast nicht genug Coins!";
+  if((profile.coins||0)<cost){
+    msg.textContent="Du hast nicht genug Coins!";
     return;
   }
 
-  profile.coins -= cost;
+  profile.coins-=cost;
   profile.ownedSkins.push(skin);
-  profile.skin = skin;
+  profile.skin=skin;
   saveProfile(profile);
 
-  msg.textContent = "Skin gekauft und aktiviert!";
+  msg.textContent="Skin gekauft und aktiviert!";
   updateCoins();
 }
 
 function buyPremiumSkin(skin){
-  if(sessionStorage.getItem("alpiEditionV1") !== "premium"){
-    document.getElementById("shopMessage").textContent =
+  if(sessionStorage.getItem("alpiEditionV1")!=="premium"){
+    document.getElementById("shopMessage").textContent=
       "Dieser Skin ist nur in der Premium Edition verfügbar!";
     return;
   }
 
-  let profile = getProfile();
-  profile.ownedSkins = profile.ownedSkins || [];
-  profile.skin = skin;
+  let profile=getProfile();
+  profile.ownedSkins=profile.ownedSkins||[];
+  profile.skin=skin;
 
   if(!profile.ownedSkins.includes(skin)){
     profile.ownedSkins.push(skin);
   }
 
   saveProfile(profile);
-  document.getElementById("shopMessage").textContent =
+
+  document.getElementById("shopMessage").textContent=
     "Premium-Skin aktiviert!";
 }
 
+/* SPIELE SUCHEN */
+
 function filterGames(){
-  const query = document.getElementById("search").value.toLowerCase();
+  const query=document.getElementById("search").value.toLowerCase();
+
   document.querySelectorAll(".game").forEach(game=>{
-    game.style.display = game.textContent.toLowerCase().includes(query)
+    game.style.display=
+      game.textContent.toLowerCase().includes(query)
       ? "block"
       : "none";
   });
