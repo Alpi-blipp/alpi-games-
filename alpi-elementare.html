@@ -2,361 +2,647 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Alpi Elementare – 4 Welten</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Alpi Elementare – 3D Adventure</title>
+
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#10172b;color:white;
- font-family:Arial,sans-serif;text-align:center;
+body{margin:0;overflow:hidden;background:#101b28;font-family:Arial;color:white}
+canvas{display:block}
+#ui{position:fixed;inset:0;pointer-events:none}
+.panel{background:linear-gradient(135deg,#102338ee,#07101bee);border:1px solid #65d8ff66;border-radius:14px;padding:14px;box-shadow:0 0 25px #008cff25}
+#top{position:absolute;top:12px;left:12px;width:260px}
+#logo{font-size:26px;font-weight:900;color:#6be0ff;text-shadow:0 0 15px #008cff}
+#world{font-size:13px;color:#b8d7e8;margin-top:5px}
+#quest{margin-top:12px;font-size:14px;line-height:1.5}
+#stats{margin-top:12px;font-size:14px}
+.bar{height:12px;background:#172c3e;border-radius:8px;overflow:hidden;margin-top:5px}
+.fill{height:100%;width:100%;background:linear-gradient(90deg,#00d86f,#91ffad)}
+#xp{background:linear-gradient(90deg,#138bff,#8ae5ff);width:0%}
+#bottom{position:absolute;bottom:12px;left:12px;font-size:13px}
+#attack{position:absolute;bottom:25px;right:25px;width:85px;height:85px;border-radius:50%;background:#1168b9cc;border:2px solid #7beaff;color:white;font-size:17px;font-weight:bold;pointer-events:auto}
+#touch{position:absolute;bottom:20px;left:20px;display:none;pointer-events:auto}
+#touch button{width:55px;height:55px;margin:3px;background:#10395acc;border:1px solid #65d8ff;color:white;border-radius:12px;font-size:23px;touch-action:none}
+#pause{position:absolute;right:15px;top:15px;pointer-events:auto;background:#143651;color:white;border:1px solid #6be0ff;padding:12px;border-radius:10px}
+#screen{position:fixed;inset:0;background:#08121bee;display:none;align-items:center;justify-content:center;z-index:5;pointer-events:auto}
+#screen.show{display:flex}
+#menu{width:min(90%,420px);text-align:center;padding:30px}
+#menu h1{font-size:36px;color:#64dcff}
+#menu button{padding:14px 24px;border:0;border-radius:12px;background:#087fe0;color:white;font-size:18px;margin:8px}
+#toast{position:absolute;top:45%;width:100%;text-align:center;font-size:25px;font-weight:bold;text-shadow:0 0 18px #00aaff}
+@media(max-width:750px){
+ #touch{display:block}
+ #top{width:210px}
+ #logo{font-size:21px}
+ #quest{font-size:12px}
+ #bottom{font-size:10px}
+ #attack{width:70px;height:70px;bottom:25px;right:20px}
 }
-header{
- padding:16px;background:linear-gradient(120deg,#5638d4,#1488ba);
-}
-h1{margin:5px;font-size:30px}
-#stats{
- display:flex;justify-content:center;flex-wrap:wrap;
- gap:12px;padding:12px;background:#1a2540;
-}
-.stat{background:#293858;padding:9px 14px;border-radius:12px}
-#world{
- margin:15px auto;max-width:900px;
- border-radius:20px;overflow:hidden;
- background:linear-gradient(#6bc7ed,#b9edff);
- position:relative;
-}
-canvas{display:block;width:100%;height:auto}
-#panel{
- max-width:900px;margin:12px auto;padding:16px;
- background:#202d49;border-radius:18px;
-}
-#message{
- min-height:65px;background:#10192d;
- padding:15px;border-radius:12px;margin:10px 0;
- line-height:1.5;
-}
-.buttons{
- display:flex;flex-wrap:wrap;justify-content:center;gap:10px;
-}
-button{
- padding:13px 18px;border:0;border-radius:12px;
- background:#536cf5;color:white;font-size:16px;
- font-weight:bold;cursor:pointer;
-}
-button:hover{filter:brightness(1.15)}
-.attack{background:#e34c58}
-.shop{background:#e5a82f;color:#172033}
-.heal{background:#1ba77d}
-#worldSelect{margin:10px}
-button:disabled{opacity:.35}
-footer{padding:18px}
 </style>
 </head>
 <body>
 
-<header>
-<h1>🌟 ALPI ELEMENTARE</h1>
-<div>Das Abenteuer der vier Welten</div>
-</header>
+<div id="ui">
+ <div id="top" class="panel">
+  <div id="logo">ALPI ELEMENTARE</div>
+  <div id="world">🌲 ELEMENTARWELT – DAS VERLORENE REICH</div>
+  <div id="quest">Aufgabe: Besiege die Wächter und sammle 5 Kristalle.</div>
+  <div id="stats">
+   ❤️ Leben <span id="healthText">100</span>
+   <div class="bar"><div id="health" class="fill"></div></div>
+   ✨ Erfahrung <span id="xpText">0 / 100</span>
+   <div class="bar"><div id="xp" class="fill"></div></div>
+   🪙 Gold: <span id="gold">0</span> | Level: <span id="level">1</span>
+  </div>
+ </div>
 
-<div id="stats">
- <div class="stat">❤️ Leben: <span id="hp">100</span></div>
- <div class="stat">🪙 Münzen: <span id="coins">0</span></div>
- <div class="stat">⭐ Level: <span id="level">1</span></div>
- <div class="stat">⚔️ Schaden: <span id="damage">15</span></div>
- <div class="stat">🛡️ Rüstung: <span id="armor">0</span></div>
+ <button id="pause">Ⅱ Pause</button>
+ <div id="bottom" class="panel">
+  WASD / Pfeile = Bewegung<br>
+  SPACE = Elementarzauber | SHIFT = Sprint
+ </div>
+
+ <div id="touch">
+  <button id="up">▲</button><br>
+  <button id="left">◀</button><button id="down">▼</button><button id="right">▶</button>
+ </div>
+
+ <button id="attack">✨<br>ZAUBER</button>
+ <div id="toast"></div>
 </div>
 
-<div id="world">
-<canvas id="scene" width="900" height="420"></canvas>
+<div id="screen">
+ <div id="menu" class="panel">
+  <h1>ALPI ELEMENTARE</h1>
+  <p id="menuText">Dein Abenteuer wartet.</p>
+  <button id="resume">Weiter spielen</button>
+  <button id="restart">Neu starten</button>
+ </div>
 </div>
 
-<div id="panel">
-<h2 id="worldName">🌳 Erde – Der Anfang</h2>
-<div id="message">
-Willkommen, Held! Erkunde die Welt, besiege Monster und sammle Münzen.
-</div>
-
-<div class="buttons">
-<button id="explore">🧭 Erkunden</button>
-<button id="fight" class="attack">⚔️ Kämpfen</button>
-<button id="heal" class="heal">❤️ Heilen (20 Münzen)</button>
-<button id="shop" class="shop">🛒 Shop</button>
-<button id="next">🌍 Nächste Welt</button>
-<button id="reset">🔄 Neustart</button>
-</div>
-<div id="shopInfo"></div>
-</div>
-
-<footer>
-<button onclick="location.href='index.html'">🏠 Zurück zu Alpi Games</button>
-</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
 <script>
-const canvas=document.getElementById("scene");
-const ctx=canvas.getContext("2d");
-
-const worlds=[
- {name:"🌳 Erde – Der Anfang",sky:"#83d8f6",ground:"#48a34b",monster:"Waldschleim",max:25,boss:"Steinriese"},
- {name:"☁️ Luft – Die Wolkeninseln",sky:"#b5a8ff",ground:"#a7c7e9",monster:"Windgeist",max:40,boss:"Sturmfalke"},
- {name:"🌊 Wasser – Das Tiefenreich",sky:"#1c85cb",ground:"#1263a2",monster:"Wasserwesen",max:60,boss:"Meeresdrache"},
- {name:"🔥 Feuer – Der Vulkan",sky:"#ff824b",ground:"#9e3026",monster:"Lavakreatur",max:85,boss:"Flammenkönig"}
-];
-
-let player={
- hp:100,maxHp:100,coins:0,level:1,damage:15,armor:0,
- world:0,xp:0,weapon:0,potion:0
-};
-
-let enemy=null;
-let defeatedBoss=[false,false,false,false];
-let busy=false;
-
-function draw(){
- const w=worlds[player.world];
- ctx.clearRect(0,0,900,420);
- ctx.fillStyle=w.sky;ctx.fillRect(0,0,900,420);
-
- // Wolken
- for(let i=0;i<7;i++){
-  let x=(i*155+30)%900;
-  ctx.fillStyle="rgba(255,255,255,.7)";
-  ctx.beginPath();
-  ctx.arc(x,70+i%3*25,35,0,Math.PI*2);
-  ctx.arc(x+35,75+i%3*25,40,0,Math.PI*2);
-  ctx.arc(x+70,70+i%3*25,30,0,Math.PI*2);
-  ctx.fill();
- }
-
- // Berge
- ctx.fillStyle=w.ground;
- ctx.beginPath();
- ctx.moveTo(0,280);
- ctx.lineTo(180,170);
- ctx.lineTo(350,290);
- ctx.lineTo(560,160);
- ctx.lineTo(900,280);
- ctx.lineTo(900,420);
- ctx.lineTo(0,420);
- ctx.fill();
-
- // Boden
- ctx.fillStyle=w.ground;
- ctx.fillRect(0,310,900,110);
-
- // Spieler
- ctx.fillStyle="#24324c";
- ctx.fillRect(210,255,45,75);
- ctx.fillStyle="#f1c49c";
- ctx.beginPath();ctx.arc(232,230,25,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#4a8cff";
- ctx.fillRect(210,260,45,50);
- ctx.fillStyle="#d8e1ff";
- ctx.fillRect(210,310,15,35);
- ctx.fillRect(240,310,15,35);
- ctx.fillStyle="#c49b62";
- ctx.fillRect(255,260,8,55);
-
- // Monster
- if(enemy){
-  ctx.fillStyle=enemy.boss?"#9b37db":"#d84b60";
-  ctx.beginPath();
-  ctx.arc(620,285,enemy.boss?65:45,0,Math.PI*2);
-  ctx.fill();
-  ctx.fillStyle="white";
-  ctx.beginPath();ctx.arc(605,270,9,0,Math.PI*2);ctx.arc(635,270,9,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#172033";
-  ctx.beginPath();ctx.arc(605,270,4,0,Math.PI*2);ctx.arc(635,270,4,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="white";
-  ctx.font="bold 23px Arial";
-  ctx.textAlign="center";
-  ctx.fillText(enemy.name,620,190);
-  ctx.fillText("❤️ "+enemy.hp,620,220);
- }
- ctx.fillStyle="white";
- ctx.font="bold 25px Arial";
- ctx.textAlign="left";
- ctx.fillText("WELT "+(player.world+1),25,35);
+if(!window.THREE){
+ document.body.innerHTML="3D Grafik konnte nicht geladen werden. Bitte Internet prüfen.";
+ throw new Error("Three.js nicht geladen");
 }
 
-function update(){
- document.getElementById("hp").textContent=player.hp+"/"+player.maxHp;
- document.getElementById("coins").textContent=player.coins;
- document.getElementById("level").textContent=player.level;
- document.getElementById("damage").textContent=player.damage;
- document.getElementById("armor").textContent=player.armor;
- document.getElementById("worldName").textContent=worlds[player.world].name;
- document.getElementById("next").disabled=player.world>=3||!defeatedBoss[player.world];
- draw();
+// ================= GRAFIK =================
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9bc9e9);
+scene.fog=new THREE.FogExp2(0x9bc9e9,.003);
+
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,1000);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xcceeff,0x35402c,2));
+
+const sun=new THREE.DirectionalLight(0xffe6c1,3);
+sun.position.set(-80,120,70);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-100;
+sun.shadow.camera.right=100;
+sun.shadow.camera.top=100;
+sun.shadow.camera.bottom=-100;
+scene.add(sun);
+
+// ================= MATERIALIEN =================
+
+function material(c,r=.8,m=0){
+ return new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 }
 
-function say(text){
- document.getElementById("message").textContent=text;
+const grassMat=material(0x3f8150);
+const dirtMat=material(0x59422e);
+const rockMat=material(0x64737e);
+const barkMat=material(0x60432e);
+const leafMat=material(0x236e42);
+const leafLight=material(0x39985a);
+const crystalMat=new THREE.MeshStandardMaterial({
+ color:0x42eaff,
+ emissive:0x087ca5,
+ emissiveIntensity:2,
+ metalness:.25,
+ roughness:.15
+});
+
+// ================= LANDSCHAFT =================
+
+function heightAt(x,z){
+ return Math.sin(x*.035)*4+
+        Math.cos(z*.04)*4+
+        Math.sin((x+z)*.025)*6;
 }
 
-function explore(){
- if(enemy){
-  say("Ein Monster ist noch da! Besiege es zuerst.");
-  return;
- }
- const r=Math.random();
- if(r<0.42){
-  const amount=10+Math.floor(Math.random()*25);
-  player.coins+=amount;
-  say("Du hast eine Schatzkiste gefunden! 🪙 "+amount+" Münzen erhalten.");
- }else if(r<0.68){
-  const heal=15+Math.floor(Math.random()*20);
-  player.hp=Math.min(player.maxHp,player.hp+heal);
-  say("Du findest einen magischen Heilbrunnen! ❤️ "+heal+" Leben regeneriert.");
- }else if(r<0.94){
-  enemy={
-   name:worlds[player.world].monster,
-   hp:20+player.world*25+player.level*5,
-   damage:8+player.world*7,
-   boss:false
-  };
-  say("Achtung! Ein "+enemy.name+" taucht auf! Drücke Kämpfen.");
- }else{
-  player.xp+=25;
-  player.coins+=15;
-  say("Du findest einen geheimen Schatz! +25 Erfahrung und +15 Münzen!");
-  levelUp();
- }
- update();
+const terrainGeo=new THREE.PlaneGeometry(600,600,150,150);
+terrainGeo.rotateX(-Math.PI/2);
+
+const pos=terrainGeo.attributes.position;
+for(let i=0;i<pos.count;i++){
+ const x=pos.getX(i);
+ const z=pos.getZ(i);
+ pos.setY(i,heightAt(x,z));
+}
+terrainGeo.computeVertexNormals();
+
+const terrain=new THREE.Mesh(terrainGeo,grassMat);
+terrain.receiveShadow=true;
+scene.add(terrain);
+
+// Berge
+for(let i=0;i<25;i++){
+ const h=20+Math.random()*40;
+ const mountain=new THREE.Mesh(
+  new THREE.ConeGeometry(15+Math.random()*20,h,7),
+  material(0x718493)
+ );
+ mountain.position.set(
+  (Math.random()-.5)*550,
+  h/2-2,
+  (Math.random()-.5)*550
+ );
+ mountain.castShadow=true;
+ mountain.receiveShadow=true;
+ scene.add(mountain);
 }
 
-function fight(){
- if(!enemy){
-  say("Kein Monster da. Drücke Erkunden, um neue Gegner zu finden.");
-  return;
+// ================= WALD =================
+
+function createTree(x,z){
+ const y=heightAt(x,z);
+ const tree=new THREE.Group();
+ tree.position.set(x,y,z);
+
+ const trunk=new THREE.Mesh(
+  new THREE.CylinderGeometry(.4,.65,6,9),barkMat
+ );
+ trunk.position.y=3;
+ trunk.castShadow=true;
+ tree.add(trunk);
+
+ for(let i=0;i<3;i++){
+  const crown=new THREE.Mesh(
+   new THREE.ConeGeometry(3.5-i*.45,5,9),
+   i===0?leafMat:leafLight
+  );
+  crown.position.y=5+i*2.2;
+  crown.castShadow=true;
+  tree.add(crown);
  }
- const hit=Math.max(1,player.damage+Math.floor(Math.random()*8));
- enemy.hp-=hit;
- if(enemy.hp<=0){
-  const reward=enemy.boss?100:15+player.world*10;
-  player.coins+=reward;
-  player.xp+=enemy.boss?100:20;
-  say("Monster besiegt! ⭐ +Erfahrung und 🪙 "+reward+" Münzen.");
-  enemy=null;
-  levelUp();
-  update();
-  return;
- }
- const received=Math.max(1,enemy.damage-player.armor);
- player.hp-=received;
- say("Du verursachst "+hit+" Schaden. Das Monster trifft zurück: "+received+" Schaden!");
- if(player.hp<=0){
-  player.hp=1;
-  player.coins=Math.max(0,player.coins-20);
-  enemy=null;
-  say("Du wurdest besiegt! Du verlierst 20 Münzen und kehrst ins Lager zurück. ❤️ Du erhältst eine zweite Chance.");
- }
- update();
+
+ scene.add(tree);
 }
 
-function levelUp(){
- while(player.xp>=player.level*50){
-  player.xp-=player.level*50;
-  player.level++;
-  player.damage+=5;
-  player.maxHp+=15;
-  player.hp=player.maxHp;
-  say("LEVEL UP! ⭐ Level "+player.level+" erreicht! Schaden und Leben erhöht.");
+for(let i=0;i<230;i++){
+ const x=(Math.random()-.5)*500;
+ const z=(Math.random()-.5)*500;
+
+ if(Math.hypot(x,z)>22)createTree(x,z);
+}
+
+// Felsen
+for(let i=0;i<110;i++){
+ const x=(Math.random()-.5)*480;
+ const z=(Math.random()-.5)*480;
+
+ const rock=new THREE.Mesh(
+  new THREE.DodecahedronGeometry(1+Math.random()*3,1),
+  rockMat
+ );
+ rock.position.set(x,heightAt(x,z)+1,z);
+ rock.rotation.set(Math.random(),Math.random(),Math.random());
+ rock.castShadow=true;
+ scene.add(rock);
+}
+
+// ================= RUINEN =================
+
+const ruinMat=material(0x777d82);
+for(let i=0;i<10;i++){
+ const x=(Math.random()-.5)*400;
+ const z=(Math.random()-.5)*400;
+
+ if(Math.hypot(x,z)<50)continue;
+
+ for(let j=0;j<4;j++){
+  const wall=new THREE.Mesh(
+   new THREE.BoxGeometry(3,10,3),ruinMat
+  );
+  wall.position.set(x+Math.cos(j*Math.PI/2)*12,
+   heightAt(x,z)+5,
+   z+Math.sin(j*Math.PI/2)*12);
+  wall.castShadow=true;
+  wall.receiveShadow=true;
+  scene.add(wall);
  }
 }
 
-function heal(){
- if(player.coins<20){
-  say("Du brauchst 20 Münzen für eine Heilung.");
-  return;
- }
- player.coins-=20;
- player.hp=player.maxHp;
- say("Du wurdest vollständig geheilt! ❤️");
- update();
+// ================= SPIELFIGUR =================
+
+const hero=new THREE.Group();
+scene.add(hero);
+
+const skinMat=material(0xe4b28b);
+const armorMat=material(0x1678a5,.3,.45);
+const darkMat=material(0x182b3d);
+const goldMat=material(0xffc64a,.25,.6);
+
+const torso=new THREE.Mesh(
+ new THREE.CapsuleGeometry(.8,1.3,5,12),armorMat
+);
+torso.position.y=2.2;
+torso.castShadow=true;
+hero.add(torso);
+
+const head=new THREE.Mesh(
+ new THREE.SphereGeometry(.55,24,24),skinMat
+);
+head.position.y=3.5;
+head.castShadow=true;
+hero.add(head);
+
+const helmet=new THREE.Mesh(
+ new THREE.SphereGeometry(.62,24,16,0,Math.PI*2,0,Math.PI*.55),
+ goldMat
+);
+helmet.position.y=3.72;
+hero.add(helmet);
+
+function limb(x,y,len,mat){
+ const mesh=new THREE.Mesh(
+  new THREE.CapsuleGeometry(.25,len,4,10),mat
+ );
+ mesh.position.set(x,y,0);
+ mesh.castShadow=true;
+ hero.add(mesh);
+ return mesh;
 }
 
-function shop(){
- document.getElementById("shopInfo").innerHTML=`
- <h3>🛒 Elementarer Shop</h3>
- <button onclick="buy(50,'damage',10)">⚔️ Schwert +10 Schaden (50 Münzen)</button>
- <button onclick="buy(60,'armor',5)">🛡️ Rüstung +5 (60 Münzen)</button>
- <button onclick="buy(80,'maxHp',30)">❤️ Leben +30 (80 Münzen)</button>
- <button onclick="buy(100,'potion',1)">🧪 Heiltrank (100 Münzen)</button>`;
- say("Willkommen im Shop! Kaufe Ausrüstung mit deinen Münzen.");
+const armL=limb(-1.05,2.2,1.2,armorMat);
+const armR=limb(1.05,2.2,1.2,armorMat);
+const legL=limb(-.45,.8,1.2,darkMat);
+const legR=limb(.45,.8,1.2,darkMat);
+
+// Zauberstab
+const staff=new THREE.Mesh(
+ new THREE.CylinderGeometry(.08,.13,3,8),barkMat
+);
+staff.position.set(1.4,2.2,0);
+staff.rotation.z=-.2;
+hero.add(staff);
+
+const staffCrystal=new THREE.Mesh(
+ new THREE.OctahedronGeometry(.4),crystalMat
+);
+staffCrystal.position.set(1.4,3.8,0);
+hero.add(staffCrystal);
+
+// ================= KRISTALLE =================
+
+const crystals=[];
+for(let i=0;i<15;i++){
+ const x=(Math.random()-.5)*400;
+ const z=(Math.random()-.5)*400;
+
+ const c=new THREE.Mesh(
+  new THREE.OctahedronGeometry(1.3),
+  crystalMat
+ );
+ c.position.set(x,heightAt(x,z)+2,z);
+ c.castShadow=true;
+ scene.add(c);
+ crystals.push(c);
 }
 
-function buy(price,type,value){
- if(player.coins<price){
-  say("Du hast nicht genug Münzen!");
-  return;
+// ================= MONSTER =================
+
+const monsters=[];
+const monsterMat=material(0x7d35a7,.4);
+const eyeMat=new THREE.MeshBasicMaterial({color:0xff3344});
+
+function createMonster(x,z){
+ const mob=new THREE.Group();
+ mob.position.set(x,heightAt(x,z),z);
+
+ const body=new THREE.Mesh(
+  new THREE.SphereGeometry(1.5,20,20),
+  monsterMat
+ );
+ body.position.y=1.6;
+ body.castShadow=true;
+ mob.add(body);
+
+ const head=new THREE.Mesh(
+  new THREE.SphereGeometry(.8,16,16),
+  monsterMat
+ );
+ head.position.y=3;
+ mob.add(head);
+
+ for(let side of [-.3,.3]){
+  const eye=new THREE.Mesh(
+   new THREE.SphereGeometry(.15,12,12),eyeMat
+  );
+  eye.position.set(side,3.1,-.7);
+  mob.add(eye);
  }
- player.coins-=price;
- if(type==="potion"){
-  player.potion++;
- }else{
-  player[type]+=value;
- }
- say("Kauf erfolgreich! Deine Ausrüstung wurde verbessert.");
- update();
+
+ scene.add(mob);
+ monsters.push({mesh:mob,hp:3,alive:true});
 }
 
-function nextWorld(){
- if(player.world>=3||!defeatedBoss[player.world]){
-  say("Du musst erst den Boss deiner Welt besiegen!");
-  return;
- }
- player.world++;
- enemy=null;
- say("Willkommen in der nächsten Welt! Die Monster sind stärker geworden.");
- update();
+for(let i=0;i<12;i++){
+ createMonster(
+  (Math.random()-.5)*350,
+  (Math.random()-.5)*350
+ );
 }
 
-function boss(){
- if(enemy){
-  say("Besiege zuerst deinen aktuellen Gegner.");
-  return;
- }
- if(defeatedBoss[player.world]){
-  say("Du hast den Boss dieser Welt schon besiegt.");
-  return;
- }
- enemy={
-  name:worlds[player.world].boss,
-  hp:120+player.world*80,
-  damage:20+player.world*12,
-  boss:true
- };
- say("⚠️ BOSS-KAMPF! Der Weltboss ist erschienen!");
- update();
-}
+// ================= SPIEL =================
 
-document.getElementById("explore").onclick=explore;
-document.getElementById("fight").onclick=fight;
-document.getElementById("heal").onclick=heal;
-document.getElementById("shop").onclick=shop;
-document.getElementById("next").onclick=nextWorld;
-document.getElementById("reset").onclick=()=>{
- player={hp:100,maxHp:100,coins:0,level:1,damage:15,armor:0,world:0,xp:0,weapon:0,potion:0};
- enemy=null;
- defeatedBoss=[false,false,false,false];
- say("Neues Abenteuer gestartet!");
- update();
-};
+let health=100;
+let xp=0;
+let level=1;
+let gold=0;
+let crystalsCollected=0;
+let paused=false;
+let attacking=false;
+let attackCooldown=0;
 
-// Boss erscheint nach 5 Erkundungen je Welt
-let steps=0;
-document.getElementById("explore").addEventListener("click",()=>{
- steps++;
- if(steps%5===0&&!enemy&&!defeatedBoss[player.world]){
-  enemy={name:worlds[player.world].boss,hp:120+player.world*80,damage:20+player.world*12,boss:true};
-  say("⚠️ Der Boss dieser Welt ist erschienen!");
-  update();
+const keys={};
+const touch={up:false,down:false,left:false,right:false};
+
+addEventListener("keydown",e=>{
+ keys[e.key.toLowerCase()]=true;
+
+ if(e.code==="Space"){
+  e.preventDefault();
+  castSpell();
  }
 });
 
-update();
+addEventListener("keyup",e=>{
+ keys[e.key.toLowerCase()]=false;
+});
+
+function bindTouch(id,key){
+ const el=document.getElementById(id);
+ el.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  touch[key]=true;
+ });
+ ["pointerup","pointerleave","pointercancel"].forEach(ev=>{
+  el.addEventListener(ev,()=>touch[key]=false);
+ });
+}
+
+bindTouch("up","up");
+bindTouch("down","down");
+bindTouch("left","left");
+bindTouch("right","right");
+
+document.getElementById("attack").onclick=castSpell;
+
+document.getElementById("pause").onclick=()=>{
+ paused=!paused;
+ document.getElementById("screen").classList.toggle("show",paused);
+ document.getElementById("menuText").textContent=
+  paused?"Spiel pausiert":"Abenteuer";
+};
+
+document.getElementById("resume").onclick=()=>{
+ paused=false;
+ document.getElementById("screen").classList.remove("show");
+};
+
+document.getElementById("restart").onclick=()=>{
+ location.reload();
+};
+
+function toast(text){
+ const t=document.getElementById("toast");
+ t.textContent=text;
+ setTimeout(()=>t.textContent="",2000);
+}
+
+// ================= ZAUBER =================
+
+const spells=[];
+
+function castSpell(){
+ if(paused||attackCooldown>0)return;
+
+ attackCooldown=.45;
+
+ const orb=new THREE.Mesh(
+  new THREE.SphereGeometry(.5,16,16),
+  new THREE.MeshBasicMaterial({
+   color:0x48eaff,
+   emissive:0x009dff
+  })
+ );
+
+ orb.position.copy(hero.position);
+ orb.position.y+=2.5;
+
+ const direction=new THREE.Vector3(
+  Math.sin(hero.rotation.y),0,
+  Math.cos(hero.rotation.y)
+ );
+
+ scene.add(orb);
+ spells.push({mesh:orb,dir:direction,life:2});
+}
+
+function gainXP(n){
+ xp+=n;
+
+ if(xp>=100){
+  xp-=100;
+  level++;
+  health=Math.min(100,health+25);
+  toast("LEVEL UP! LEVEL "+level);
+ }
+}
+
+// ================= BEWEGUNG =================
+
+const clock=new THREE.Clock();
+
+function updateHero(dt){
+ let moveX=0,moveZ=0;
+
+ if(keys.w||keys.arrowup||touch.up)moveZ-=1;
+ if(keys.s||keys.arrowdown||touch.down)moveZ+=1;
+ if(keys.a||keys.arrowleft||touch.left)moveX-=1;
+ if(keys.d||keys.arrowright||touch.right)moveX+=1;
+
+ const moving=Math.hypot(moveX,moveZ)>0;
+
+ if(moving){
+  const sprint=keys.shift?1.8:1;
+  const speed=15*sprint;
+
+  const len=Math.hypot(moveX,moveZ);
+  moveX/=len;
+  moveZ/=len;
+
+  hero.position.x+=moveX*speed*dt;
+  hero.position.z+=moveZ*speed*dt;
+
+  hero.rotation.y=Math.atan2(moveX,moveZ);
+
+  const swing=Math.sin(performance.now()*.012)*.4;
+  armL.rotation.x=swing;
+  armR.rotation.x=-swing;
+  legL.rotation.x=-swing;
+  legR.rotation.x=swing;
+ }else{
+  armL.rotation.x=0;
+  armR.rotation.x=0;
+  legL.rotation.x=0;
+  legR.rotation.x=0;
+ }
+
+ hero.position.y=heightAt(hero.position.x,hero.position.z);
+
+ hero.position.x=THREE.MathUtils.clamp(hero.position.x,-280,280);
+ hero.position.z=THREE.MathUtils.clamp(hero.position.z,-280,280);
+}
+
+// ================= ZAUBER TREFFER =================
+
+function updateSpells(dt){
+ for(let i=spells.length-1;i>=0;i--){
+  const s=spells[i];
+
+  s.mesh.position.addScaledVector(s.dir,35*dt);
+  s.life-=dt;
+
+  for(const m of monsters){
+   if(!m.alive)continue;
+
+   if(s.mesh.position.distanceTo(m.mesh.position)<3){
+    m.hp--;
+
+    if(m.hp<=0){
+     m.alive=false;
+     scene.remove(m.mesh);
+     gold+=10;
+     gainXP(25);
+    }
+
+    s.life=0;
+    break;
+   }
+  }
+
+  if(s.life<=0){
+   scene.remove(s.mesh);
+   spells.splice(i,1);
+  }
+ }
+}
+
+// ================= SAMMELN =================
+
+function collectCrystals(){
+ for(let i=crystals.length-1;i>=0;i--){
+  const c=crystals[i];
+
+  c.rotation.y+=.02;
+  c.position.y+=Math.sin(performance.now()*.002+i)*.005;
+
+  if(hero.position.distanceTo(c.position)<3){
+   scene.remove(c);
+   crystals.splice(i,1);
+   crystalsCollected++;
+   gold+=5;
+   gainXP(10);
+   toast("ELEMENTKRISTALL GEFUNDEN!");
+
+   if(crystalsCollected>=5){
+    document.getElementById("quest").textContent=
+     "Quest geschafft! Sammle weitere Kristalle und werde stärker.";
+   }
+  }
+ }
+}
+
+// ================= KAMERA =================
+
+function updateCamera(dt){
+ const target=new THREE.Vector3(
+  hero.position.x,
+  hero.position.y+5,
+  hero.position.z+10
+ );
+
+ const look=new THREE.Vector3(
+  hero.position.x,
+  hero.position.y+2,
+  hero.position.z
+ );
+
+ camera.position.lerp(target,.06);
+ camera.lookAt(look);
+}
+
+// ================= HUD =================
+
+function updateHUD(){
+ document.getElementById("healthText").textContent=health;
+ document.getElementById("health").style.width=health+"%";
+
+ document.getElementById("xpText").textContent=xp+" / 100";
+ document.getElementById("xp").style.width=xp+"%";
+
+ document.getElementById("gold").textContent=gold;
+ document.getElementById("level").textContent=level;
+}
+
+// ================= GAME LOOP =================
+
+function animate(){
+ requestAnimationFrame(animate);
+
+ const dt=Math.min(clock.getDelta(),.035);
+
+ if(!paused){
+  attackCooldown=Math.max(0,attackCooldown-dt);
+
+  updateHero(dt);
+  updateSpells(dt);
+  collectCrystals();
+  updateCamera(dt);
+  updateHUD();
+ }
+
+ renderer.render(scene,camera);
+}
+
+hero.position.set(0,heightAt(0,0),0);
+camera.position.set(0,10,15);
+
+animate();
+
+addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
 </script>
-<script src="alpi-coins.js"></script>
 </body>
 </html>
