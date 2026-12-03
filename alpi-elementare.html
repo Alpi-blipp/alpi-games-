@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alpi Elementare – 4 Welten</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#10172b;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+}
+header{
+ padding:16px;background:linear-gradient(120deg,#5638d4,#1488ba);
+}
+h1{margin:5px;font-size:30px}
+#stats{
+ display:flex;justify-content:center;flex-wrap:wrap;
+ gap:12px;padding:12px;background:#1a2540;
+}
+.stat{background:#293858;padding:9px 14px;border-radius:12px}
+#world{
+ margin:15px auto;max-width:900px;
+ border-radius:20px;overflow:hidden;
+ background:linear-gradient(#6bc7ed,#b9edff);
+ position:relative;
+}
+canvas{display:block;width:100%;height:auto}
+#panel{
+ max-width:900px;margin:12px auto;padding:16px;
+ background:#202d49;border-radius:18px;
+}
+#message{
+ min-height:65px;background:#10192d;
+ padding:15px;border-radius:12px;margin:10px 0;
+ line-height:1.5;
+}
+.buttons{
+ display:flex;flex-wrap:wrap;justify-content:center;gap:10px;
+}
+button{
+ padding:13px 18px;border:0;border-radius:12px;
+ background:#536cf5;color:white;font-size:16px;
+ font-weight:bold;cursor:pointer;
+}
+button:hover{filter:brightness(1.15)}
+.attack{background:#e34c58}
+.shop{background:#e5a82f;color:#172033}
+.heal{background:#1ba77d}
+#worldSelect{margin:10px}
+button:disabled{opacity:.35}
+footer{padding:18px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🌟 ALPI ELEMENTARE</h1>
+<div>Das Abenteuer der vier Welten</div>
+</header>
+
+<div id="stats">
+ <div class="stat">❤️ Leben: <span id="hp">100</span></div>
+ <div class="stat">🪙 Münzen: <span id="coins">0</span></div>
+ <div class="stat">⭐ Level: <span id="level">1</span></div>
+ <div class="stat">⚔️ Schaden: <span id="damage">15</span></div>
+ <div class="stat">🛡️ Rüstung: <span id="armor">0</span></div>
+</div>
+
+<div id="world">
+<canvas id="scene" width="900" height="420"></canvas>
+</div>
+
+<div id="panel">
+<h2 id="worldName">🌳 Erde – Der Anfang</h2>
+<div id="message">
+Willkommen, Held! Erkunde die Welt, besiege Monster und sammle Münzen.
+</div>
+
+<div class="buttons">
+<button id="explore">🧭 Erkunden</button>
+<button id="fight" class="attack">⚔️ Kämpfen</button>
+<button id="heal" class="heal">❤️ Heilen (20 Münzen)</button>
+<button id="shop" class="shop">🛒 Shop</button>
+<button id="next">🌍 Nächste Welt</button>
+<button id="reset">🔄 Neustart</button>
+</div>
+<div id="shopInfo"></div>
+</div>
+
+<footer>
+<button onclick="location.href='index.html'">🏠 Zurück zu Alpi Games</button>
+</footer>
+
+<script>
+const canvas=document.getElementById("scene");
+const ctx=canvas.getContext("2d");
+
+const worlds=[
+ {name:"🌳 Erde – Der Anfang",sky:"#83d8f6",ground:"#48a34b",monster:"Waldschleim",max:25,boss:"Steinriese"},
+ {name:"☁️ Luft – Die Wolkeninseln",sky:"#b5a8ff",ground:"#a7c7e9",monster:"Windgeist",max:40,boss:"Sturmfalke"},
+ {name:"🌊 Wasser – Das Tiefenreich",sky:"#1c85cb",ground:"#1263a2",monster:"Wasserwesen",max:60,boss:"Meeresdrache"},
+ {name:"🔥 Feuer – Der Vulkan",sky:"#ff824b",ground:"#9e3026",monster:"Lavakreatur",max:85,boss:"Flammenkönig"}
+];
+
+let player={
+ hp:100,maxHp:100,coins:0,level:1,damage:15,armor:0,
+ world:0,xp:0,weapon:0,potion:0
+};
+
+let enemy=null;
+let defeatedBoss=[false,false,false,false];
+let busy=false;
+
+function draw(){
+ const w=worlds[player.world];
+ ctx.clearRect(0,0,900,420);
+ ctx.fillStyle=w.sky;ctx.fillRect(0,0,900,420);
+
+ // Wolken
+ for(let i=0;i<7;i++){
+  let x=(i*155+30)%900;
+  ctx.fillStyle="rgba(255,255,255,.7)";
+  ctx.beginPath();
+  ctx.arc(x,70+i%3*25,35,0,Math.PI*2);
+  ctx.arc(x+35,75+i%3*25,40,0,Math.PI*2);
+  ctx.arc(x+70,70+i%3*25,30,0,Math.PI*2);
+  ctx.fill();
+ }
+
+ // Berge
+ ctx.fillStyle=w.ground;
+ ctx.beginPath();
+ ctx.moveTo(0,280);
+ ctx.lineTo(180,170);
+ ctx.lineTo(350,290);
+ ctx.lineTo(560,160);
+ ctx.lineTo(900,280);
+ ctx.lineTo(900,420);
+ ctx.lineTo(0,420);
+ ctx.fill();
+
+ // Boden
+ ctx.fillStyle=w.ground;
+ ctx.fillRect(0,310,900,110);
+
+ // Spieler
+ ctx.fillStyle="#24324c";
+ ctx.fillRect(210,255,45,75);
+ ctx.fillStyle="#f1c49c";
+ ctx.beginPath();ctx.arc(232,230,25,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#4a8cff";
+ ctx.fillRect(210,260,45,50);
+ ctx.fillStyle="#d8e1ff";
+ ctx.fillRect(210,310,15,35);
+ ctx.fillRect(240,310,15,35);
+ ctx.fillStyle="#c49b62";
+ ctx.fillRect(255,260,8,55);
+
+ // Monster
+ if(enemy){
+  ctx.fillStyle=enemy.boss?"#9b37db":"#d84b60";
+  ctx.beginPath();
+  ctx.arc(620,285,enemy.boss?65:45,0,Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle="white";
+  ctx.beginPath();ctx.arc(605,270,9,0,Math.PI*2);ctx.arc(635,270,9,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#172033";
+  ctx.beginPath();ctx.arc(605,270,4,0,Math.PI*2);ctx.arc(635,270,4,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="white";
+  ctx.font="bold 23px Arial";
+  ctx.textAlign="center";
+  ctx.fillText(enemy.name,620,190);
+  ctx.fillText("❤️ "+enemy.hp,620,220);
+ }
+ ctx.fillStyle="white";
+ ctx.font="bold 25px Arial";
+ ctx.textAlign="left";
+ ctx.fillText("WELT "+(player.world+1),25,35);
+}
+
+function update(){
+ document.getElementById("hp").textContent=player.hp+"/"+player.maxHp;
+ document.getElementById("coins").textContent=player.coins;
+ document.getElementById("level").textContent=player.level;
+ document.getElementById("damage").textContent=player.damage;
+ document.getElementById("armor").textContent=player.armor;
+ document.getElementById("worldName").textContent=worlds[player.world].name;
+ document.getElementById("next").disabled=player.world>=3||!defeatedBoss[player.world];
+ draw();
+}
+
+function say(text){
+ document.getElementById("message").textContent=text;
+}
+
+function explore(){
+ if(enemy){
+  say("Ein Monster ist noch da! Besiege es zuerst.");
+  return;
+ }
+ const r=Math.random();
+ if(r<0.42){
+  const amount=10+Math.floor(Math.random()*25);
+  player.coins+=amount;
+  say("Du hast eine Schatzkiste gefunden! 🪙 "+amount+" Münzen erhalten.");
+ }else if(r<0.68){
+  const heal=15+Math.floor(Math.random()*20);
+  player.hp=Math.min(player.maxHp,player.hp+heal);
+  say("Du findest einen magischen Heilbrunnen! ❤️ "+heal+" Leben regeneriert.");
+ }else if(r<0.94){
+  enemy={
+   name:worlds[player.world].monster,
+   hp:20+player.world*25+player.level*5,
+   damage:8+player.world*7,
+   boss:false
+  };
+  say("Achtung! Ein "+enemy.name+" taucht auf! Drücke Kämpfen.");
+ }else{
+  player.xp+=25;
+  player.coins+=15;
+  say("Du findest einen geheimen Schatz! +25 Erfahrung und +15 Münzen!");
+  levelUp();
+ }
+ update();
+}
+
+function fight(){
+ if(!enemy){
+  say("Kein Monster da. Drücke Erkunden, um neue Gegner zu finden.");
+  return;
+ }
+ const hit=Math.max(1,player.damage+Math.floor(Math.random()*8));
+ enemy.hp-=hit;
+ if(enemy.hp<=0){
+  const reward=enemy.boss?100:15+player.world*10;
+  player.coins+=reward;
+  player.xp+=enemy.boss?100:20;
+  say("Monster besiegt! ⭐ +Erfahrung und 🪙 "+reward+" Münzen.");
+  enemy=null;
+  levelUp();
+  update();
+  return;
+ }
+ const received=Math.max(1,enemy.damage-player.armor);
+ player.hp-=received;
+ say("Du verursachst "+hit+" Schaden. Das Monster trifft zurück: "+received+" Schaden!");
+ if(player.hp<=0){
+  player.hp=1;
+  player.coins=Math.max(0,player.coins-20);
+  enemy=null;
+  say("Du wurdest besiegt! Du verlierst 20 Münzen und kehrst ins Lager zurück. ❤️ Du erhältst eine zweite Chance.");
+ }
+ update();
+}
+
+function levelUp(){
+ while(player.xp>=player.level*50){
+  player.xp-=player.level*50;
+  player.level++;
+  player.damage+=5;
+  player.maxHp+=15;
+  player.hp=player.maxHp;
+  say("LEVEL UP! ⭐ Level "+player.level+" erreicht! Schaden und Leben erhöht.");
+ }
+}
+
+function heal(){
+ if(player.coins<20){
+  say("Du brauchst 20 Münzen für eine Heilung.");
+  return;
+ }
+ player.coins-=20;
+ player.hp=player.maxHp;
+ say("Du wurdest vollständig geheilt! ❤️");
+ update();
+}
+
+function shop(){
+ document.getElementById("shopInfo").innerHTML=`
+ <h3>🛒 Elementarer Shop</h3>
+ <button onclick="buy(50,'damage',10)">⚔️ Schwert +10 Schaden (50 Münzen)</button>
+ <button onclick="buy(60,'armor',5)">🛡️ Rüstung +5 (60 Münzen)</button>
+ <button onclick="buy(80,'maxHp',30)">❤️ Leben +30 (80 Münzen)</button>
+ <button onclick="buy(100,'potion',1)">🧪 Heiltrank (100 Münzen)</button>`;
+ say("Willkommen im Shop! Kaufe Ausrüstung mit deinen Münzen.");
+}
+
+function buy(price,type,value){
+ if(player.coins<price){
+  say("Du hast nicht genug Münzen!");
+  return;
+ }
+ player.coins-=price;
+ if(type==="potion"){
+  player.potion++;
+ }else{
+  player[type]+=value;
+ }
+ say("Kauf erfolgreich! Deine Ausrüstung wurde verbessert.");
+ update();
+}
+
+function nextWorld(){
+ if(player.world>=3||!defeatedBoss[player.world]){
+  say("Du musst erst den Boss deiner Welt besiegen!");
+  return;
+ }
+ player.world++;
+ enemy=null;
+ say("Willkommen in der nächsten Welt! Die Monster sind stärker geworden.");
+ update();
+}
+
+function boss(){
+ if(enemy){
+  say("Besiege zuerst deinen aktuellen Gegner.");
+  return;
+ }
+ if(defeatedBoss[player.world]){
+  say("Du hast den Boss dieser Welt schon besiegt.");
+  return;
+ }
+ enemy={
+  name:worlds[player.world].boss,
+  hp:120+player.world*80,
+  damage:20+player.world*12,
+  boss:true
+ };
+ say("⚠️ BOSS-KAMPF! Der Weltboss ist erschienen!");
+ update();
+}
+
+document.getElementById("explore").onclick=explore;
+document.getElementById("fight").onclick=fight;
+document.getElementById("heal").onclick=heal;
+document.getElementById("shop").onclick=shop;
+document.getElementById("next").onclick=nextWorld;
+document.getElementById("reset").onclick=()=>{
+ player={hp:100,maxHp:100,coins:0,level:1,damage:15,armor:0,world:0,xp:0,weapon:0,potion:0};
+ enemy=null;
+ defeatedBoss=[false,false,false,false];
+ say("Neues Abenteuer gestartet!");
+ update();
+};
+
+// Boss erscheint nach 5 Erkundungen je Welt
+let steps=0;
+document.getElementById("explore").addEventListener("click",()=>{
+ steps++;
+ if(steps%5===0&&!enemy&&!defeatedBoss[player.world]){
+  enemy={name:worlds[player.world].boss,hp:120+player.world*80,damage:20+player.world*12,boss:true};
+  say("⚠️ Der Boss dieser Welt ist erschienen!");
+  update();
+ }
+});
+
+update();
+</script>
+<script src="alpi-coins.js"></script>
+</body>
+</html>
