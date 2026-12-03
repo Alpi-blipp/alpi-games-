@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpi Upgrade Lobby</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  color:white;
+  background:linear-gradient(135deg,#050914,#102950,#080d19);
+}
+header{text-align:center;padding:25px}
+h1{color:#52c9ff;text-shadow:0 0 20px #008cff;font-size:38px}
+.balance{color:#ffd84d;font-size:24px;font-weight:bold}
+.grid{
+  max-width:1100px;
+  margin:auto;
+  padding:15px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:20px;
+}
+.card{
+  background:linear-gradient(145deg,#172c49,#0b1528);
+  border:1px solid #31547c;
+  border-radius:18px;
+  padding:20px;
+  text-align:center;
+  box-shadow:0 0 15px #0005;
+}
+.icon{font-size:55px}
+h2{color:#63caff}
+p{color:#c6d9ee}
+button{
+  background:#087ee8;
+  color:white;
+  border:0;
+  padding:12px 18px;
+  border-radius:9px;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:hover{background:#25a1ff}
+button:disabled{background:#28734e}
+.back{
+  display:inline-block;
+  margin:15px;
+  color:#65caff;
+  text-decoration:none;
+}
+#message{text-align:center;color:#ffe36a}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🚀 ALPI UPGRADE LOBBY</h1>
+<p>Verbessere deine Spiele mit gekauften Upgrades!</p>
+<div class="balance">🪙 Coins: <span id="coins">0</span></div>
+<a class="back" href="index.html">⬅ Zurück zu Alpi Games</a>
+</header>
+
+<div class="grid" id="shop"></div>
+<p id="message"></p>
+
+<script>
+const upgrades=[
+ {id:"gd_cube",game:"Geometry Dash",icon:"🟦",name:"Neon Würfel",desc:"Ein exklusiver Neon-Würfel.",price:150},
+ {id:"gd_trail",game:"Geometry Dash",icon:"✨",name:"Neon-Spur",desc:"Eine leuchtende Spur hinter deinem Würfel.",price:250},
+ {id:"gd_fire",game:"Geometry Dash",icon:"🔥",name:"Feuer-Effekt",desc:"Ein besonderer Feuer-Look.",price:400},
+
+ {id:"racing_car",game:"Alpi Racing",icon:"🏎️",name:"Supersportwagen",desc:"Ein neues exklusives Auto.",price:500},
+ {id:"racing_gold",game:"Alpi Racing",icon:"🚘",name:"Gold-Lackierung",desc:"Goldener Look für dein Auto.",price:250},
+ {id:"racing_boost",game:"Alpi Racing",icon:"⚡",name:"Turbo-Upgrade",desc:"Ein Upgrade für deinen Racing-Turbo.",price:700},
+
+ {id:"football_kit",game:"Alpi Football",icon:"👕",name:"Pro-Trikot",desc:"Ein exklusives Trikot-Design.",price:200},
+ {id:"football_ball",game:"Alpi Football",icon:"⚽",name:"Neon-Fußball",desc:"Ein besonderer Neon-Ball.",price:300},
+ {id:"football_stadium",game:"Alpi Football",icon:"🏟️",name:"Pro-Stadion",desc:"Ein neues Stadion-Design.",price:600},
+
+ {id:"world_shovel",game:"Alpi World",icon:"⛏️",name:"Gold-Schaufel",desc:"Ein exklusives Werkzeug für deine Schatzsuche.",price:350},
+ {id:"world_detector",game:"Alpi World",icon:"💎",name:"Schatz-Detektor",desc:"Ein spezielles Schatzsucher-Upgrade.",price:600},
+
+ {id:"gta_car",game:"Alpi GTA 6",icon:"🚗",name:"Sportwagen",desc:"Ein exklusives Fahrzeug.",price:500},
+ {id:"gta_outfit",game:"Alpi GTA 6",icon:"🕶️",name:"Street-Outfit",desc:"Ein besonderes Outfit.",price:250},
+
+ {id:"kart_skin",game:"Alpi Kart",icon:"🏁",name:"Renn-Kart",desc:"Ein neues Kart-Design.",price:300},
+ {id:"rider_bike",game:"Alpi Rider",icon:"🏍️",name:"Pro-Bike",desc:"Ein cooles neues Motorrad-Design.",price:400},
+
+ {id:"subway_hover",game:"Alpi Subway",icon:"🛹",name:"Hoverboard",desc:"Ein exklusives Board.",price:350},
+ {id:"snake_skin",game:"Alpi Snake",icon:"🐍",name:"Neon-Schlange",desc:"Ein neuer Schlangen-Look.",price:150},
+ {id:"block_theme",game:"Alpi Block Blast",icon:"🧱",name:"Neon-Blöcke",desc:"Ein neues Block-Design.",price:200},
+
+ {id:"pingpong_paddle",game:"Alpi Tischtennis",icon:"🏓",name:"Pro-Schläger",desc:"Ein exklusiver Schläger-Look.",price:200},
+ {id:"battle_skin",game:"Alpi Battle Royale",icon:"🛡️",name:"Elite-Outfit",desc:"Ein exklusives Outfit.",price:450},
+ {id:"draft_card",game:"Alpi Football Draft",icon:"🌟",name:"Star-Kartenrahmen",desc:"Ein besonderer Karten-Look.",price:300},
+ {id:"draw_colors",game:"Alpi Draw",icon:"🎨",name:"Pro-Farben",desc:"Ein exklusives Farbpaket.",price:150},
+ {id:"player_effect",game:"Alpi 2 Player",icon:"👾",name:"Neon-Spieler",desc:"Ein spezieller Spieler-Look.",price:200},
+ {id:"elementare_magic",game:"Alpi Elementare",icon:"🔮",name:"Magie-Upgrade",desc:"Ein exklusiver Magie-Effekt.",price:500}
+];
+
+function getProfile(){
+  try{
+    return JSON.parse(localStorage.getItem("alpiProfileV1")||"{}");
+  }catch(e){return {};}
+}
+
+function saveProfile(p){
+  localStorage.setItem("alpiProfileV1",JSON.stringify(p));
+}
+
+function getOwned(){
+  let p=getProfile();
+  p.upgrades=p.upgrades||[];
+  return p.upgrades;
+}
+
+function updateCoins(){
+  let p=getProfile();
+  document.getElementById("coins").textContent=
+    Number(p.coins||0).toLocaleString("de-DE");
+}
+
+function buy(id){
+  let item=upgrades.find(x=>x.id===id);
+  let p=getProfile();
+  p.upgrades=p.upgrades||[];
+
+  if(p.upgrades.includes(id)){
+    document.getElementById("message").textContent=
+      "Dieses Upgrade gehört dir bereits!";
+    return;
+  }
+
+  if((p.coins||0)<item.price){
+    document.getElementById("message").textContent=
+      "Du hast nicht genug Coins!";
+    return;
+  }
+
+  p.coins-=item.price;
+  p.upgrades.push(id);
+  saveProfile(p);
+
+  document.getElementById("message").textContent=
+    "🎉 Upgrade gekauft: "+item.name;
+  render();
+  updateCoins();
+}
+
+function render(){
+  let owned=getOwned();
+  document.getElementById("shop").innerHTML=upgrades.map(item=>`
+    <div class="card">
+      <div class="icon">${item.icon}</div>
+      <h2>${item.game}</h2>
+      <h3>${item.name}</h3>
+      <p>${item.desc}</p>
+      <p class="balance">🪙 ${item.price}</p>
+      <button onclick="buy('${item.id}')" ${owned.includes(item.id)?"disabled":""}>
+        ${owned.includes(item.id)?"✔ GEKAUFT":"UPGRADE KAUFEN"}
+      </button>
+    </div>
+  `).join("");
+}
+
+render();
+updateCoins();
+</script>
+
+</body>
+</html>
