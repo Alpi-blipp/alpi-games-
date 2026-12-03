@@ -2,373 +2,312 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ALPI GAMES</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpi Games</title>
+
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;background:linear-gradient(135deg,#080e20,#172b50,#10152d);
-  color:white;font-family:Arial,sans-serif;min-height:100vh
+  margin:0;
+  font-family:Arial,sans-serif;
+  color:white;
+  background:linear-gradient(135deg,#071426,#102c53,#070b16);
+  min-height:100vh;
 }
-header{text-align:center;padding:30px 15px 20px}
-.logo{width:230px;max-width:75%;height:auto;display:block;margin:auto auto 15px;filter:drop-shadow(0 0 18px #42caff88)}
-h1{color:#65dcff;font-size:clamp(30px,6vw,48px);text-shadow:0 0 20px #168cff}
-header p{color:#cbd5e1}
-.premiumBanner{
-  display:none;margin:12px auto;padding:10px 18px;width:max-content;
-  max-width:95%;border:1px solid #ffe27a;border-radius:20px;
-  color:#ffe27a;background:#45330c;font-weight:bold;
-  box-shadow:0 0 20px #ffcf4555
+header{text-align:center;padding:25px 15px}
+header img{width:120px;max-width:80%}
+h1{
+  font-size:42px;
+  color:#55c7ff;
+  text-shadow:0 0 15px #008cff;
 }
-nav{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:12px}
-nav a,.shopButton{
-  text-decoration:none;color:#071827;background:#5bdcff;
-  padding:12px 18px;border-radius:12px;font-weight:bold
+.subtitle{color:#c8dfff}
+.panel{
+  max-width:600px;
+  margin:20px auto;
+  padding:20px;
+  background:#101f36;
+  border:1px solid #28476e;
+  border-radius:18px;
+  text-align:center;
 }
-main{max-width:1150px;margin:auto;padding:15px}
-.sectionTitle{text-align:center;color:#ffe66b;margin:30px 0 18px}
-.searchWrap{max-width:550px;margin:15px auto 25px}
-#gameSearch{
-  width:100%;padding:15px;border-radius:12px;border:1px solid #5bdcff;
-  background:#101e37;color:white;font-size:16px
+input{
+  padding:12px;
+  border-radius:8px;
+  border:1px solid #42658c;
+  background:#071426;
+  color:white;
+  width:100%;
+  margin:8px 0;
 }
-.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:17px}
+button{
+  padding:12px 18px;
+  border:0;
+  border-radius:9px;
+  color:white;
+  background:#087ee8;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:hover{background:#25a1ff}
+#site{display:none}
+#adminPanel{display:none}
+#message,#adminMessage{color:#ffb6b6}
+.coins{
+  color:#ffd64d;
+  font-weight:bold;
+  font-size:20px;
+}
+.games{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:18px;
+  max-width:1100px;
+  margin:25px auto;
+  padding:15px;
+}
 .game{
-  position:relative;overflow:hidden;background:linear-gradient(145deg,#263d65,#172744);
-  border:1px solid #456b9c;border-radius:18px;padding:20px;text-align:center;
-  box-shadow:0 8px 20px #0005;transition:transform .2s,border-color .2s
+  background:linear-gradient(145deg,#172b47,#0c1729);
+  border:1px solid #315078;
+  padding:20px;
+  border-radius:16px;
+  text-align:center;
+  box-shadow:0 6px 20px #0005;
 }
-.game:hover{transform:translateY(-5px);border-color:#64e3ff}
-.emoji{font-size:45px}
-.game h2{margin:10px 0}
-.game p{color:#cbd5e1;min-height:38px;font-size:14px}
+.game h2{color:#5fcaff}
+.game p{color:#c9d8ec}
 .game a{
-  display:inline-block;text-decoration:none;background:linear-gradient(135deg,#5de2ff,#2699ff);
-  color:#061527;padding:12px 24px;border-radius:10px;font-weight:bold
+  display:inline-block;
+  background:#087ee8;
+  color:white;
+  text-decoration:none;
+  padding:12px 20px;
+  border-radius:9px;
+  font-weight:bold;
 }
-.game a:hover{filter:brightness(1.15)}
-.coinPanel,.rankingPanel{
-  background:#172a49;border:1px solid #42658e;border-radius:18px;
-  padding:22px;margin:20px auto;max-width:850px;text-align:center
-}
-.coinCount{color:#ffe66b;font-size:30px;font-weight:bold}
-.skinGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:18px}
-.skin{padding:15px;background:#0d1b32;border:1px solid #49668b;border-radius:13px}
-.skinColor{width:100%;height:28px;border-radius:8px;margin-bottom:10px}
-.skin button{
-  width:100%;padding:10px;border:0;border-radius:9px;
-  background:#5bdcff;color:#071827;font-weight:bold
-}
-.skin button:disabled{opacity:.55}
-.premiumSkin{border-color:#e9bd50;box-shadow:0 0 12px #e9bd5030}
-.premiumTag{color:#ffdc76;font-size:12px;font-weight:bold}
-footer{text-align:center;padding:30px;color:#aab8d0}
-#gate{
-  position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#10152d,#202c52);
-  display:flex;align-items:center;justify-content:center;padding:20px
-}
-.login{
-  width:100%;max-width:390px;background:#263657;border:1px solid #40577f;
-  border-radius:20px;padding:30px;text-align:center
-}
-.login input,.login button{
-  width:100%;padding:14px;margin:8px 0;border:0;border-radius:9px;font-size:17px
-}
-.login input{background:#eef5ff;color:#101827}
-.login button{background:#18b9e8;font-weight:bold;cursor:pointer}
-#error{color:#ff8585;min-height:22px}
-#blockedPanel{display:none}
-#editionLabel{color:#ffe27a;font-weight:bold}
-@media(max-width:500px){
-  header{padding-top:22px}main{padding:10px}.game{padding:16px}
-}
+.game a:hover{background:#25a1ff}
+footer{text-align:center;padding:25px;color:#8ca7c8}
 </style>
 </head>
+
 <body>
 
-<div id="gate">
-  <div class="login" id="loginPanel">
-    <div style="font-size:55px">🎮</div>
-    <h1>ALPI GAMES</h1>
-    <p>Wähle deinen Zugang und gib den passenden Code ein.</p>
-    <form id="loginForm">
-      <input id="password" type="password" placeholder="Zugangscode eingeben" required>
-      <button type="submit">SPIELE ÖFFNEN</button>
-    </form>
-    <p id="error"></p>
-    <p style="font-size:12px;color:#cbd5e1">Normaler und Premium-Zugang</p>
-  </div>
-  <div class="login" id="blockedPanel">
-    <div style="font-size:55px">⏰</div>
-    <h1>Spielpause</h1>
-    <p>Alpi Games ist während der täglichen Pause gesperrt.</p>
-    <p>Bitte komm nach der Pause wieder.</p>
-  </div>
-</div>
-
-<div id="site" style="display:none">
 <header>
-  <img class="logo" src="Neon-Alpen-Gaminglogo%20mit%20Controller.png" alt="Alpi Games Logo">
+  <img src="Neon-Alpen-Gaminglogo%20mit%20Controller.png" alt="Alpi Games Logo">
   <h1>ALPI GAMES</h1>
-  <p>Deine eigene Welt voller Spiele! 🎮</p>
-  <div id="premiumBanner" class="premiumBanner">👑 ALPI GAMES PREMIUM</div>
-  <p id="editionLabel"></p>
+  <p class="subtitle">Deine Gaming-Welt. Alle Spiele an einem Ort.</p>
 </header>
 
-<nav>
-  <a href="#games">🎮 Spiele</a>
-  <a href="#shop">🛍️ Coin-Shop</a>
-  <a href="rangliste.html">🏆 Rangliste</a>
-</nav>
-
-<main>
-<section id="games">
-  <h2 class="sectionTitle">🎮 DEINE SPIELE</h2>
-  <div class="searchWrap">
-    <input id="gameSearch" type="search" placeholder="🔎 Spiel suchen...">
-  </div>
-  <div class="games" id="gameGrid">
-
-    <div class="game"><div class="emoji">🟦</div><h2>Geometry Dash</h2><p>Springe über Hindernisse und schaffe neue Rekorde!</p><a href="geometry.html">SPIELEN</a></div>
-
-    <div class="game"><div class="emoji">⚽</div><h2>Alpi Football</h2><p>Dein eigenes Fußball-Abenteuer.</p><a href="football.html">SPIELEN</a></div>
-
-    <div class="game"><div class="emoji">🏎️</div><h2>Alpi Racing</h2><p>Rase durch spannende Strecken.</p><a href="racing.html">SPIELEN</a></div>
-
-    <div class="game"><div class="emoji">🌍</div><h2>Alpi World</h2><p>Erkunde die Welt und grabe nach Gold und Schätzen.</p><a href="world.html">SPIELEN</a></div>
-
-    <div class="game"><div class="emoji">🏓</div><h2>Alpi Tischtennis</h2><p>Spiele gegen den Roboter.</p><a href="pingpong.html">SPIELEN</a></div>
-
-    <div class="game"><div class="emoji">🪂</div><h2>Alpi Battle Royale</h2><p>Überlebe und werde der Champion.</p><a href="alpi-fortnite.html">SPIELEN</a></div>
-
-    <div class="game"><div class="emoji">🏁</div><h2>Alpi Kart</h2><p>Fahre spannende Rennen.</p><a href="alpi-kart.html">SPIELEN</a></div>
-
-    <div class="game"><div class="emoji">🏍️</div><h2>Alpi Rider</h2><p>Springe über Hindernisse und fahre durch die Strecke.</p><a href="alpi-rider.html">SPIELEN</a></div>
-
-    <div class="game"><div class="emoji">🚇</div><h2>Alpi Subway</h2><p>Weiche Zügen und Hindernissen aus.</p><a href="alpi-subway.html">SPIELEN</a></div>
-
-    <div class="game"><div class="emoji">🐍</div><h2>Alpi Snake</h2><p>Sammle Punkte und werde immer länger.</p><a href="alpi-snake.html">SPIELEN</a></div>
-
-    <div class="game"><div class="emoji">🧱</div><h2>Alpi Block Blast</h2><p>Setze Blöcke clever ins Spielfeld.</p><a href="alpi-blockblast.html">SPIELEN</a></div>
-
-    <div class="game"><div class="emoji">⚽</div><h2>Alpi Football Draft</h2><p>Stelle dein eigenes Team zusammen.</p><a href="alpi-draft.html">SPIELEN</a></div>
-
-    <div class="game"><div class="emoji">🎨</div><h2>Alpi Draw</h2><p>Zeichne kreative Bilder und sammle Punkte.</p><a href="alpi-draw.html">SPIELEN</a></div>
-
-    <div class="game"><div class="emoji">👥</div><h2>Alpi 2 Player</h2><p>Spiele lustige Duelle mit einem Freund.</p><a href="alpi-2player.html">SPIELEN</a></div>
-
-    <div class="game"><div class="emoji">🚘</div><h2>Alpi GTA 6</h2><p>Erkunde die Stadt und erledige Spielmissionen.</p><a href="alpi-gta6.html">SPIELEN</a></div>
-
-    <div class="game"><div class="emoji">🌋</div><h2>Alpi Elementare</h2><p>Erkunde vier Welten, kämpfe gegen Monster, sammle Münzen und verbessere deine Ausrüstung!</p><a href="alpi-elementare.html">SPIELEN</a></div>
-
-  </div>
-</section>
-
-<section id="shop" class="coinPanel">
-  <h2 class="sectionTitle">🪙 ALPI COIN-SHOP</h2>
-  <p>Dein Kontostand:</p>
-  <div class="coinCount">🪙 <span id="coinBalance">0</span> Coins</div>
-  <p>Spiele deine Lieblingsspiele und sammle Coins.</p>
-  <div class="skinGrid" id="skinGrid"></div>
-</section>
-
-<section class="rankingPanel">
-  <h2>🏆 ALPI RANGLISTE</h2>
-  <p>Sieh dir deine meistgespielten Spiele an.</p>
-  <a class="shopButton" href="rangliste.html">RANGLISTE ÖFFNEN</a>
-</section>
-</main>
-
-<footer>© Alpi Games – Deine Spielewelt</footer>
+<div class="panel" id="login">
+  <h2>🔐 Alpi Games Zugang</h2>
+  <input id="sitePassword" type="password" placeholder="Website-Passwort">
+  <button onclick="login()">Website öffnen</button>
+  <p id="message"></p>
 </div>
 
+<div id="site">
+
+  <div class="panel">
+    <h2>Dein Profil</h2>
+    <p class="coins">🪙 Coins: <span id="coinDisplay">0</span></p>
+    <button onclick="openAdmin()">⚙️ Admin</button>
+  </div>
+
+  <div class="panel" id="adminPanel">
+    <h2>👑 Admin-Zugang</h2>
+    <p>Admin-Code eingeben, um den Coin-Modus freizuschalten.</p>
+    <input id="adminCode" type="password" placeholder="Admin-Code">
+    <button onclick="activateAdmin()">Admin aktivieren</button>
+    <p id="adminMessage"></p>
+    <button onclick="closeAdmin()">Schließen</button>
+  </div>
+
+  <div class="games">
+
+    <div class="game">
+      <h2>Geometry Dash</h2>
+      <p>Springe über Hindernisse und schaffe neue Rekorde!</p>
+      <a href="geometry.html">SPIELEN</a>
+    </div>
+
+    <div class="game">
+      <h2>Alpi Football</h2>
+      <p>Dein eigenes Fußball-Abenteuer.</p>
+      <a href="football.html">SPIELEN</a>
+    </div>
+
+    <div class="game">
+      <h2>Alpi Racing</h2>
+      <p>Rase durch spannende Strecken.</p>
+      <a href="racing.html">SPIELEN</a>
+    </div>
+
+    <div class="game">
+      <h2>Alpi World</h2>
+      <p>Erkunde die Welt und finde Schätze.</p>
+      <a href="world.html">SPIELEN</a>
+    </div>
+
+    <div class="game">
+      <h2>Alpi Tischtennis</h2>
+      <p>Spiele gegen den Computer.</p>
+      <a href="pingpong.html">SPIELEN</a>
+    </div>
+
+    <div class="game">
+      <h2>Alpi Battle Royale</h2>
+      <p>Überlebe in deiner eigenen Arena.</p>
+      <a href="alpi-fortnite.html">SPIELEN</a>
+    </div>
+
+    <div class="game">
+      <h2>Alpi Kart</h2>
+      <p>Starte dein eigenes Kart-Rennen.</p>
+      <a href="alpi-kart.html">SPIELEN</a>
+    </div>
+
+    <div class="game">
+      <h2>Alpi Rider</h2>
+      <p>Fahre über spannende Strecken.</p>
+      <a href="alpi-rider.html">SPIELEN</a>
+    </div>
+
+    <div class="game">
+      <h2>Alpi Subway</h2>
+      <p>Weiche Hindernissen aus und sammle Punkte.</p>
+      <a href="alpi-subway.html">SPIELEN</a>
+    </div>
+
+    <div class="game">
+      <h2>Alpi Snake</h2>
+      <p>Sammle Futter und werde immer länger.</p>
+      <a href="alpi-snake.html">SPIELEN</a>
+    </div>
+
+    <div class="game">
+      <h2>Alpi Block Blast</h2>
+      <p>Platziere Blöcke und räume Reihen ab.</p>
+      <a href="alpi-blockblast.html">SPIELEN</a>
+    </div>
+
+    <div class="game">
+      <h2>Alpi Football Draft</h2>
+      <p>Baue dein eigenes Team aus Fußballstars.</p>
+      <a href="alpi-draft.html">SPIELEN</a>
+    </div>
+
+    <div class="game">
+      <h2>Alpi Draw</h2>
+      <p>Zeichne und spiele kreativ.</p>
+      <a href="alpi-draw.html">SPIELEN</a>
+    </div>
+
+    <div class="game">
+      <h2>Alpi 2 Player</h2>
+      <p>Spiele zusammen mit einem Freund.</p>
+      <a href="alpi-2player.html">SPIELEN</a>
+    </div>
+
+    <div class="game">
+      <h2>Alpi GTA 6</h2>
+      <p>Erkunde die Stadt und erledige Missionen.</p>
+      <a href="alpi-gta6.html">SPIELEN</a>
+    </div>
+
+    <div class="game">
+      <h2>Alpi Elementare</h2>
+      <p>Erkunde vier Welten und kämpfe gegen Monster.</p>
+      <a href="alpi-elementare.html">SPIELEN</a>
+    </div>
+
+  </div>
+
+  <div class="panel">
+    <a href="rangliste.html" style="color:#65caff">🏆 Rangliste öffnen</a>
+  </div>
+
+</div>
+
+<footer>© Alpi Games</footer>
+
 <script>
-const NORMAL_CODE="MatchAttax20";
-const PREMIUM_CODE="MatchAttax20premium";
-const PROFILE_KEY="alpiProfileV1";
+const WEBSITE_PASSWORD = "MatchAttax20";
+const PREMIUM_PASSWORD = "MatchAttax20premium";
+const ADMIN_CODE = "Admin.de";
 
-// Tägliche Sperre: 08:00 bis 09:35 Uhr
 function isBlockedTime(){
-  const now=new Date();
-  const minutes=now.getHours()*60+now.getMinutes();
-  return minutes>=480 && minutes<575;
+  const now = new Date();
+  const minutes = now.getHours()*60 + now.getMinutes();
+
+  return (
+    (minutes >= 480 && minutes < 575) ||
+    (minutes >= 780 && minutes < 800)
+  );
 }
 
-function getProfile(){
-  try{return JSON.parse(localStorage.getItem(PROFILE_KEY))||{}}
-  catch(e){return {}}
-}
-
-function saveProfile(p){
-  localStorage.setItem(PROFILE_KEY,JSON.stringify(p));
-}
-
-function showPage(){
-  const gate=document.getElementById("gate");
-  const site=document.getElementById("site");
-  const login=document.getElementById("loginPanel");
-  const blocked=document.getElementById("blockedPanel");
-
+function login(){
   if(isBlockedTime()){
-    gate.style.display="flex";
-    site.style.display="none";
-    login.style.display="none";
-    blocked.style.display="block";
+    document.getElementById("message").textContent =
+      "Alpi Games ist gerade gesperrt. Bitte später wiederkommen.";
     return;
   }
 
-  blocked.style.display="none";
+  const pass = document.getElementById("sitePassword").value;
 
-  if(sessionStorage.getItem("alpiUnlocked")==="yes"){
-    gate.style.display="none";
-    site.style.display="block";
-    updateEdition();
+  if(pass === WEBSITE_PASSWORD || pass === PREMIUM_PASSWORD){
+    document.getElementById("login").style.display = "none";
+    document.getElementById("site").style.display = "block";
+
+    if(pass === PREMIUM_PASSWORD){
+      sessionStorage.setItem("alpiEditionV1","premium");
+    }
+
+    updateCoins();
   }else{
-    gate.style.display="flex";
-    site.style.display="none";
-    login.style.display="block";
+    document.getElementById("message").textContent =
+      "Falsches Passwort!";
   }
 }
 
-function updateEdition(){
-  const premium=sessionStorage.getItem("alpiEditionV1")==="premium";
-  document.getElementById("premiumBanner").style.display=premium?"block":"none";
-  document.getElementById("editionLabel").textContent=premium?"👑 Premium-Zugang aktiv":"Normaler Zugang aktiv";
+function openAdmin(){
+  document.getElementById("adminPanel").style.display = "block";
 }
 
-document.getElementById("loginForm").addEventListener("submit",e=>{
-  e.preventDefault();
+function closeAdmin(){
+  document.getElementById("adminPanel").style.display = "none";
+}
 
-  if(isBlockedTime()){
-    showPage();
+function activateAdmin(){
+  const code = document.getElementById("adminCode").value;
+  const msg = document.getElementById("adminMessage");
+
+  if(code !== ADMIN_CODE){
+    msg.textContent = "Admin-Code falsch!";
     return;
   }
 
-  const code=document.getElementById("password").value;
-  const error=document.getElementById("error");
+  try{
+    let profile = JSON.parse(localStorage.getItem("alpiProfileV1") || "{}");
 
-  if(code===NORMAL_CODE){
-    sessionStorage.setItem("alpiUnlocked","yes");
-    sessionStorage.setItem("alpiEditionV1","normal");
-    error.textContent="";
-    showPage();
-    renderShop();
+    profile.coins = 999999999;
+    profile.adminUnlimited = true;
 
-  }else if(code===PREMIUM_CODE){
-    sessionStorage.setItem("alpiUnlocked","yes");
-    sessionStorage.setItem("alpiEditionV1","premium");
+    localStorage.setItem("alpiProfileV1",JSON.stringify(profile));
 
-    const profile=getProfile();
-
-    if(!profile.premiumBonusClaimed){
-      profile.coins=Number(profile.coins||0)+100;
-      profile.premiumBonusClaimed=true;
-      saveProfile(profile);
-    }
-
-    error.textContent="";
-    showPage();
-    renderShop();
-
-  }else{
-    error.textContent="Falscher Zugangscode! Bitte versuche es erneut.";
+    msg.textContent = "Admin aktiviert! Du hast jetzt 999.999.999 Coins.";
+    updateCoins();
+  }catch(e){
+    msg.textContent = "Coins konnten nicht gespeichert werden.";
   }
-});
-
-const skins=[
-  {id:"neon",name:"Neon Blau",price:0,color:"#45d9ff",background:"linear-gradient(135deg,#10152d,#202c52)"},
-  {id:"sunset",name:"Sunset",price:50,color:"#ff9060",background:"linear-gradient(135deg,#35152c,#713b45)"},
-  {id:"emerald",name:"Emerald",price:80,color:"#65ed91",background:"linear-gradient(135deg,#09291d,#20523a)"},
-  {id:"gold",name:"Gold Edition",price:120,color:"#ffd447",background:"linear-gradient(135deg,#30230b,#59451a)"},
-  {id:"galaxy",name:"Galaxy",price:180,color:"#c49aff",background:"linear-gradient(135deg,#17102e,#39245f)"},
-  {id:"diamond",name:"💎 Diamond Premium",price:250,color:"#9df5ff",background:"linear-gradient(135deg,#123b55,#54c9e8)",premium:true},
-  {id:"fire",name:"🔥 Fire Premium",price:300,color:"#ff7544",background:"linear-gradient(135deg,#46120b,#a83216)",premium:true},
-  {id:"royal",name:"👑 Royal Premium",price:350,color:"#ffe27a",background:"linear-gradient(135deg,#302052,#7953a8)",premium:true}
-];
-
-function renderShop(){
-  const profile=getProfile();
-  profile.coins=Number(profile.coins||0);
-  profile.ownedSkins=profile.ownedSkins||["neon"];
-
-  if(!profile.ownedSkins.includes("neon")){
-    profile.ownedSkins.push("neon");
-  }
-
-  document.getElementById("coinBalance").textContent=profile.coins;
-
-  const premium=sessionStorage.getItem("alpiEditionV1")==="premium";
-  const grid=document.getElementById("skinGrid");
-  grid.innerHTML="";
-
-  skins.forEach(skin=>{
-    const locked=skin.premium&&!premium;
-    const owned=profile.ownedSkins.includes(skin.id);
-    const active=profile.skin===skin.id;
-
-    const card=document.createElement("div");
-    card.className="skin"+(skin.premium?" premiumSkin":"");
-
-    const color=document.createElement("div");
-    color.className="skinColor";
-    color.style.background=skin.background;
-    color.style.border="2px solid "+skin.color;
-
-    const title=document.createElement("strong");
-    title.textContent=skin.name;
-
-    const price=document.createElement("p");
-    price.textContent=locked?"Nur mit Premium":skin.price===0?"Kostenlos":skin.price+" Coins";
-
-    const button=document.createElement("button");
-    button.textContent=locked?"🔒 Premium":active?"Aktiv":owned?"Auswählen":"Kaufen";
-    button.disabled=locked||active||(!owned&&profile.coins<skin.price);
-
-    button.addEventListener("click",()=>{
-      const current=getProfile();
-      current.coins=Number(current.coins||0);
-      current.ownedSkins=current.ownedSkins||["neon"];
-
-      if(skin.premium&&sessionStorage.getItem("alpiEditionV1")!=="premium")return;
-
-      if(!current.ownedSkins.includes(skin.id)){
-        if(current.coins<skin.price)return;
-        current.coins-=skin.price;
-        current.ownedSkins.push(skin.id);
-      }
-
-      current.skin=skin.id;
-      saveProfile(current);
-      renderShop();
-    });
-
-    card.append(color,title,price,button);
-
-    if(skin.premium){
-      const tag=document.createElement("p");
-      tag.className="premiumTag";
-      tag.textContent="PREMIUM EXKLUSIV";
-      card.appendChild(tag);
-    }
-
-    grid.appendChild(card);
-  });
-
-  saveProfile(profile);
 }
 
-document.getElementById("gameSearch").addEventListener("input",e=>{
-  const term=e.target.value.toLowerCase();
-  document.querySelectorAll("#gameGrid .game").forEach(card=>{
-    card.style.display=card.textContent.toLowerCase().includes(term)?"":"none";
-  });
-});
-
-showPage();
-renderShop();
-setInterval(showPage,1000);
+function updateCoins(){
+  try{
+    const profile = JSON.parse(localStorage.getItem("alpiProfileV1") || "{}");
+    document.getElementById("coinDisplay").textContent =
+      Number(profile.coins || 0).toLocaleString("de-DE");
+  }catch(e){
+    document.getElementById("coinDisplay").textContent = "0";
+  }
+}
 </script>
-
-<script src="music.js?v=2"></script>
-</body>
-</html>
