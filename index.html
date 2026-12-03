@@ -159,12 +159,7 @@ footer{text-align:center;padding:30px;color:#aab8d0}
 
     <div class="game"><div class="emoji">🚘</div><h2>Alpi GTA 6</h2><p>Erkunde die Stadt und erledige Spielmissionen.</p><a href="alpi-gta6.html">SPIELEN</a></div>
 
-    <div class="game">
-      <div class="emoji">🌋</div>
-      <h2>Alpi Elementare</h2>
-      <p>Erkunde vier Welten, kämpfe gegen Monster, sammle Münzen und verbessere deine Ausrüstung!</p>
-      <a href="alpi-elementare.html">SPIELEN</a>
-    </div>
+    <div class="game"><div class="emoji">🌋</div><h2>Alpi Elementare</h2><p>Erkunde vier Welten, kämpfe gegen Monster, sammle Münzen und verbessere deine Ausrüstung!</p><a href="alpi-elementare.html">SPIELEN</a></div>
 
   </div>
 </section>
@@ -192,10 +187,11 @@ const NORMAL_CODE="MatchAttax20";
 const PREMIUM_CODE="MatchAttax20premium";
 const PROFILE_KEY="alpiProfileV1";
 
+// Tägliche Sperre: 08:00 bis 09:35 Uhr
 function isBlockedTime(){
   const now=new Date();
   const minutes=now.getHours()*60+now.getMinutes();
-  return (minutes>=540&&minutes<550)||(minutes>=780&&minutes<800);
+  return minutes>=480 && minutes<575;
 }
 
 function getProfile(){
