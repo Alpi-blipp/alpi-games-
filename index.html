@@ -11,19 +11,14 @@ body{
   margin:0;
   font-family:Arial,sans-serif;
   color:white;
-  background:linear-gradient(135deg,#06101f,#102d52,#070b16);
-  min-height:100vh;
+  background:linear-gradient(135deg,#050914,#102950,#080d19);
 }
 header{text-align:center;padding:25px 15px}
 header img{width:125px;max-width:80%}
-h1{
-  color:#56caff;
-  font-size:42px;
-  text-shadow:0 0 18px #008cff;
-}
+h1{color:#52c9ff;text-shadow:0 0 20px #008cff;font-size:42px}
 .subtitle{color:#c9dcf4}
 .panel{
-  max-width:750px;
+  max-width:800px;
   margin:20px auto;
   padding:20px;
   background:#101f36;
@@ -41,30 +36,26 @@ input{
   margin:8px 0;
 }
 button{
-  padding:12px 18px;
-  border:0;
-  border-radius:9px;
-  color:white;
   background:#087ee8;
+  color:white;
+  border:0;
+  padding:12px 18px;
+  border-radius:9px;
   font-weight:bold;
   cursor:pointer;
 }
 button:hover{background:#25a1ff}
 #site{display:none}
 #adminPanel{display:none}
-#message,#adminMessage{color:#ffb6b6}
-.coins{
-  color:#ffd64d;
-  font-weight:bold;
-  font-size:22px;
-}
+#message,#adminMessage,#shopMessage{color:#ffe36a}
+.coins{color:#ffd64d;font-size:23px;font-weight:bold}
 .games{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-  gap:18px;
   max-width:1150px;
   margin:25px auto;
   padding:15px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:18px;
 }
 .game{
   background:linear-gradient(145deg,#172b47,#0c1729);
@@ -77,7 +68,7 @@ button:hover{background:#25a1ff}
 }
 .game:hover{transform:translateY(-4px)}
 .game h2{color:#5fcaff}
-.game p{color:#c9d8ec;min-height:40px}
+.game p{color:#c9d8ec;min-height:42px}
 .game a{
   display:inline-block;
   background:#087ee8;
@@ -100,12 +91,7 @@ button:hover{background:#25a1ff}
   border-radius:12px;
 }
 .skin button{width:100%;margin-top:8px}
-#search{
-  max-width:700px;
-  display:block;
-  margin:20px auto;
-  width:90%;
-}
+#search{max-width:700px}
 footer{text-align:center;padding:25px;color:#8ca7c8}
 </style>
 </head>
@@ -136,7 +122,7 @@ footer{text-align:center;padding:25px;color:#8ca7c8}
 
   <div class="panel" id="adminPanel">
     <h2>👑 Admin-Zugang</h2>
-    <p>Admin-Code eingeben, um den Coin-Cheat zu aktivieren.</p>
+    <p>Admin-Code eingeben, um den Coin-Cheat freizuschalten.</p>
     <input id="adminCode" type="password" placeholder="Admin-Code">
     <button onclick="activateAdmin()">Admin aktivieren</button>
     <p id="adminMessage"></p>
@@ -144,67 +130,49 @@ footer{text-align:center;padding:25px;color:#8ca7c8}
   </div>
 
   <div class="panel">
-    <h2>🛍️ Coin-Shop</h2>
-    <p>Mit deinen Coins kannst du verschiedene Skins freischalten.</p>
+    <h2>🛍️ Alpi Coin-Shop</h2>
+    <p>Kaufe Skins mit deinen gesammelten Coins.</p>
 
     <div class="shop">
-
       <div class="skin">
-        <h3>Neon Blau</h3>
-        <p>Gratis</p>
+        <h3>Neon Blau</h3><p>Gratis</p>
         <button onclick="buySkin('neon',0)">Auswählen</button>
       </div>
-
       <div class="skin">
-        <h3>Sunset</h3>
-        <p>50 Coins</p>
+        <h3>Sunset</h3><p>50 Coins</p>
         <button onclick="buySkin('sunset',50)">Kaufen</button>
       </div>
-
       <div class="skin">
-        <h3>Emerald</h3>
-        <p>80 Coins</p>
+        <h3>Emerald</h3><p>80 Coins</p>
         <button onclick="buySkin('emerald',80)">Kaufen</button>
       </div>
-
       <div class="skin">
-        <h3>Gold Edition</h3>
-        <p>120 Coins</p>
+        <h3>Gold Edition</h3><p>120 Coins</p>
         <button onclick="buySkin('gold',120)">Kaufen</button>
       </div>
-
       <div class="skin">
-        <h3>Galaxy</h3>
-        <p>180 Coins</p>
+        <h3>Galaxy</h3><p>180 Coins</p>
         <button onclick="buySkin('galaxy',180)">Kaufen</button>
       </div>
-
       <div class="skin">
-        <h3>💎 Premium Diamond</h3>
-        <p>Premium</p>
+        <h3>💎 Premium Diamond</h3><p>Premium</p>
         <button onclick="buyPremiumSkin('diamond')">Auswählen</button>
       </div>
-
       <div class="skin">
-        <h3>🔥 Premium Fire</h3>
-        <p>Premium</p>
+        <h3>🔥 Premium Fire</h3><p>Premium</p>
         <button onclick="buyPremiumSkin('fire')">Auswählen</button>
       </div>
-
       <div class="skin">
-        <h3>👑 Premium Royal</h3>
-        <p>Premium</p>
+        <h3>👑 Premium Royal</h3><p>Premium</p>
         <button onclick="buyPremiumSkin('royal')">Auswählen</button>
       </div>
-
     </div>
-
     <p id="shopMessage"></p>
   </div>
 
   <div class="panel">
     <h2>🔎 Spiele suchen</h2>
-    <input id="search" type="text" placeholder="Spiel suchen..." oninput="filterGames()">
+    <input id="search" placeholder="Spiel suchen..." oninput="filterGames()">
   </div>
 
   <div class="games" id="games">
@@ -305,6 +273,12 @@ footer{text-align:center;padding:25px;color:#8ca7c8}
       <a href="alpi-elementare.html">SPIELEN</a>
     </div>
 
+    <div class="game">
+      <h2>🚀 Alpi Upgrade Lobby</h2>
+      <p>Kaufe neue Würfel, Autos und Upgrades für deine Spiele!</p>
+      <a href="alpi-upgrades.html">LOBBY ÖFFNEN</a>
+    </div>
+
   </div>
 
   <div class="panel">
@@ -367,19 +341,17 @@ function login(){
 
 function loadCoinSystem(){
   if(document.getElementById("coinScript")) return;
-
   const script = document.createElement("script");
   script.id = "coinScript";
   script.src = "alpi-coins.js?v=2";
+  script.onload = updateCoins;
   document.body.appendChild(script);
 }
 
 function getProfile(){
   try{
     return JSON.parse(localStorage.getItem("alpiProfileV1") || "{}");
-  }catch(e){
-    return {};
-  }
+  }catch(e){return {};}
 }
 
 function saveProfile(profile){
@@ -421,7 +393,6 @@ function activateAdmin(){
 function buySkin(skin,cost){
   let profile = getProfile();
   profile.ownedSkins = profile.ownedSkins || ["neon"];
-
   const msg = document.getElementById("shopMessage");
 
   if(profile.ownedSkins.includes(skin)){
