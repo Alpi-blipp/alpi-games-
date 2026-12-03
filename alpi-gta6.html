@@ -2,42 +2,47 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Alpi GTA 6 - City Driver</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alpi GTA 6 - Open City Missions</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#07101b;color:white;font-family:Arial;overflow:hidden}
-canvas{display:block;width:100vw;height:100vh}
-#hud{position:absolute;top:12px;left:12px;display:flex;gap:10px;flex-wrap:wrap;pointer-events:none}
-.panel{background:#071526e8;border:1px solid #35aaff;border-radius:12px;padding:12px;box-shadow:0 0 15px #008cff55}
+body{margin:0;overflow:hidden;background:#101820;font-family:Arial;color:white}
+canvas{display:block}
+#hud{position:absolute;top:15px;left:15px;display:flex;gap:12px;flex-wrap:wrap;z-index:5}
+.panel{background:#071526e8;border:1px solid #42aaff;border-radius:12px;padding:12px;box-shadow:0 0 15px #008cff55}
 #speed{font-size:25px;color:#55d5ff;font-weight:bold}
 #coins{color:#ffd84d;font-weight:bold}
-#mission{min-width:200px}
-#map{position:absolute;top:12px;right:12px;width:170px;height:170px;background:#07101c;border:2px solid #49c9ff;border-radius:12px}
-#controls{position:absolute;bottom:12px;left:12px;background:#071526dd;padding:12px;border-radius:10px;font-size:13px}
+#mission{min-width:220px}
+#map{position:absolute;right:15px;top:15px;width:210px;height:210px;background:#101820;border:2px solid #42baff;border-radius:12px;z-index:5}
+#controls{position:absolute;bottom:15px;left:15px;background:#071526dd;padding:12px;border-radius:10px;font-size:13px;z-index:5}
+#notice{position:absolute;bottom:25px;left:50%;transform:translateX(-50%);background:#071526dd;padding:12px 20px;border-radius:12px;color:#8ee4ff;z-index:5;text-align:center;max-width:90%}
 #start{position:absolute;inset:0;background:linear-gradient(135deg,#04101deF,#123c66eF);display:flex;justify-content:center;align-items:center;text-align:center;z-index:10}
-#startbox{background:#0b1c31;border:1px solid #48baff;border-radius:20px;padding:30px;max-width:440px;margin:15px;box-shadow:0 0 35px #008cff44}
+#startbox{background:#0b1c31;border:1px solid #48baff;border-radius:20px;padding:30px;max-width:480px;margin:15px;box-shadow:0 0 35px #008cff44}
 h1{color:#55caff}
 button{background:#008cff;color:white;border:0;border-radius:12px;padding:16px 30px;font-size:20px;font-weight:bold;cursor:pointer}
 button:hover{background:#31b2ff}
-#notice{position:absolute;bottom:80px;left:50%;transform:translateX(-50%);background:#071526dd;padding:12px 20px;border-radius:12px;color:#ffe36a;text-align:center}
 #error{color:#ff8585;font-size:14px}
+#touch{position:absolute;bottom:15px;right:15px;display:none;z-index:6;gap:8px}
+#touch button{width:55px;height:55px;padding:0;font-size:20px;background:#071526dd;border:1px solid #42baff}
+@media(max-width:700px){
+ #map{width:145px;height:145px}
+ #touch{display:flex;flex-wrap:wrap;width:180px;justify-content:flex-end}
+ #controls{font-size:11px}
+}
 </style>
 </head>
 <body>
-
-<canvas id="game"></canvas>
 
 <div id="hud">
  <div class="panel">
   <b>🏙️ ALPI CITY DRIVER</b>
   <div id="speed">0 km/h</div>
  </div>
- <div class="panel" id="mission">📍 Mission: Ziel erreichen</div>
+ <div class="panel" id="mission">📍 Mission wird geladen</div>
  <div class="panel">🪙 <span id="coins">0</span> Coins</div>
 </div>
 
-<canvas id="map" width="170" height="170"></canvas>
+<canvas id="map" width="210" height="210"></canvas>
 
 <div id="controls">
 <b>STEUERUNG</b><br>
@@ -48,23 +53,30 @@ D = Rechts<br>
 Leertaste = Bremse
 </div>
 
-<div id="notice">Fahre zum gelben Missionsmarker!</div>
+<div id="touch">
+ <button data-key="w">▲</button>
+ <button data-key="a">◀</button>
+ <button data-key="s">▼</button>
+ <button data-key="d">▶</button>
+</div>
+
+<div id="notice">Fahre zum blauen Missionsmarker!</div>
 
 <div id="start">
  <div id="startbox">
   <h1>🚘 ALPI CITY DRIVER</h1>
-  <p>Willkommen in Alpi City!</p>
-  <p>Fahre durch die Stadt, weiche dem Gegenverkehr aus und erledige deine Fahrmissionen, um Coins zu verdienen.</p>
-  <p>WASD zum Fahren · Minimap zeigt dein Missionsziel</p>
+  <p>Willkommen in einer großen 3D-Stadt!</p>
+  <p>Fahre zu den blauen Missionsmarkern, erledige Aufgaben und verdiene Coins.</p>
+  <p>WASD zum Fahren · Minimap oben rechts</p>
   <button id="startButton">FAHRT STARTEN</button>
   <p id="error"></p>
  </div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
 <script>
 "use strict";
 
-// ALPI PROFILE
 const PROFILE_KEY="alpiProfileV1";
 
 function getProfile(){
@@ -74,16 +86,12 @@ function getProfile(){
   p.coins=Number(p.coins)||0;
   if(!Array.isArray(p.upgrades))p.upgrades=[];
   return p;
- }catch(e){
-  return {coins:0,upgrades:[]};
- }
+ }catch(e){return {coins:0,upgrades:[]};}
 }
-
 function showCoins(){
  document.getElementById("coins").textContent=
  getProfile().coins.toLocaleString("de-DE");
 }
-
 function addCoins(n){
  let p=getProfile();
  p.coins+=n;
@@ -91,34 +99,271 @@ function addCoins(n){
  showCoins();
 }
 
-// CANVAS
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
-const map=document.getElementById("map");
-const mctx=map.getContext("2d");
-
-let W=innerWidth,H=innerHeight;
-function resize(){
- W=innerWidth;H=innerHeight;
- canvas.width=W*devicePixelRatio;
- canvas.height=H*devicePixelRatio;
- ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+if(!window.THREE){
+ document.getElementById("error").textContent=
+ "3D-Bibliothek konnte nicht geladen werden. Bitte Internetverbindung prüfen und Seite neu laden.";
+ throw new Error("Three.js not loaded");
 }
-resize();
-addEventListener("resize",resize);
 
-// GAME STATE
-let started=false;
-let speed=0;
-let roadPosition=0;
-let distance=0;
-let playerX=0;
-let steering=0;
-let missionNumber=1;
-let missionDistance=700;
-let coinsEarned=0;
-let lastTime=performance.now();
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9fc9e7);
+scene.fog=new THREE.Fog(0x9fc9e7,150,950);
 
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,1500);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xc9e7ff,0x35402c,2));
+
+const sun=new THREE.DirectionalLight(0xfff0d2,3);
+sun.position.set(-150,220,100);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-300;
+sun.shadow.camera.right=300;
+sun.shadow.camera.top=300;
+sun.shadow.camera.bottom=-300;
+scene.add(sun);
+
+const mat=(color,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+
+const roadMat=mat(0x252a32);
+const sidewalkMat=mat(0x969da4);
+const grassMat=mat(0x507849);
+const lineMat=mat(0xe5e2c5);
+const windowMat=mat(0x6da4c1,.25,.2);
+const windowLightMat=mat(0xffdca0,.25,.1);
+const buildingMats=[
+ mat(0x858d97),mat(0xa79a8a),mat(0x627b8e),
+ mat(0xb9b2a7),mat(0x66786e),mat(0x8c7883),
+ mat(0x6b737d),mat(0xc1b6a3)
+];
+
+const buildings=[];
+const traffic=[];
+const citySize=700;
+const spacing=100;
+const roadWidth=22;
+
+function box(x,y,z,sx,sy,sz,material,collision=false){
+ const mesh=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);
+ mesh.position.set(x,y,z);
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ scene.add(mesh);
+ if(collision)buildings.push({x,z,sx,sz});
+ return mesh;
+}
+
+// Ground
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000),grassMat);
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-.2;
+ground.receiveShadow=true;
+scene.add(ground);
+
+// City streets
+for(let i=-7;i<=7;i++){
+ const p=i*spacing;
+
+ box(p,0,0,roadWidth,.08,1500,roadMat);
+ box(0,0,p,1500,.08,roadWidth,roadMat);
+
+ // sidewalks
+ box(p-roadWidth/2-3,.12,0,5,.25,1500,sidewalkMat);
+ box(p+roadWidth/2+3,.12,0,5,.25,1500,sidewalkMat);
+ box(0,.12,p-roadWidth/2-3,1500,.25,5,sidewalkMat);
+ box(0,.12,p+roadWidth/2+3,1500,.25,5,sidewalkMat);
+
+ // Road markings
+ for(let k=-14;k<=14;k++){
+  const t=k*50;
+  box(p,.055,t,.25,.04,12,lineMat);
+  box(t,.055,p,12,.04,.25,lineMat);
+ }
+}
+
+// Buildings with lots of variation
+for(let x=-7;x<7;x++){
+ for(let z=-7;z<7;z++){
+  const bx=x*spacing+spacing/2;
+  const bz=z*spacing+spacing/2;
+
+  // Leave some space between buildings and road
+  const width=35+Math.random()*30;
+  const depth=35+Math.random()*30;
+  const height=18+Math.random()*95;
+
+  const material=buildingMats[Math.floor(Math.random()*buildingMats.length)];
+  box(bx,height/2,bz,width,height,depth,material,true);
+
+  // Roof detail
+  box(bx,height+.8,bz,width*.85,1.5,depth*.85,mat(0x444c56),true);
+
+  // Facade windows
+  for(let floor=3;floor<height-2;floor+=5){
+   for(let wx=-width*.35;wx<width*.35;wx+=7){
+    const win=box(bx+wx,floor,bz-depth/2-.06,3.2,2.4,.12,windowMat);
+    box(bx+wx,floor,bz+depth/2+.06,3.2,2.4,.12,windowMat);
+   }
+   for(let wz=-depth*.35;wz<depth*.35;wz+=7){
+    box(bx-width/2-.06,floor,bz+wz,.12,2.4,3.2,windowMat);
+    box(bx+width/2+.06,floor,bz+wz,.12,2.4,3.2,windowMat);
+   }
+  }
+
+  // Rooftop water tanks / details
+  if(Math.random()>.5){
+   box(bx,height+4,bz,width*.2,5,depth*.2,mat(0x4d5964),true);
+  }
+ }
+}
+
+// Street lamps
+const lampMat=mat(0x353a42,.4,.7);
+const glowMat=new THREE.MeshBasicMaterial({color:0xffe6a4});
+for(let i=-6;i<=6;i++){
+ for(let j=-6;j<=6;j++){
+  const x=i*100+16;
+  const z=j*100+16;
+  box(x,4,z,.45,8,.45,lampMat);
+  box(x+2,7,z,4,.3,.3,lampMat);
+  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.5,8,8),glowMat);
+  bulb.position.set(x+4,7,z);
+  scene.add(bulb);
+ }
+}
+
+// Trees
+const trunkMat=mat(0x5c402c);
+const leavesMat=mat(0x2d6234);
+for(let i=-6;i<=6;i++){
+ for(let j=-6;j<=6;j++){
+  for(const side of [-1,1]){
+   const x=i*100+side*20;
+   const z=j*100+22;
+   box(x,2,z,1.2,4,1.2,trunkMat);
+   const crown=new THREE.Mesh(new THREE.SphereGeometry(3.2,10,10),leavesMat);
+   crown.position.set(x,5,z);
+   crown.castShadow=true;
+   scene.add(crown);
+   buildings.push({x,z,sx:4,sz:4});
+  }
+ }
+}
+
+// Player car
+const car=new THREE.Group();
+scene.add(car);
+
+const carBody=new THREE.Mesh(new THREE.BoxGeometry(2.4,1,4.8),mat(0x087ee8,.28,.45));
+carBody.position.y=.95;
+carBody.castShadow=true;
+car.add(carBody);
+
+const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.7,.85,2.2),mat(0x193b54,.18,.4));
+cabin.position.set(0,1.65,-.2);
+car.add(cabin);
+
+const hood=new THREE.Mesh(new THREE.BoxGeometry(2,.25,1.2),mat(0x28aaff,.3,.4));
+hood.position.set(0,1.35,-1.45);
+car.add(hood);
+
+const wheels=[];
+const wheelMat=mat(0x101419,.95);
+for(const x of [-1.25,1.25]){
+ for(const z of [-1.5,1.5]){
+  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.3,18),wheelMat);
+  wheel.rotation.z=Math.PI/2;
+  wheel.position.set(x,.45,z);
+  car.add(wheel);
+  wheels.push(wheel);
+ }
+}
+
+// Start on a street
+car.position.set(0,0,0);
+
+// Traffic cars
+function makeTraffic(){
+ const g=new THREE.Group();
+ const color=[0xcc3333,0xe4e4e4,0x252b35,0xf0b52b,0x30a06b][Math.floor(Math.random()*5)];
+
+ const body=new THREE.Mesh(new THREE.BoxGeometry(2,1,4),mat(color,.35,.3));
+ body.position.y=.8;
+ g.add(body);
+
+ const glass=new THREE.Mesh(new THREE.BoxGeometry(1.5,.7,1.7),mat(0x23445b,.2,.2));
+ glass.position.set(0,1.35,0);
+ g.add(glass);
+
+ scene.add(g);
+ traffic.push({
+  g,
+  x:Math.floor(Math.random()*13-6)*100,
+  z:Math.random()*1200-600,
+  speed:12+Math.random()*18,
+  direction:Math.random()>.5?1:-1
+ });
+}
+for(let i=0;i<30;i++)makeTraffic();
+
+// Mission markers
+let missionIndex=0;
+const missionPoints=[
+ new THREE.Vector3(200,0,100),
+ new THREE.Vector3(-300,0,200),
+ new THREE.Vector3(100,0,-400),
+ new THREE.Vector3(-200,0,-300),
+ new THREE.Vector3(400,0,-100),
+ new THREE.Vector3(-100,0,500),
+ new THREE.Vector3(300,0,300)
+];
+
+const marker=new THREE.Group();
+
+const ring=new THREE.Mesh(
+ new THREE.TorusGeometry(5,.6,12,32),
+ mat(0x008cff,.25,.3)
+);
+ring.rotation.x=Math.PI/2;
+marker.add(ring);
+
+const beam=new THREE.Mesh(
+ new THREE.CylinderGeometry(.5,1,18,16),
+ new THREE.MeshBasicMaterial({color:0x168cff,transparent:true,opacity:.65})
+);
+beam.position.y=9;
+marker.add(beam);
+
+const beacon=new THREE.Mesh(
+ new THREE.SphereGeometry(1.5,16,16),
+ new THREE.MeshBasicMaterial({color:0x65dfff})
+);
+beacon.position.y=19;
+marker.add(beacon);
+
+scene.add(marker);
+
+let target=missionPoints[0].clone();
+marker.position.copy(target);
+
+function setMission(){
+ target=missionPoints[missionIndex%missionPoints.length].clone();
+ marker.position.copy(target);
+ document.getElementById("mission").innerHTML=
+ "🔵 Mission "+(missionIndex+1)+"<br>Fahre zum blauen Marker<br>Belohnung: 100 Coins";
+}
+setMission();
+
+// Controls
 const keys={};
 addEventListener("keydown",e=>{
  keys[e.key.toLowerCase()]=true;
@@ -127,322 +372,183 @@ addEventListener("keydown",e=>{
 addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
 addEventListener("blur",()=>Object.keys(keys).forEach(k=>keys[k]=false));
 
-// TRAFFIC
-const traffic=[];
-const trafficColors=["#d83232","#e6e9ef","#222d3b","#f0b52b","#32a36c","#7862b4"];
+document.querySelectorAll("#touch button").forEach(button=>{
+ const k=button.dataset.key;
+ button.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=true;});
+ button.addEventListener("pointerup",()=>keys[k]=false);
+ button.addEventListener("pointerleave",()=>keys[k]=false);
+ button.addEventListener("pointercancel",()=>keys[k]=false);
+});
 
-function spawnTraffic(){
- traffic.push({
-  x:(Math.random()-.5)*1.3,
-  z:Math.random()*1100+250,
-  speed:Math.random()*35+20,
-  color:trafficColors[Math.floor(Math.random()*trafficColors.length)],
-  width:.11
- });
-}
-for(let i=0;i<16;i++)spawnTraffic();
-
-// CITY OBJECTS
-const buildings=[];
-for(let i=0;i<180;i++){
- buildings.push({
-  side:Math.random()>.5?1:-1,
-  z:Math.random()*1600,
-  x:Math.random()*70+20,
-  h:Math.random()*100+20,
-  w:Math.random()*30+12,
-  color:["#687887","#a18d7b","#53697d","#b6b0a5","#6e7c76"][Math.floor(Math.random()*5)]
- });
-}
-
-// DRAW SKY
-function drawSky(){
- let g=ctx.createLinearGradient(0,0,0,H*.65);
- g.addColorStop(0,"#3475ad");
- g.addColorStop(.55,"#9fc9e7");
- g.addColorStop(1,"#e2d6c1");
- ctx.fillStyle=g;
- ctx.fillRect(0,0,W,H);
-
- // Sun
- const sunX=W*.78,sunY=H*.16;
- const glow=ctx.createRadialGradient(sunX,sunY,5,sunX,sunY,95);
- glow.addColorStop(0,"#fff9db");
- glow.addColorStop(1,"#fff9db00");
- ctx.fillStyle=glow;
- ctx.fillRect(sunX-100,sunY-100,200,200);
-
- // distant skyline
- ctx.fillStyle="#72899a";
- for(let i=0;i<30;i++){
-  const x=i*W/30;
-  const bh=30+(i*37%100);
-  ctx.fillRect(x,H*.48-bh,W/30+2,bh);
- }
-}
-
-// ROAD PERSPECTIVE
-function roadY(z){
- return H*.48+(1-z)*H*.55;
-}
-function roadWidthAt(z){
- return W*(.08+z*.55);
-}
-
-function drawRoad(){
- ctx.fillStyle="#356641";
- ctx.fillRect(0,H*.48,W,H*.52);
-
- // Road trapezoid
- ctx.beginPath();
- ctx.moveTo(W*.42,H*.48);
- ctx.lineTo(W*.58,H*.48);
- ctx.lineTo(W*1.1,H);
- ctx.lineTo(-W*.1,H);
- ctx.closePath();
- ctx.fillStyle="#30343b";
- ctx.fill();
-
- // Road edges
- ctx.strokeStyle="#b6b9b9";
- ctx.lineWidth=4;
- ctx.beginPath();
- ctx.moveTo(W*.42,H*.48);
- ctx.lineTo(-W*.1,H);
- ctx.moveTo(W*.58,H*.48);
- ctx.lineTo(W*1.1,H);
- ctx.stroke();
-
- // Lane lines
- for(let i=0;i<30;i++){
-  let z=((i/30+roadPosition*.0007)%1);
-  let y=roadY(z);
-  let width=roadWidthAt(z);
-  let x=W/2;
-  const dashH=3+z*30;
-  if(i%2===0){
-   ctx.fillStyle="#f5e8a7";
-   ctx.fillRect(x-dashH/2,y,width*.03,dashH);
-  }
- }
-}
-
-// PERSPECTIVE BUILDINGS
-function drawBuildings(){
- for(const b of buildings){
-  let z=((b.z-distance*.4)%1600+1600)%1600;
-  let depth=z/1600;
-  let perspective=1-depth;
-  if(perspective<.04)continue;
-
-  let scale=.15+perspective*1.9;
-  let x=W/2+b.side*(W*.10+perspective*W*.55);
-  let y=H*.48;
-  let width=b.w*scale;
-  let height=b.h*scale;
-
-  ctx.fillStyle=b.color;
-  ctx.fillRect(x-width/2,y-height,width,height);
-
-  // Windows
-  ctx.fillStyle="#b8d7e5";
-  let winW=Math.max(2,width*.08);
-  let winH=Math.max(2,height*.06);
-  for(let wx=x-width/2+width*.15;wx<x+width/2-width*.1;wx+=winW*2.2){
-   for(let wy=y-height+height*.12;wy<y-height*.08;wy+=winH*2.5){
-    ctx.fillRect(wx,wy,winW,winH);
-   }
-  }
-
-  ctx.fillStyle="#252d36";
-  ctx.fillRect(x-width/2,y-height,width,Math.max(1,scale*2));
- }
-}
-
-// CARS
-function drawCar(x,y,scale,color,player=false){
- let width=45*scale;
- let height=82*scale;
-
- // Shadow
- ctx.fillStyle="#0006";
- ctx.fillRect(x-width*.6,y-height*.05,width*1.2,height*.2);
-
- // Tires
- ctx.fillStyle="#101319";
- ctx.fillRect(x-width*.58,y-height*.75,width*.16,height*.65);
- ctx.fillRect(x+width*.42,y-height*.75,width*.16,height*.65);
- ctx.fillRect(x-width*.58,y-height*.2,width*.16,height*.65);
- ctx.fillRect(x+width*.42,y-height*.2,width*.16,height*.65);
-
- // Body
- ctx.fillStyle=color;
- ctx.beginPath();
- ctx.moveTo(x-width*.4,y);
- ctx.lineTo(x-width*.5,y-height*.25);
- ctx.lineTo(x-width*.35,y-height*.92);
- ctx.lineTo(x+width*.35,y-height*.92);
- ctx.lineTo(x+width*.5,y-height*.25);
- ctx.lineTo(x+width*.4,y);
- ctx.closePath();
- ctx.fill();
-
- // Roof / glass
- ctx.fillStyle="#162b40";
- ctx.fillRect(x-width*.31,y-height*.62,width*.62,height*.35);
-
- // Windscreen shine
- ctx.fillStyle="#8dc4e3";
- ctx.fillRect(x-width*.28,y-height*.59,width*.56,height*.08);
-
- // Lights
- ctx.fillStyle="#fff6bb";
- ctx.fillRect(x-width*.38,y-height*.08,width*.17,height*.06);
- ctx.fillRect(x+width*.21,y-height*.08,width*.17,height*.06);
-
- ctx.fillStyle="#f03434";
- ctx.fillRect(x-width*.38,y-height*.91,width*.17,height*.06);
- ctx.fillRect(x+width*.21,y-height*.91,width*.17,height*.06);
-
- if(player){
-  ctx.strokeStyle="#72d5ff";
-  ctx.lineWidth=3;
-  ctx.strokeRect(x-width*.52,y-height*.95,width*1.04,height);
- }
-}
-
-// TRAFFIC RENDER
-function drawTraffic(){
- traffic.forEach(t=>{
-  let z=t.z/1100;
-  if(z<=0||z>=1.2)return;
-  const perspective=1-z;
-  const y=H*.48+perspective*H*.52;
-  const roadW=roadWidthAt(perspective);
-  const x=W/2+t.x*roadW*.55;
-  const scale=.25+perspective*1.8;
-  drawCar(x,y,scale,t.color);
- });
-}
-
-// PLAYER
-function drawPlayer(){
- drawCar(W/2+playerX*W*.3,H*.94,1.25,"#087ee8",true);
-}
-
-// MINIMAP
-function drawMap(){
- const w=170,h=170;
- mctx.fillStyle="#132231";
- mctx.fillRect(0,0,w,h);
-
- mctx.strokeStyle="#465a68";
- mctx.lineWidth=10;
- for(let i=0;i<6;i++){
-  mctx.beginPath();
-  mctx.moveTo(i*34,0);
-  mctx.lineTo(i*34,170);
-  mctx.stroke();
-  mctx.beginPath();
-  mctx.moveTo(0,i*34);
-  mctx.lineTo(170,i*34);
-  mctx.stroke();
- }
-
- // Mission marker
- const targetX=85+Math.sin(missionNumber*1.8)*50;
- const targetY=85-Math.min(65,missionDistance/10);
- mctx.fillStyle="#ffd52a";
- mctx.beginPath();
- mctx.arc(targetX,targetY,6,0,Math.PI*2);
- mctx.fill();
-
- // Player
- mctx.fillStyle="#42e8ff";
- mctx.beginPath();
- mctx.arc(85,140,6,0,Math.PI*2);
- mctx.fill();
-
- mctx.strokeStyle="#42e8ff";
- mctx.lineWidth=2;
- mctx.beginPath();
- mctx.moveTo(85,140);
- mctx.lineTo(targetX,targetY);
- mctx.stroke();
-}
-
-// GAME UPDATE
-function update(dt){
- if(!started)return;
-
- if(keys.w)speed+=25*dt;
- if(keys.s)speed-=20*dt;
- if(keys[" "])speed*=Math.pow(.08,dt);
-
- speed*=Math.pow(.985,dt);
- speed=Math.max(-20,Math.min(70,speed));
-
- // A steers left, D steers right
- steering=(keys.a?1:0)-(keys.d?1:0);
- playerX+=steering*dt*(.6+Math.abs(speed)/40);
- playerX=Math.max(-1.3,Math.min(1.3,playerX));
-
- distance+=Math.abs(speed)*dt;
- roadPosition+=speed*dt;
- missionDistance-=Math.abs(speed)*dt;
-
- traffic.forEach(t=>{
-  t.z-= (speed-t.speed)*dt*4;
-  if(t.z<50){
-   if(Math.abs(t.x-playerX)<.22){
-    speed*= -.3;
-    document.getElementById("notice").textContent="🚧 Verkehrsunfall! Vorsicht!";
-   }
-  }
-  if(t.z<0||t.z>1300){
-   t.z=1100+Math.random()*300;
-   t.x=(Math.random()-.5)*1.3;
-  }
- });
-
- if(missionDistance<=0){
-  missionNumber++;
-  missionDistance=700+Math.random()*600;
-  addCoins(100);
-  document.getElementById("notice").textContent="🎉 Mission geschafft! +100 Coins";
- }
-
- document.getElementById("speed").textContent=Math.round(Math.abs(speed)*3.6)+" km/h";
- document.getElementById("mission").innerHTML=
- "📍 Mission "+missionNumber+"<br>Fahre "+Math.round(missionDistance)+" m bis zum Ziel";
-}
-
-// MAIN LOOP
-function frame(now){
- const dt=Math.min(.04,(now-lastTime)/1000);
- lastTime=now;
-
- drawSky();
- drawRoad();
- drawBuildings();
- drawTraffic();
- drawPlayer();
- update(dt);
- drawMap();
-
- requestAnimationFrame(frame);
-}
+let speed=0;
+let started=false;
+let lastTime=performance.now();
 
 function startGame(){
  started=true;
  document.getElementById("start").style.display="none";
- document.getElementById("notice").textContent="🚗 Fahrt gestartet! Fahre zum Missionsziel.";
+ document.getElementById("notice").textContent="🚗 Fahrt gestartet! Folge dem blauen Marker.";
  lastTime=performance.now();
 }
-
 document.getElementById("startButton").addEventListener("click",startGame);
+
+// Car movement and collision
+function updateCar(dt){
+ if(!started)return;
+
+ if(keys.w)speed+=28*dt;
+ if(keys.s)speed-=20*dt;
+ if(keys[" "])speed*=Math.pow(.08,dt);
+
+ speed*=Math.pow(.985,dt);
+ speed=Math.max(-20,Math.min(60,speed));
+
+ const steering=(keys.a?1:0)-(keys.d?1:0);
+ if(Math.abs(speed)>1){
+  car.rotation.y+=steering*1.6*dt*Math.sign(speed);
+ }
+
+ const forward=new THREE.Vector3(
+  -Math.sin(car.rotation.y),0,-Math.cos(car.rotation.y)
+ );
+
+ const old=car.position.clone();
+ car.position.addScaledVector(forward,speed*dt);
+
+ // Building and tree collisions
+ for(const b of buildings){
+  if(Math.abs(car.position.x-b.x)<b.sx/2+1.4 &&
+     Math.abs(car.position.z-b.z)<b.sz/2+2.5){
+   car.position.copy(old);
+   speed*= -.2;
+   document.getElementById("notice").textContent="🚧 Gebäude oder Hindernis! Du kannst nicht hindurchfahren.";
+   break;
+  }
+ }
+
+ // Traffic collision
+ traffic.forEach(t=>{
+  if(car.position.distanceTo(t.g.position)<3.5){
+   speed*= -.3;
+   document.getElementById("notice").textContent="🚧 Vorsicht! Anderes Auto!";
+  }
+ });
+
+ wheels.forEach(w=>w.rotation.x+=speed*dt*1.5);
+
+ if(car.position.distanceTo(target)<12){
+  missionIndex++;
+  addCoins(100);
+  document.getElementById("notice").textContent="🎉 Mission geschafft! +100 Coins";
+  setMission();
+ }
+
+ document.getElementById("speed").textContent=Math.round(Math.abs(speed)*3.6)+" km/h";
+}
+
+// Traffic
+function updateTraffic(dt){
+ traffic.forEach(t=>{
+  t.z+=t.speed*dt*t.direction;
+  t.g.position.set(t.x,0,t.z);
+  t.g.rotation.y=t.direction>0?Math.PI:0;
+  if(t.z>650)t.z=-650;
+  if(t.z< -650)t.z=650;
+ });
+}
+
+// Camera behind car
+function updateCamera(dt){
+ const offset=new THREE.Vector3(0,8,16);
+ offset.applyAxisAngle(new THREE.Vector3(0,1,0),car.rotation.y);
+ const desired=car.position.clone().add(offset);
+ camera.position.lerp(desired,Math.min(1,dt*4));
+ const look=car.position.clone();
+ look.y+=1.3;
+ camera.lookAt(look);
+}
+
+// Minimap
+function drawMap(){
+ const c=document.getElementById("map");
+ const ctx=c.getContext("2d");
+ const w=c.width,h=c.height;
+ ctx.fillStyle="#101b28";
+ ctx.fillRect(0,0,w,h);
+
+ const scale=.13;
+ ctx.strokeStyle="#657586";
+ ctx.lineWidth=7;
+
+ for(let i=-7;i<=7;i++){
+  const p=w/2+i*100*scale;
+  ctx.beginPath();
+  ctx.moveTo(p,0);
+  ctx.lineTo(p,h);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(0,p);
+  ctx.lineTo(w,p);
+  ctx.stroke();
+ }
+
+ function mapPoint(pos){
+  return {
+   x:w/2+(pos.x-car.position.x)*scale,
+   y:h/2+(pos.z-car.position.z)*scale
+  };
+ }
+
+ // All future mission markers
+ missionPoints.forEach((point,index)=>{
+  const p=mapPoint(point);
+  if(p.x<0||p.x>w||p.y<0||p.y>h)return;
+  ctx.fillStyle=index===missionIndex%missionPoints.length?"#45caff":"#1679bd";
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,index===missionIndex%missionPoints.length?6:4,0,Math.PI*2);
+  ctx.fill();
+ });
+
+ // Player
+ ctx.fillStyle="#fff";
+ ctx.beginPath();
+ ctx.arc(w/2,h/2,5,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.strokeStyle="#45caff";
+ ctx.lineWidth=2;
+ ctx.beginPath();
+ ctx.moveTo(w/2,h/2);
+ const t=mapPoint(target);
+ ctx.lineTo(t.x,t.y);
+ ctx.stroke();
+}
+
+function animate(){
+ requestAnimationFrame(animate);
+ const now=performance.now();
+ const dt=Math.min(.04,(now-lastTime)/1000);
+ lastTime=now;
+
+ updateTraffic(dt);
+ updateCar(dt);
+
+ marker.rotation.y+=dt*.7;
+ marker.position.y=1+Math.sin(now*.002)*.5;
+
+ updateCamera(dt);
+ drawMap();
+ renderer.render(scene,camera);
+}
 showCoins();
-requestAnimationFrame(frame);
+animate();
+
+addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
 </script>
 </body>
 </html>
