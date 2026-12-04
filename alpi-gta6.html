@@ -3,14 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Alpi GTA 6</title>
+<title>Alpi GTA 6 - New York</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;background:#101820;font-family:Arial;color:white;touch-action:none}
-#hud{position:fixed;top:12px;left:12px;z-index:5;background:#101820dd;padding:12px 16px;border:1px solid #35eaff;border-radius:12px}
-#message{font-size:13px;color:#b8eaff;margin-top:5px}
-#start{position:fixed;inset:0;z-index:10;background:#07121eee;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px}
-#start h1{font-size:42px;color:#35eaff;text-shadow:0 0 20px #00cfff}
+canvas{display:block}
+#hud{position:fixed;top:12px;left:12px;z-index:5;background:#071522dd;border:1px solid #35eaff;border-radius:13px;padding:12px 16px;box-shadow:0 0 18px #00bfff55}
+#message{font-size:13px;color:#8eeaff;margin-top:5px}
+#start{position:fixed;inset:0;z-index:10;background:linear-gradient(135deg,#061321ee,#092c40ee);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px}
+#start h1{font-size:clamp(35px,8vw,65px);color:#35eaff;text-shadow:0 0 25px #00cfff;margin-bottom:5px}
+#start p{line-height:1.6}
 button{border:0;border-radius:12px;background:#00cfff;color:#00121b;font-weight:bold;padding:14px 22px;font-size:17px}
 #controls{position:fixed;bottom:18px;left:15px;right:15px;display:flex;justify-content:space-between;align-items:end;z-index:6;pointer-events:none}
 .pad{display:grid;grid-template-columns:58px 58px 58px;grid-template-rows:58px 58px;gap:5px;pointer-events:auto}
@@ -22,11 +24,13 @@ button{border:0;border-radius:12px;background:#00cfff;color:#00121b;font-weight:
 #gas{display:flex;flex-direction:column;gap:9px;pointer-events:auto}
 #gas button{width:85px;height:60px;background:#14c878;color:#001b10}
 #gas #brake{background:#e94a55;color:white}
+@media(min-width:900px){#controls{opacity:.65}}
 </style>
 </head>
 <body>
+
 <div id="hud">
-<b>ALPI GTA 6</b><br>
+<b>ALPI GTA 6 | NEW YORK</b><br>
 <span id="speed">Geschwindigkeit: 0 km/h</span><br>
 <span id="coins">Coins: 0</span>
 <div id="message">Fahre zum blauen Missionsmarker!</div>
@@ -34,7 +38,8 @@ button{border:0;border-radius:12px;background:#00cfff;color:#00121b;font-weight:
 
 <div id="start">
 <h1>ALPI GTA 6</h1>
-<p>Erkunde die Stadt und erledige Fahrmissionen.</p>
+<h2>NEW YORK CITY</h2>
+<p>Eine riesige Stadt wartet auf dich.</p>
 <p>PC: WASD oder Pfeiltasten<br>iPad: Touch-Steuerung</p>
 <button id="startButton">SPIEL STARTEN</button>
 </div>
@@ -54,109 +59,289 @@ button{border:0;border-radius:12px;background:#00cfff;color:#00121b;font-weight:
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
 <script>
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x87b8d5);
-scene.fog=new THREE.Fog(0x87b8d5,180,650);
+/* ALPI GTA 6 - NEW YORK CITY */
 
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,1200);
-const renderer=new THREE.WebGLRenderer({antialias:true});
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9abbd2);
+scene.fog=new THREE.Fog(0x9abbd2,250,1250);
+
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,2200);
+
+const renderer=new THREE.WebGLRenderer({
+ antialias:true,
+ powerPreference:"high-performance"
+});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x596477,2));
-const sun=new THREE.DirectionalLight(0xffffff,2);
-sun.position.set(100,160,80);
+const highPerformance=innerWidth>700;
+const STEP=180;
+const WORLD=900;
+
+scene.add(new THREE.HemisphereLight(0xc8e7ff,0x35402f,2));
+
+const sun=new THREE.DirectionalLight(0xfff0d7,3);
+sun.position.set(-250,400,200);
 sun.castShadow=true;
+sun.shadow.mapSize.set(highPerformance?2048:1024,highPerformance?2048:1024);
+sun.shadow.camera.left=-300;
+sun.shadow.camera.right=300;
+sun.shadow.camera.top=300;
+sun.shadow.camera.bottom=-300;
 scene.add(sun);
 
-const mat=color=>new THREE.MeshStandardMaterial({color,roughness:.8});
-const roadMat=mat(0x30343a);
-const lineMat=mat(0xf4d45c);
+function material(color,roughness=.8,metalness=0){
+ return new THREE.MeshStandardMaterial({color,roughness,metalness});
+}
 
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(1200,1200),mat(0x477b4c));
+const mats={
+ road:material(0x252a30),
+ pavement:material(0x777b80),
+ ground:material(0x555d50),
+ white:material(0xffffff),
+ yellow:material(0xffd84a),
+ glass:material(0x263e53,.25,.5),
+ dark:material(0x111820),
+ black:material(0x080a0d),
+ tree:material(0x245d36)
+};
+
+function box(w,h,d,mat,x,y,z,parent=scene){
+ const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+ mesh.position.set(x,y,z);
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ parent.add(mesh);
+ return mesh;
+}
+
+// Boden
+const ground=new THREE.Mesh(
+ new THREE.PlaneGeometry(2400,2400),
+ mats.ground
+);
 ground.rotation.x=-Math.PI/2;
-ground.position.y=-.15;
+ground.position.y=-.3;
 scene.add(ground);
 
-const STEP=100;
-
-// Straßen
+// Straßennetz
+const roadLines=[];
 for(let i=-5;i<=5;i++){
- const road1=new THREE.Mesh(new THREE.PlaneGeometry(24,1100),roadMat);
- road1.rotation.x=-Math.PI/2;
- road1.position.set(i*STEP,0,0);
- scene.add(road1);
+ const p=i*STEP;
 
- const road2=new THREE.Mesh(new THREE.PlaneGeometry(1100,24),roadMat);
- road2.rotation.x=-Math.PI/2;
- road2.position.set(0,0,i*STEP);
- scene.add(road2);
+ const roadZ=new THREE.Mesh(
+  new THREE.PlaneGeometry(30,2200),
+  mats.road
+ );
+ roadZ.rotation.x=-Math.PI/2;
+ roadZ.position.set(p,0,0);
+ scene.add(roadZ);
 
- for(let j=-5;j<=5;j++){
-  const stripe=new THREE.Mesh(new THREE.PlaneGeometry(1,8),lineMat);
-  stripe.rotation.x=-Math.PI/2;
-  stripe.position.set(i*STEP,.03,j*STEP+20);
-  scene.add(stripe);
+ const roadX=new THREE.Mesh(
+  new THREE.PlaneGeometry(2200,30),
+  mats.road
+ );
+ roadX.rotation.x=-Math.PI/2;
+ roadX.position.set(0,0,p);
+ scene.add(roadX);
+
+ // Mittelstreifen
+ for(let j=-10;j<=10;j++){
+  const mark=box(0.35,.04,7,mats.yellow,p,.04,j*90);
+  const mark2=box(7,.04,.35,mats.yellow,j*90,.04,p);
  }
 }
 
-// Gebäude neben den Straßen
+// Gehwege
+for(let i=-5;i<=5;i++){
+ const p=i*STEP;
+ for(const side of [-1,1]){
+  const sidewalk=new THREE.Mesh(
+   new THREE.PlaneGeometry(5,2200),
+   mats.pavement
+  );
+  sidewalk.rotation.x=-Math.PI/2;
+  sidewalk.position.set(p+side*17.5,.02,0);
+  scene.add(sidewalk);
+
+  const sidewalk2=new THREE.Mesh(
+   new THREE.PlaneGeometry(2200,5),
+   mats.pavement
+  );
+  sidewalk2.rotation.x=-Math.PI/2;
+  sidewalk2.position.set(0,.02,p+side*17.5);
+  scene.add(sidewalk2);
+ }
+}
+
+// Wolkenkratzer
 const buildings=[];
-for(let x=-450;x<=450;x+=100){
- for(let z=-450;z<=450;z+=100){
-  if(Math.abs(x)<100&&Math.abs(z)<100)continue;
+const buildingColors=[
+ 0x7d8996,0x8c8179,0x586d80,0x9a9da0,
+ 0x59616d,0x81776d,0x718493
+];
 
-  for(const side of [-1,1]){
-   const w=30+Math.random()*20;
-   const d=30+Math.random()*20;
-   const h=25+Math.random()*85;
-   const bx=x+side*35;
-   const bz=z+side*35;
+for(let x=-810;x<=810;x+=STEP){
+ for(let z=-810;z<=810;z+=STEP){
+  const bx=x+STEP/2;
+  const bz=z+STEP/2;
 
-   const building=new THREE.Mesh(
-    new THREE.BoxGeometry(w,h,d),
-    mat([0x777e8c,0x9b8d7c,0x647b8c,0xaaa49b][Math.floor(Math.random()*4)])
+  const w=65+Math.random()*18;
+  const d=65+Math.random()*18;
+  const h=65+Math.random()*210;
+
+  const buildingMat=material(
+   buildingColors[Math.floor(Math.random()*buildingColors.length)],
+   .55,.15
+  );
+
+  const building=new THREE.Group();
+  building.position.set(bx,0,bz);
+
+  box(w,h,d,buildingMat,0,h/2,0,building);
+
+  // Dachaufbau
+  box(w*.35,5,d*.35,material(0x303b48),0,h+2.5,0,building);
+
+  // Fensterreihen
+  const windowMat=new THREE.MeshStandardMaterial({
+   color:0xffd98a,
+   emissive:0xffa52a,
+   emissiveIntensity:.28,
+   roughness:.3
+  });
+
+  const windowDark=material(0x172b3b,.2,.3);
+
+  for(let yy=8;yy<h-5;yy+=9){
+   for(let xx=-w/2+7;xx<w/2-5;xx+=9){
+    if(Math.random()<.22)continue;
+    box(3.2,4,.3,Math.random()>.35?windowMat:windowDark,xx,yy,d/2+.18,building);
+    box(3.2,4,.3,Math.random()>.35?windowMat:windowDark,xx,yy,-d/2-.18,building);
+   }
+   for(let zz=-d/2+7;zz<d/2-5;zz+=9){
+    if(Math.random()<.22)continue;
+    box(.3,4,3.2,Math.random()>.35?windowMat:windowDark,w/2+.18,yy,zz,building);
+    box(.3,4,3.2,Math.random()>.35?windowMat:windowDark,-w/2-.18,yy,zz,building);
+   }
+  }
+
+  scene.add(building);
+  buildings.push({x:bx,z:bz,w,d});
+ }
+}
+
+// New York-artige Hochhäuser im Hintergrund
+for(let i=0;i<35;i++){
+ const x=(Math.random()-.5)*1900;
+ const z=(Math.random()-.5)*1900;
+ const h=120+Math.random()*260;
+ const w=30+Math.random()*45;
+ const d=30+Math.random()*45;
+ const b=box(w,h,d,material(0x637b8d,.45,.25),x,h/2,z);
+}
+
+// Bäume an den Gehwegen
+for(let x=-800;x<=800;x+=90){
+ for(let z=-800;z<=800;z+=90){
+  if(Math.abs(x%STEP)<25||Math.abs(z%STEP)<25)continue;
+  if(Math.random()>.65)continue;
+  const tree=new THREE.Group();
+  const trunk=new THREE.Mesh(
+   new THREE.CylinderGeometry(.7,.9,5,7),
+   material(0x65452d)
+  );
+  trunk.position.y=2.5;
+  tree.add(trunk);
+  const leaves=new THREE.Mesh(
+   new THREE.SphereGeometry(3.2,8,7),
+   mats.tree
+  );
+  leaves.position.y=6;
+  tree.add(leaves);
+  tree.position.set(x,0,z);
+  scene.add(tree);
+ }
+}
+
+// Auto-Erstellung
+function createCar(color){
+ const group=new THREE.Group();
+ const paint=material(color,.3,.55);
+ const windows=material(0x172c40,.2,.4);
+
+ box(4.5,1.3,8,paint,0,1.2,0,group);
+ box(3.4,1.25,3.8,windows,0,2.25,-.4,group);
+ box(1.4,.25,1.3,paint,0,1.9,3,group);
+
+ for(const x of [-2.3,2.3]){
+  for(const z of [-2.5,2.5]){
+   const wheel=new THREE.Mesh(
+    new THREE.CylinderGeometry(.7,.7,.5,16),
+    mats.black
    );
-   building.position.set(bx,h/2,bz);
-   building.castShadow=true;
-   building.receiveShadow=true;
-   scene.add(building);
-   buildings.push({x:bx,z:bz,w,d});
+   wheel.rotation.z=Math.PI/2;
+   wheel.position.set(x,.7,z);
+   group.add(wheel);
   }
  }
+
+ const headMat=new THREE.MeshBasicMaterial({color:0xfff1c1});
+ box(.8,.3,.15,headMat,-1.3,1.2,4.05,group);
+ box(.8,.3,.15,headMat,1.3,1.2,4.05,group);
+
+ const tailMat=new THREE.MeshBasicMaterial({color:0xff2020});
+ box(.8,.3,.15,tailMat,-1.3,1.2,-4.05,group);
+ box(.8,.3,.15,tailMat,1.3,1.2,-4.05,group);
+
+ group.traverse(o=>{
+  if(o.isMesh)o.castShadow=true;
+ });
+ return group;
 }
 
-// Auto erstellen
-const car=new THREE.Group();
-
-const body=new THREE.Mesh(new THREE.BoxGeometry(4,1.3,7),mat(0x087bdb));
-body.position.y=1.1;
-body.castShadow=true;
-car.add(body);
-
-const roof=new THREE.Mesh(new THREE.BoxGeometry(3.2,1.1,3.2),mat(0x172b3b));
-roof.position.set(0,2.1,-.4);
-car.add(roof);
-
-for(const x of [-2.05,2.05]){
- for(const z of [-2.2,2.2]){
-  const wheel=new THREE.Mesh(
-   new THREE.CylinderGeometry(.65,.65,.45,16),
-   mat(0x111111)
-  );
-  wheel.rotation.z=Math.PI/2;
-  wheel.position.set(x,.65,z);
-  car.add(wheel);
- }
-}
-
-// WICHTIG: Startposition genau auf der Straßenmitte
-car.position.set(0,0,0);
+// Spielerauto: Start auf einer Straße
+const car=createCar(0x087bdb);
+car.position.set(-7,0,0);
 car.rotation.y=0;
 scene.add(car);
 
+// Verkehr mit Gegenverkehr
+const traffic=[];
+const trafficColors=[0xd82e2e,0xe6e6e6,0x252525,0xdaa520,0x2479c9,0x16a085,0x8e44ad];
+
+function addTraffic(axis,lane,position,direction){
+ const vehicle=createCar(trafficColors[Math.floor(Math.random()*trafficColors.length)]);
+ if(axis==="z"){
+  vehicle.position.set(lane,0,position);
+  vehicle.rotation.y=direction>0?0:Math.PI;
+ }else{
+  vehicle.position.set(position,0,lane);
+  vehicle.rotation.y=direction>0?Math.PI/2:-Math.PI/2;
+ }
+ scene.add(vehicle);
+ traffic.push({
+  mesh:vehicle,axis,lane,direction,
+  speed:.25+Math.random()*.25
+ });
+}
+
+for(let road=-720;road<=720;road+=STEP){
+ for(let i=0;i<5;i++){
+  addTraffic("z",road-7,-700+i*280,1);
+  addTraffic("z",road+7,700-i*280,-1);
+  addTraffic("x",road-7,-700+i*280,1);
+  addTraffic("x",road+7,700-i*280,-1);
+ }
+}
+
+// Spielersteuerung
 const keys={};
 const pressed={};
 
@@ -166,7 +351,10 @@ window.addEventListener("keydown",e=>{
  if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();
 });
 window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
-window.addEventListener("blur",()=>{for(const k in keys)keys[k]=false});
+window.addEventListener("blur",()=>{
+ for(const k in keys)keys[k]=false;
+ for(const k in pressed)pressed[k]=false;
+});
 
 function holdButton(id,key){
  const el=document.getElementById(id);
@@ -177,7 +365,6 @@ function holdButton(id,key){
  el.addEventListener("pointerleave",off);
  el.addEventListener("pointercancel",off);
 }
-
 holdButton("up","up");
 holdButton("down","down");
 holdButton("left","left");
@@ -191,8 +378,8 @@ let started=false;
 let coins=0;
 
 try{
- const p=JSON.parse(localStorage.getItem("alpiProfileV1")||"{}");
- coins=Number(p.coins)||0;
+ const profile=JSON.parse(localStorage.getItem("alpiProfileV1")||"{}");
+ coins=Number(profile.coins)||0;
 }catch(e){}
 
 function updateCoins(){
@@ -202,67 +389,94 @@ updateCoins();
 
 function blocked(x,z){
  return buildings.some(b=>
-  Math.abs(x-b.x)<b.w/2+2.5&&
-  Math.abs(z-b.z)<b.d/2+3.5
+  Math.abs(x-b.x)<b.w/2+2.7&&
+  Math.abs(z-b.z)<b.d/2+4.5
  );
 }
 
-// Missions
-const missionPoints=[
- new THREE.Vector3(100,0,0),
- new THREE.Vector3(-100,0,0),
- new THREE.Vector3(0,0,100),
- new THREE.Vector3(0,0,-100),
- new THREE.Vector3(200,0,100),
- new THREE.Vector3(-200,0,-100),
- new THREE.Vector3(300,0,0),
- new THREE.Vector3(0,0,300),
- new THREE.Vector3(-300,0,100),
- new THREE.Vector3(100,0,-300)
-];
+// Verkehr bewegt sich auf seinen Spuren
+function updateTraffic(){
+ for(const t of traffic){
+  const m=t.mesh;
+  const oldX=m.position.x;
+  const oldZ=m.position.z;
 
+  if(t.axis==="z"){
+   m.position.z+=t.direction*t.speed;
+  }else{
+   m.position.x+=t.direction*t.speed;
+  }
+
+  if(Math.abs(m.position.x)>WORLD||Math.abs(m.position.z)>WORLD){
+   if(t.axis==="z")m.position.z=-t.direction*WORLD;
+   else m.position.x=-t.direction*WORLD;
+  }
+
+  // Abstand zum Spieler
+  const distance=m.position.distanceTo(car.position);
+  if(distance<8){
+   m.position.x=oldX;
+   m.position.z=oldZ;
+  }
+ }
+}
+
+// Missionsmarker
 const marker=new THREE.Group();
-
 const ring=new THREE.Mesh(
- new THREE.TorusGeometry(7,.7,10,40),
- new THREE.MeshBasicMaterial({color:0x00cfff})
+ new THREE.TorusGeometry(7,.7,12,40),
+ new THREE.MeshBasicMaterial({color:0x00dfff})
 );
 ring.rotation.x=Math.PI/2;
 ring.position.y=1;
 marker.add(ring);
 
 const beam=new THREE.Mesh(
- new THREE.CylinderGeometry(.5,.5,16,12),
- new THREE.MeshBasicMaterial({color:0x00cfff,transparent:true,opacity:.45})
+ new THREE.CylinderGeometry(.5,.5,18,12),
+ new THREE.MeshBasicMaterial({
+  color:0x00dfff,
+  transparent:true,
+  opacity:.5
+ })
 );
-beam.position.y=9;
+beam.position.y=10;
 marker.add(beam);
 scene.add(marker);
 
-let targetIndex=0;
+const missions=[
+ new THREE.Vector3(-180,0,0),
+ new THREE.Vector3(180,0,0),
+ new THREE.Vector3(0,0,180),
+ new THREE.Vector3(0,0,-180),
+ new THREE.Vector3(-360,0,0),
+ new THREE.Vector3(360,0,0),
+ new THREE.Vector3(0,0,360),
+ new THREE.Vector3(180,0,180),
+ new THREE.Vector3(-180,0,-180)
+];
 
 function newMission(){
- targetIndex=Math.floor(Math.random()*missionPoints.length);
- marker.position.copy(missionPoints[targetIndex]);
- document.getElementById("message").textContent="Fahre zum blauen Marker!";
+ let index=Math.floor(Math.random()*missions.length);
+ marker.position.copy(missions[index]);
+ document.getElementById("message").textContent="Fahre zum blauen Missionsmarker!";
 }
 newMission();
 
 function completeMission(){
- coins+=200;
-
  try{
-  const p=JSON.parse(localStorage.getItem("alpiProfileV1")||"{}");
-  p.coins=(Number(p.coins)||0)+200;
-  localStorage.setItem("alpiProfileV1",JSON.stringify(p));
- }catch(e){}
-
+  const profile=JSON.parse(localStorage.getItem("alpiProfileV1")||"{}");
+  profile.coins=(Number(profile.coins)||0)+200;
+  localStorage.setItem("alpiProfileV1",JSON.stringify(profile));
+  coins=profile.coins;
+ }catch(e){
+  coins+=200;
+ }
  updateCoins();
  document.getElementById("message").textContent="Mission geschafft! +200 Coins";
  newMission();
 }
 
-// Spielschleife
+// Kamera und Spiel
 function animate(){
  requestAnimationFrame(animate);
 
@@ -272,18 +486,15 @@ function animate(){
   const left=keys["a"]||keys["arrowleft"]||pressed.left;
   const right=keys["d"]||keys["arrowright"]||pressed.right;
 
-  if(forward)speed=Math.min(speed+.012,.85);
+  if(forward)speed=Math.min(speed+.012,.95);
   else if(backward)speed=Math.max(speed-.025,-.35);
-  else speed*=.985;
+  else speed*=.987;
 
   if(Math.abs(speed)>.015){
    if(left)steer=Math.min(steer+.035,.55);
    else if(right)steer=Math.max(steer-.035,-.55);
-   else steer*=.85;
-
+   else steer*=.86;
    car.rotation.y+=steer*speed*.055;
-  }else{
-   steer*=.8;
   }
 
   const oldX=car.position.x;
@@ -298,23 +509,34 @@ function animate(){
    speed=0;
   }
 
+  updateTraffic();
+
+  // Zusammenstoß mit anderen Autos
+  for(const t of traffic){
+   if(t.mesh.position.distanceTo(car.position)<5.5){
+    speed*=.75;
+    document.getElementById("message").textContent="Achtung! Verkehrsunfall!";
+   }
+  }
+
   document.getElementById("speed").textContent=
    "Geschwindigkeit: "+Math.round(Math.abs(speed)*120)+" km/h";
 
-  if(car.position.distanceTo(marker.position)<12){
+  if(car.position.distanceTo(marker.position)<13){
    completeMission();
   }
  }
 
  marker.rotation.y+=.015;
 
- const camOffset=new THREE.Vector3(
-  -Math.sin(car.rotation.y)*19,
-  11,
-  -Math.cos(car.rotation.y)*19
+ const offset=new THREE.Vector3(
+  -Math.sin(car.rotation.y)*22,
+  12,
+  -Math.cos(car.rotation.y)*22
  );
- const desired=car.position.clone().add(camOffset);
- camera.position.lerp(desired,.09);
+
+ const desired=car.position.clone().add(offset);
+ camera.position.lerp(desired,.08);
  camera.lookAt(car.position.x,car.position.y+2,car.position.z);
 
  renderer.render(scene,camera);
@@ -330,6 +552,7 @@ window.addEventListener("resize",()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 });
 </script>
 </body>
