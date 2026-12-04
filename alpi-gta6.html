@@ -2,556 +2,330 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Alpi GTA - Open City</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALPI GAMES</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#101820;font-family:Arial;color:white}
-canvas{display:block}
-#ui{position:fixed;inset:0;pointer-events:none}
-.panel{background:rgba(9,15,24,.88);border:1px solid #39aaff;border-radius:12px;padding:12px}
-#top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:10px}
-#mission{max-width:290px;font-size:14px}
-#coins{color:#ffe45c;font-weight:bold}
-#mini{position:absolute;right:12px;top:105px;width:150px;height:150px;border:2px solid #39aaff;border-radius:12px;background:#111b26}
-#hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#000b;padding:10px;border-radius:9px;font-size:13px;text-align:center;white-space:nowrap}
-#start{position:fixed;inset:0;background:linear-gradient(#172d40,#080d14);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;z-index:5}
-#start h1{font-size:42px;color:#39aaff;text-shadow:0 0 20px #168bff}
-button{border:0;border-radius:10px;padding:13px 20px;background:#168bff;color:white;font-size:17px;font-weight:bold;cursor:pointer}
-#controls{position:absolute;bottom:65px;left:12px;display:grid;grid-template-columns:repeat(3,55px);gap:5px;pointer-events:auto}
-#controls button{padding:10px 0;background:#142b40dd}
-#rightControls{position:absolute;bottom:65px;right:15px;display:flex;gap:8px;pointer-events:auto}
-#rightControls button{width:62px;height:62px;padding:4px;background:#142b40dd}
-#mapButton{position:absolute;right:12px;top:270px;pointer-events:auto}
-#bigMap{
- position:fixed;inset:0;background:rgba(4,9,15,.97);z-index:20;
- display:none;flex-direction:column;align-items:center;justify-content:center;
- padding:15px;pointer-events:auto
+body{margin:0;background:linear-gradient(135deg,#080e20,#172b50,#10152d);color:white;font-family:Arial,sans-serif;min-height:100vh}
+header{text-align:center;padding:30px 15px 20px;position:relative}
+.logo{width:230px;max-width:75%;height:auto;display:block;margin:auto auto 15px;filter:drop-shadow(0 0 18px #42caff88)}
+h1{color:#65dcff;font-size:clamp(30px,6vw,48px);text-shadow:0 0 20px #168cff}
+header p{color:#cbd5e1}
+.premiumBanner{display:none;margin:12px auto;padding:10px 18px;width:max-content;max-width:95%;border:1px solid #ffe27a;border-radius:20px;color:#ffe27a;background:#45330c;font-weight:bold;box-shadow:0 0 20px #ffcf4555}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:12px}
+nav a,.shopButton{text-decoration:none;color:#071827;background:#5bdcff;padding:12px 18px;border-radius:12px;font-weight:bold}
+main{max-width:1150px;margin:auto;padding:15px}
+.sectionTitle{text-align:center;color:#ffe66b;margin:30px 0 18px}
+.searchWrap{max-width:550px;margin:15px auto 25px}
+#gameSearch{width:100%;padding:15px;border-radius:12px;border:1px solid #5bdcff;background:#101e37;color:white;font-size:16px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:17px}
+.game{position:relative;overflow:hidden;background:linear-gradient(145deg,#263d65,#172744);border:1px solid #456b9c;border-radius:18px;padding:20px;text-align:center;box-shadow:0 8px 20px #0005;transition:transform .2s,border-color .2s}
+.game:hover{transform:translateY(-5px);border-color:#64e3ff}
+.emoji{font-size:45px}
+.game h2{margin:10px 0}
+.game p{color:#cbd5e1;min-height:38px;font-size:14px}
+.game a{display:inline-block;text-decoration:none;background:linear-gradient(135deg,#5de2ff,#2699ff);color:#061527;padding:12px 24px;border-radius:10px;font-weight:bold}
+.game a:hover{filter:brightness(1.15)}
+.coinPanel,.rankingPanel{background:#172a49;border:1px solid #42658e;border-radius:18px;padding:22px;margin:20px auto;max-width:850px;text-align:center}
+.coinCount{color:#ffe66b;font-size:30px;font-weight:bold}
+.skinGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:18px}
+.skin{padding:15px;background:#0d1b32;border:1px solid #49668b;border-radius:13px}
+.skinColor{width:100%;height:28px;border-radius:8px;margin-bottom:10px}
+.skin button{width:100%;padding:10px;border:0;border-radius:9px;background:#5bdcff;color:#071827;font-weight:bold}
+.skin button:disabled{opacity:.55}
+.premiumSkin{border-color:#e9bd50;box-shadow:0 0 12px #e9bd5030}
+.premiumTag{color:#ffdc76;font-size:12px;font-weight:bold}
+footer{text-align:center;padding:30px;color:#aab8d0}
+#gate{position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#10152d,#202c52);display:flex;align-items:center;justify-content:center;padding:20px}
+.login{width:100%;max-width:390px;background:#263657;border:1px solid #40577f;border-radius:20px;padding:30px;text-align:center}
+.login input,.login button{width:100%;padding:14px;margin:8px 0;border:0;border-radius:9px;font-size:17px}
+.login input{background:#eef5ff;color:#101827}
+.login button{background:#18b9e8;font-weight:bold;cursor:pointer}
+#error{color:#ff8585;min-height:22px}
+#blockedPanel{display:none}
+#editionLabel{color:#ffe27a;font-weight:bold}
+
+/* Kürshat's kleine Werbekarte oben rechts */
+.adWrap{position:absolute;right:18px;top:22px;width:230px;max-width:24vw;text-align:left;z-index:5}
+.adCard{display:block;color:white;text-decoration:none;background:linear-gradient(145deg,#4b1729,#1d1020);border:1px solid #ffca66;border-radius:15px;padding:10px;box-shadow:0 0 18px #ff8c3530;overflow:hidden}
+.adLabel{font-size:10px;letter-spacing:1.5px;color:#ffd27b;font-weight:bold;margin-bottom:5px}
+.adTitle{font-size:18px;font-weight:900;color:#fff4d8;text-shadow:0 0 8px #ff983b}
+.adLine{font-size:11px;color:#ffe6cf;margin:5px 0 8px}
+.adPhotos{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:4px;height:65px}
+.adPhotos img{width:100%;height:65px;object-fit:cover;border-radius:5px;border:1px solid #ffffff30}
+.adButton{display:block;text-align:center;background:#ffca66;color:#35121d;font-weight:bold;font-size:11px;padding:7px;border-radius:8px;margin-top:8px}
+@media(max-width:700px){
+ header{padding-top:20px}
+ .adWrap{position:static;width:min(100%,390px);max-width:100%;margin:16px auto 0}
+ .adPhotos{height:85px}.adPhotos img{height:85px}
+ main{padding:10px}.game{padding:16px}
 }
-#bigMap h2{color:#38adff;margin:8px}
-#bigMapCanvas{
- width:min(90vw,75vh);height:min(90vw,75vh);
- max-width:650px;max-height:650px;border:3px solid #39aaff;border-radius:12px
-}
-#mapInfo{font-size:14px;margin:10px}
-#closeMap{margin:10px}
-@media(min-width:900px){#controls,#rightControls{opacity:.7}}
 </style>
 </head>
 <body>
-
-<div id="game"></div>
-
-<div id="ui">
- <div id="top">
-  <div class="panel" id="mission">Mission: Fahre zum blauen Ziel</div>
-  <div class="panel" id="coins">🪙 0 Coins</div>
- </div>
-
- <canvas id="mini" width="150" height="150"></canvas>
- <button id="mapButton">🗺️ KARTE ÖFFNEN (M)</button>
-
- <div id="controls">
-  <div></div><button data-key="w">▲</button><div></div>
-  <button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button>
- </div>
-
- <div id="rightControls">
-  <button data-key="space">🚀<br><small>Boost</small></button>
-  <button id="brake">🛑<br><small>Bremse</small></button>
- </div>
-
- <div id="hint">WASD fahren · M = Karte · Blaue Marker = Missionen</div>
+<div id="gate">
+  <div class="login" id="loginPanel">
+    <div style="font-size:55px">🎮</div>
+    <h1>ALPI GAMES</h1>
+    <p>Wähle deinen Zugang und gib den passenden Code ein.</p>
+    <form id="loginForm">
+      <input id="password" type="password" placeholder="Zugangscode eingeben" required>
+      <button type="submit">SPIELE ÖFFNEN</button>
+    </form>
+    <p id="error"></p>
+    <p style="font-size:12px;color:#cbd5e1">Normaler und Premium-Zugang</p>
+  </div>
+  <div class="login" id="blockedPanel">
+    <div style="font-size:55px">⏰</div>
+    <h1>Spielpause</h1>
+    <p>Alpi Games ist während der täglichen Pause gesperrt.</p>
+    <p>Bitte komm nach der Pause wieder.</p>
+  </div>
 </div>
 
-<div id="bigMap">
- <h2>ALPI GTA – STADTKARTE</h2>
- <canvas id="bigMapCanvas" width="650" height="650"></canvas>
- <div id="mapInfo">🔵 Missionsziele · Weiß = Dein Auto · Grün = Erledigte Mission</div>
- <button id="closeMap">KARTE SCHLIESSEN (M)</button>
-</div>
+<div id="site" style="display:none">
+<header>
+  <img class="logo" src="Neon-Alpen-Gaminglogo%20mit%20Controller.png" alt="Alpi Games Logo">
+  <h1>ALPI GAMES</h1>
+  <p>Deine eigene Welt voller Spiele! 🎮</p>
+  <div id="premiumBanner" class="premiumBanner">👑 ALPI GAMES PREMIUM</div>
+  <p id="editionLabel"></p>
 
-<div id="start">
- <h1>ALPI GTA</h1>
- <h2>OPEN CITY · DRIVE MISSIONS</h2>
- <p>Erkunde die Stadt, fahre zu den blauen Zielen und verdiene Coins.</p>
- <button id="play">SPIEL STARTEN</button>
- <p id="error" style="color:#ff7777"></p>
-</div>
+  <!-- Kürshat's Werbekarte -->
+  <aside class="adWrap" aria-label="Werbung für Kürshat's in Fronhausen">
+    <a class="adCard" href="https://www.google.com/maps/search/?api=1&query=K%C3%BCrshat%27s+Fronhausen" target="_blank" rel="noopener">
+      <div class="adLabel">LOKALE WERBUNG</div>
+      <div class="adTitle">🌯 Kürshat’s</div>
+      <div class="adLine">Döner · Dürüm · Grillgerichte<br>Im Boden 6 · Fronhausen</div>
+      <div class="adPhotos">
+        <img src="kurshats-laden.jpg" alt="Terrasse und Außenansicht">
+        <img src="kurshats-speisekarte1.jpg" alt="Speisekarte">
+        <img src="kurshats-speisekarte2.jpg" alt="Speisekarte und Getränke">
+      </div>
+      <span class="adButton">LECKERES ENTDECKEN ↗</span>
+    </a>
+  </aside>
+</header>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<nav>
+  <a href="#games">🎮 Spiele</a>
+  <a href="#shop">🛍️ Coin-Shop</a>
+  <a href="rangliste.html">🏆 Rangliste</a>
+</nav>
+
+<main>
+<section id="games">
+  <h2 class="sectionTitle">🎮 DEINE SPIELE</h2>
+  <div class="searchWrap">
+    <input id="gameSearch" type="search" placeholder="🔎 Spiel suchen...">
+  </div>
+  <div class="games" id="gameGrid">
+    <div class="game"><div class="emoji">🟦</div><h2>Geometry Dash</h2><p>Springe über Hindernisse und schaffe neue Rekorde!</p><a href="geometry.html">SPIELEN</a></div>
+    <div class="game"><div class="emoji">⚽</div><h2>Alpi Football</h2><p>Dein eigenes Fußball-Abenteuer.</p><a href="football.html">SPIELEN</a></div>
+    <div class="game"><div class="emoji">🏎️</div><h2>Alpi Racing</h2><p>Rase durch spannende Strecken.</p><a href="racing.html">SPIELEN</a></div>
+    <div class="game"><div class="emoji">🌍</div><h2>Alpi World</h2><p>Erkunde die Welt und grabe nach Gold und Schätzen.</p><a href="world.html">SPIELEN</a></div>
+    <div class="game"><div class="emoji">🏓</div><h2>Alpi Tischtennis</h2><p>Spiele gegen den Roboter.</p><a href="pingpong.html">SPIELEN</a></div>
+    <div class="game"><div class="emoji">🪂</div><h2>Alpi Battle Royale</h2><p>Überlebe und werde der Champion.</p><a href="alpi-fortnite.html">SPIELEN</a></div>
+    <div class="game"><div class="emoji">🏁</div><h2>Alpi Kart</h2><p>Fahre spannende Rennen.</p><a href="alpi-kart.html">SPIELEN</a></div>
+    <div class="game"><div class="emoji">🏍️</div><h2>Alpi Rider</h2><p>Springe über Hindernisse und fahre durch die Strecke.</p><a href="alpi-rider.html">SPIELEN</a></div>
+    <div class="game"><div class="emoji">🚇</div><h2>Alpi Subway</h2><p>Weiche Zügen und Hindernissen aus.</p><a href="alpi-subway.html">SPIELEN</a></div>
+    <div class="game"><div class="emoji">🐍</div><h2>Alpi Snake</h2><p>Sammle Punkte und werde immer länger.</p><a href="alpi-snake.html">SPIELEN</a></div>
+    <div class="game"><div class="emoji">🧱</div><h2>Alpi Block Blast</h2><p>Setze Blöcke clever ins Spielfeld.</p><a href="alpi-blockblast.html">SPIELEN</a></div>
+    <div class="game"><div class="emoji">⚽</div><h2>Alpi Football Draft</h2><p>Stelle dein eigenes Team zusammen.</p><a href="alpi-draft.html">SPIELEN</a></div>
+    <div class="game"><div class="emoji">🎨</div><h2>Alpi Draw</h2><p>Zeichne kreative Bilder und sammle Punkte.</p><a href="alpi-draw.html">SPIELEN</a></div>
+    <div class="game"><div class="emoji">👥</div><h2>Alpi 2 Player</h2><p>Spiele lustige Duelle mit einem Freund.</p><a href="alpi-2player.html">SPIELEN</a></div>
+    <div class="game"><div class="emoji">🚘</div><h2>Alpi GTA 6</h2><p>Erkunde die Stadt und erledige Spielmissionen.</p><a href="alpi-gta6.html">SPIELEN</a></div>
+  </div>
+</section>
+
+<section id="shop" class="coinPanel">
+  <h2 class="sectionTitle">🪙 ALPI COIN-SHOP</h2>
+  <p>Dein Kontostand:</p>
+  <div class="coinCount">🪙 <span id="coinBalance">0</span> Coins</div>
+  <p>Spiele deine Lieblingsspiele und sammle Coins.</p>
+  <div class="skinGrid" id="skinGrid"></div>
+</section>
+
+<section class="rankingPanel">
+  <h2>🏆 ALPI RANGLISTE</h2>
+  <p>Sieh dir deine meistgespielten Spiele an.</p>
+  <a class="shopButton" href="rangliste.html">RANGLISTE ÖFFNEN</a>
+</section>
+</main>
+
+<footer>© Alpi Games – Deine Spielewelt</footer>
+</div>
 
 <script>
-(()=>{
-"use strict";
+const NORMAL_CODE="MatchAttax20";
+const PREMIUM_CODE="MatchAttax20premium";
+const PROFILE_KEY="alpiProfileV1";
 
-const game=document.getElementById("game");
-const start=document.getElementById("start");
-const error=document.getElementById("error");
-const missionUI=document.getElementById("mission");
-const coinsUI=document.getElementById("coins");
-const mini=document.getElementById("mini");
-const miniCtx=mini.getContext("2d");
-const bigCanvas=document.getElementById("bigMapCanvas");
-const bigCtx=bigCanvas.getContext("2d");
-const bigMap=document.getElementById("bigMap");
-
-if(!window.THREE){
- error.textContent="3D konnte nicht geladen werden. Internetverbindung prüfen.";
- return;
+function isBlockedTime(){
+  const now=new Date();
+  const minutes=now.getHours()*60+now.getMinutes();
+  return (minutes>=540&&minutes<550)||(minutes>=780&&minutes<800);
 }
 
-let scene,camera,renderer,running=false,last=0;
-let speed=0,yaw=0,coins=0,mission=0,boost=0,braking=false;
-let mapOpen=false;
-const keys={};
-const buildings=[],obstacles=[],traffic=[],markers=[];
-const WORLD=600,GRID=100,ROAD=24;
-const player=new THREE.Group();
-
-function material(color,rough=.8,metal=0){
- return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+function getProfile(){
+  try{return JSON.parse(localStorage.getItem(PROFILE_KEY))||{}}
+  catch(e){return {}}
 }
-function box(w,h,d,m,x,y,z,parent=scene){
- const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
- o.position.set(x,y,z);parent.add(o);return o;
-}
-function plane(w,d,color,x,z,y=.02){
- const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),material(color));
- o.rotation.x=-Math.PI/2;o.position.set(x,y,z);scene.add(o);return o;
-}
+function saveProfile(p){localStorage.setItem(PROFILE_KEY,JSON.stringify(p))}
 
-function building(x,z,w,d,h,color){
- const g=new THREE.Group();
- box(w,h,d,material(color,.85),0,h/2,0,g);
- box(w+1,.5,d+1,material(0x343b43),0,h+.25,0,g);
+function showPage(){
+  const gate=document.getElementById("gate");
+  const site=document.getElementById("site");
+  const login=document.getElementById("loginPanel");
+  const blocked=document.getElementById("blockedPanel");
 
- for(let y=2.8;y<h-1;y+=3.5){
-  box(w+.12,.12,d+.12,material(0x555c64),0,y,0,g);
- }
-
- g.position.set(x,0,z);
- scene.add(g);
- buildings.push({x,z,w,d});
-
- // Fenster
- for(let side of [-1,1]){
-  const countX=Math.max(2,Math.floor(w/4));
-  const countY=Math.max(2,Math.floor(h/3.5));
-  const countZ=Math.max(2,Math.floor(d/4));
-
-  for(let i=0;i<countX;i++){
-   for(let j=0;j<countY;j++){
-    box(1.3,1.8,.12,material(0x7bb5d1,.3,.2),
-     x-w/2+(i+.5)*w/countX,2.1+j*3.5,z+side*(d/2+.08));
-   }
+  if(isBlockedTime()){
+    gate.style.display="flex";
+    site.style.display="none";
+    login.style.display="none";
+    blocked.style.display="block";
+    return;
   }
 
-  for(let i=0;i<countZ;i++){
-   for(let j=0;j<countY;j++){
-    const win=box(1.3,1.8,.12,material(0x7bb5d1,.3,.2),
-     x+side*(w/2+.08),2.1+j*3.5,z-d/2+(i+.5)*d/countZ);
-    win.rotation.y=Math.PI/2;
-   }
+  blocked.style.display="none";
+
+  if(sessionStorage.getItem("alpiUnlocked")==="yes"){
+    gate.style.display="none";
+    site.style.display="block";
+    updateEdition();
+  }else{
+    gate.style.display="flex";
+    site.style.display="none";
+    login.style.display="block";
   }
- }
 }
 
-function tree(x,z){
- const trunk=new THREE.Mesh(
-  new THREE.CylinderGeometry(.25,.4,3,7),
-  material(0x60432d)
- );
- trunk.position.set(x,1.5,z);scene.add(trunk);
-
- const leaves=new THREE.Mesh(
-  new THREE.SphereGeometry(2.2,7,6),
-  material(0x28633a)
- );
- leaves.position.set(x,4,z);scene.add(leaves);
- obstacles.push({x,z,r:1.5});
+function updateEdition(){
+  const premium=sessionStorage.getItem("alpiEditionV1")==="premium";
+  document.getElementById("premiumBanner").style.display=premium?"block":"none";
+  document.getElementById("editionLabel").textContent=premium?"👑 Premium-Zugang aktiv":"Normaler Zugang aktiv";
 }
 
-function lamp(x,z){
- const pole=new THREE.Mesh(
-  new THREE.CylinderGeometry(.1,.14,5,6),
-  material(0x51565c)
- );
- pole.position.set(x,2.5,z);scene.add(pole);
- box(1,.2,.4,material(0xd8d5bf),x,5,z);
- obstacles.push({x,z,r:.5});
-}
+document.getElementById("loginForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  if(isBlockedTime()){showPage();return}
 
-function city(){
- scene.background=new THREE.Color(0x91bad7);
- scene.fog=new THREE.Fog(0x91bad7,150,650);
- plane(WORLD*2,WORLD*2,0x59644f,0,0,-.1);
+  const code=document.getElementById("password").value;
+  const error=document.getElementById("error");
 
- for(let i=-5;i<=5;i++){
-  const p=i*GRID;
-  plane(ROAD,WORLD*2,0x292d32,p,0,.01);
-  plane(WORLD*2,ROAD,0x292d32,0,p,.01);
+  if(code===NORMAL_CODE){
+    sessionStorage.setItem("alpiUnlocked","yes");
+    sessionStorage.setItem("alpiEditionV1","normal");
+    error.textContent="";
+    showPage();
+    renderShop();
+  }else if(code===PREMIUM_CODE){
+    sessionStorage.setItem("alpiUnlocked","yes");
+    sessionStorage.setItem("alpiEditionV1","premium");
 
-  plane(.25,WORLD*2,0xcac6a8,p,0,.03);
-  plane(WORLD*2,.25,0xcac6a8,0,p,.03);
+    const profile=getProfile();
+    if(!profile.premiumBonusClaimed){
+      profile.coins=Number(profile.coins||0)+100;
+      profile.premiumBonusClaimed=true;
+      saveProfile(profile);
+    }
 
-  for(let s of [-1,1]){
-   plane(4,WORLD*2,0x777b7e,p+s*ROAD/2+2,0,.025);
-   plane(WORLD*2,4,0x777b7e,0,p+s*ROAD/2+2,.025);
+    error.textContent="";
+    showPage();
+    renderShop();
+  }else{
+    error.textContent="Falscher Zugangscode! Bitte versuche es erneut.";
   }
+});
 
-  for(let k=-5;k<=5;k++){
-   const z=k*45+20;
-   box(.18,.04,7,material(0xe5dfb9),p,.06,z);
-   box(7,.04,.18,material(0xe5dfb9),z,.06,p);
-  }
- }
-
- for(let x=-5;x<=5;x++){
-  for(let z=-5;z<=5;z++){
-   if(Math.abs(x)<1&&Math.abs(z)<1)continue;
-
-   const bx=x*GRID+Math.sign(x||1)*35;
-   const bz=z*GRID+Math.sign(z||1)*35;
-   const colors=[0x858b90,0x9b958c,0x727d84,0x8c8178,0x66757d];
-
-   building(bx,bz,35+Math.random()*18,35+Math.random()*18,
-    15+Math.random()*45,colors[Math.floor(Math.random()*colors.length)]);
-
-   if(Math.random()<.65)tree(x*GRID+17,z*GRID+17);
-   if(Math.random()<.5)lamp(x*GRID-17,z*GRID-17);
-  }
- }
-}
-
-function createCar(parent,color){
- const paint=material(color,.25,.65);
- box(2.2,.65,4.5,paint,0,.75,0,parent);
- box(1.65,.75,1.9,material(0x263e52,.25,.2),0,1.35,-.3,parent);
-
- for(let x of [-.8,.8]){
-  box(.35,.2,.12,material(0xfff0bb),x,.72,-2.27,parent);
-  box(.35,.2,.12,material(0xff2828),x,.72,2.27,parent);
- }
-
- const wheelMat=material(0x161719,.95);
- for(let x of [-1.15,1.15]){
-  for(let z of [-1.5,1.5]){
-   const w=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.28,12),wheelMat);
-   w.rotation.z=Math.PI/2;w.position.set(x,.43,z);parent.add(w);
-   const hub=new THREE.Mesh(new THREE.CylinderGeometry(.23,.23,.3,10),material(0x9ca3a9,.35,.7));
-   hub.rotation.z=Math.PI/2;hub.position.set(x,.43,z);parent.add(hub);
-  }
- }
-}
-
-createCar(player,0x168bff);
-
-function createTraffic(){
- for(let i=0;i<10;i++){
-  const g=new THREE.Group();
-  createCar(g,[0xc23832,0xd7d8d8,0x252a30,0xc4a02e,0x477c9d][i%5]);
-  g.position.set((Math.random()-.5)*WORLD,0,(Math.random()-.5)*WORLD);
-  scene.add(g);
-  traffic.push({g,dir:Math.random()<.5?1:-1});
- }
-}
-
-const targets=[
- new THREE.Vector3(100,0,100),
- new THREE.Vector3(-200,0,100),
- new THREE.Vector3(-200,0,-200),
- new THREE.Vector3(200,0,-200),
- new THREE.Vector3(300,0,100),
- new THREE.Vector3(100,0,300),
- new THREE.Vector3(-300,0,200)
+const skins=[
+  {id:"neon",name:"Neon Blau",price:0,color:"#45d9ff",background:"linear-gradient(135deg,#10152d,#202c52)"},
+  {id:"sunset",name:"Sunset",price:50,color:"#ff9060",background:"linear-gradient(135deg,#35152c,#713b45)"},
+  {id:"emerald",name:"Emerald",price:80,color:"#65ed91",background:"linear-gradient(135deg,#09291d,#20523a)"},
+  {id:"gold",name:"Gold Edition",price:120,color:"#ffd447",background:"linear-gradient(135deg,#30230b,#59451a)"},
+  {id:"galaxy",name:"Galaxy",price:180,color:"#c49aff",background:"linear-gradient(135deg,#17102e,#39245f)"},
+  {id:"diamond",name:"💎 Diamond Premium",price:250,color:"#9df5ff",background:"linear-gradient(135deg,#123b55,#54c9e8)",premium:true},
+  {id:"fire",name:"🔥 Fire Premium",price:300,color:"#ff7544",background:"linear-gradient(135deg,#46120b,#a83216)",premium:true},
+  {id:"royal",name:"👑 Royal Premium",price:350,color:"#ffe27a",background:"linear-gradient(135deg,#302052,#7953a8)",premium:true}
 ];
 
-function createMarker(pos){
- const g=new THREE.Group();
+function renderShop(){
+  const profile=getProfile();
+  profile.coins=Number(profile.coins||0);
+  profile.ownedSkins=profile.ownedSkins||["neon"];
+  if(!profile.ownedSkins.includes("neon"))profile.ownedSkins.push("neon");
 
- const ring=new THREE.Mesh(
-  new THREE.TorusGeometry(5,.45,8,32),
-  new THREE.MeshBasicMaterial({color:0x00aaff})
- );
- ring.rotation.x=Math.PI/2;
- ring.position.y=.4;
- g.add(ring);
+  document.getElementById("coinBalance").textContent=profile.coins;
+  const premium=sessionStorage.getItem("alpiEditionV1")==="premium";
+  const grid=document.getElementById("skinGrid");
+  grid.innerHTML="";
 
- const beam=new THREE.Mesh(
-  new THREE.CylinderGeometry(.25,.25,14,8),
-  new THREE.MeshBasicMaterial({color:0x00aaff,transparent:true,opacity:.5})
- );
- beam.position.y=7;
- g.add(beam);
- g.position.copy(pos);
- scene.add(g);
- markers.push(g);
+  skins.forEach(skin=>{
+    const locked=skin.premium&&!premium;
+    const owned=profile.ownedSkins.includes(skin.id);
+    const active=profile.skin===skin.id;
+    const card=document.createElement("div");
+    card.className="skin"+(skin.premium?" premiumSkin":"");
+
+    const color=document.createElement("div");
+    color.className="skinColor";
+    color.style.background=skin.background;
+    color.style.border="2px solid "+skin.color;
+
+    const title=document.createElement("strong");
+    title.textContent=skin.name;
+
+    const price=document.createElement("p");
+    price.textContent=locked?"Nur mit Premium":skin.price===0?"Kostenlos":skin.price+" Coins";
+
+    const button=document.createElement("button");
+    button.textContent=locked?"🔒 Premium":active?"Aktiv":owned?"Auswählen":"Kaufen";
+    button.disabled=locked||active||(!owned&&profile.coins<skin.price);
+
+    button.addEventListener("click",()=>{
+      const current=getProfile();
+      current.coins=Number(current.coins||0);
+      current.ownedSkins=current.ownedSkins||["neon"];
+
+      if(skin.premium&&sessionStorage.getItem("alpiEditionV1")!=="premium")return;
+
+      if(!current.ownedSkins.includes(skin.id)){
+        if(current.coins<skin.price)return;
+        current.coins-=skin.price;
+        current.ownedSkins.push(skin.id);
+      }
+
+      current.skin=skin.id;
+      saveProfile(current);
+      renderShop();
+    });
+
+    card.append(color,title,price,button);
+
+    if(skin.premium){
+      const tag=document.createElement("p");
+      tag.className="premiumTag";
+      tag.textContent="PREMIUM EXKLUSIV";
+      card.appendChild(tag);
+    }
+
+    grid.appendChild(card);
+  });
+
+  saveProfile(profile);
 }
 
-function setMission(){
- markers.forEach(m=>scene.remove(m));
- markers.length=0;
- createMarker(targets[mission%targets.length]);
- missionUI.textContent="Mission "+(mission+1)+": Fahre zum blauen Ziel";
-}
-
-function loadCoins(){
- try{
-  coins=Number(JSON.parse(localStorage.getItem("alpiProfileV1")||"{}").coins)||0;
- }catch(e){coins=0}
- coinsUI.textContent="🪙 "+coins+" Coins";
-}
-
-function reward(){
- coins+=100;
- coinsUI.textContent="🪙 "+coins+" Coins";
- try{
-  const p=JSON.parse(localStorage.getItem("alpiProfileV1")||"{}");
-  p.coins=coins;
-  localStorage.setItem("alpiProfileV1",JSON.stringify(p));
- }catch(e){}
-}
-
-function setup(){
- scene=new THREE.Scene();
- camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,900);
-
- renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
- renderer.setSize(innerWidth,innerHeight);
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
- renderer.shadowMap.enabled=false;
- renderer.outputColorSpace=THREE.SRGBColorSpace;
- game.appendChild(renderer.domElement);
-
- scene.add(new THREE.HemisphereLight(0xe7f4ff,0x53624a,2));
- const sun=new THREE.DirectionalLight(0xfff0d7,2);
- sun.position.set(120,180,80);
- scene.add(sun);
-
- city();
- createTraffic();
- scene.add(player);
- setMission();
- loadCoins();
-}
-
-function collision(x,z){
- for(const b of buildings){
-  if(x>b.x-b.w/2-1.6&&x<b.x+b.w/2+1.6&&
-     z>b.z-b.d/2-2&&z<b.z+b.d/2+2)return true;
- }
- for(const o of obstacles){
-  const dx=x-o.x,dz=z-o.z;
-  if(dx*dx+dz*dz<(o.r+1.6)**2)return true;
- }
- return Math.abs(x)>WORLD/2||Math.abs(z)>WORLD/2;
-}
-
-function update(dt){
- const f=keys.w||keys.arrowup;
- const b=keys.s||keys.arrowdown;
- const l=keys.a||keys.arrowleft;
- const r=keys.d||keys.arrowright;
-
- boost=keys.space?Math.min(1,boost+dt):Math.max(0,boost-dt*2);
-
- if(f)speed+=dt*(boost>.1?23:15);
- else if(b)speed-=dt*11;
- else speed*=Math.pow(.985,dt*60);
-
- if(braking)speed*=Math.pow(.88,dt*60);
- speed=Math.max(-8,Math.min(boost>.1?30:21,speed));
-
- if(Math.abs(speed)>.5)
-  yaw+=((l?1:0)-(r?1:0))*dt*1.5*Math.sign(speed);
-
- player.rotation.y=yaw;
-
- const nx=player.position.x-Math.sin(yaw)*speed*dt;
- const nz=player.position.z-Math.cos(yaw)*speed*dt;
-
- if(!collision(nx,nz)){
-  player.position.x=nx;
-  player.position.z=nz;
- }else speed*=.15;
-
- for(const t of traffic){
-  t.g.position.z+=t.dir*dt*10;
-  if(t.g.position.z>WORLD/2)t.g.position.z=-WORLD/2;
-  if(t.g.position.z<-WORLD/2)t.g.position.z=WORLD/2;
-
-  const dx=player.position.x-t.g.position.x;
-  const dz=player.position.z-t.g.position.z;
-  if(dx*dx+dz*dz<12)speed*=.75;
- }
-
- const target=targets[mission%targets.length];
- const dx=player.position.x-target.x;
- const dz=player.position.z-target.z;
-
- if(dx*dx+dz*dz<100){
-  reward();
-  mission++;
-  setMission();
- }
-}
-
-function cameraUpdate(dt){
- const desired=player.position.clone().add(
-  new THREE.Vector3(Math.sin(yaw)*13,7,Math.cos(yaw)*13)
- );
- camera.position.lerp(desired,Math.min(1,dt*3.5));
- camera.lookAt(player.position.x,player.position.y+1.2,player.position.z);
-}
-
-function drawMap(ctx,size){
- ctx.fillStyle="#18232c";
- ctx.fillRect(0,0,size,size);
-
- ctx.strokeStyle="#626a70";
- ctx.lineWidth=size*.045;
-
- for(let i=0;i<size;i+=size/6){
-  ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,size);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(size,i);ctx.stroke();
- }
-
- const cx=size/2,cy=size/2;
- const scale=size/700;
-
- // Alle Missionsmarker anzeigen
- targets.forEach((p,index)=>{
-  const x=cx+(p.x-player.position.x)*scale;
-  const y=cy+(p.z-player.position.z)*scale;
-
-  if(x>0&&x<size&&y>0&&y<size){
-   if(index<mission){
-    ctx.fillStyle="#27df8a";
-   }else{
-    ctx.fillStyle="#008dff";
-   }
-   ctx.beginPath();
-   ctx.arc(x,y,size*.012,0,Math.PI*2);
-   ctx.fill();
-  }
- });
-
- // Aktuelles Missionsziel besonders hervorheben
- const target=targets[mission%targets.length];
- const tx=cx+(target.x-player.position.x)*scale;
- const ty=cy+(target.z-player.position.z)*scale;
-
- if(tx>0&&tx<size&&ty>0&&ty<size){
-  ctx.strokeStyle="#ffffff";
-  ctx.lineWidth=2;
-  ctx.beginPath();
-  ctx.arc(tx,ty,size*.025,0,Math.PI*2);
-  ctx.stroke();
- }
-
- // Spielerposition
- ctx.fillStyle="#ffffff";
- ctx.beginPath();
- ctx.arc(cx,cy,size*.018,0,Math.PI*2);
- ctx.fill();
-
- // Fahrtrichtung
- ctx.strokeStyle="#ffffff";
- ctx.lineWidth=2;
- ctx.beginPath();
- ctx.moveTo(cx,cy);
- ctx.lineTo(cx-Math.sin(yaw)*size*.04,cy-Math.cos(yaw)*size*.04);
- ctx.stroke();
-}
-
-function drawMaps(){
- drawMap(miniCtx,150);
- drawMap(bigCtx,650);
-}
-
-function frame(time){
- if(!running)return;
-
- const dt=Math.min((time-last)/1000,.035);
- last=time;
-
- update(dt);
- cameraUpdate(dt);
- drawMaps();
-
- renderer.render(scene,camera);
- requestAnimationFrame(frame);
-}
-
-function toggleMap(){
- mapOpen=!mapOpen;
- bigMap.style.display=mapOpen?"flex":"none";
- if(mapOpen)drawMaps();
-}
-
-document.getElementById("mapButton").onclick=toggleMap;
-document.getElementById("closeMap").onclick=toggleMap;
-
-window.addEventListener("keydown",e=>{
- const k=e.key.toLowerCase();
- keys[k]=true;
- if(k===" "){e.preventDefault();keys.space=true;}
- if(k==="m"&&!e.repeat)toggleMap();
+document.getElementById("gameSearch").addEventListener("input",e=>{
+  const term=e.target.value.toLowerCase();
+  document.querySelectorAll("#gameGrid .game").forEach(card=>{
+    card.style.display=card.textContent.toLowerCase().includes(term)?"":"none";
+  });
 });
 
-window.addEventListener("keyup",e=>{
- keys[e.key.toLowerCase()]=false;
- if(e.key===" ")keys.space=false;
-});
-
-document.getElementById("play").onclick=()=>{
- try{
-  setup();
-  start.style.display="none";
-  running=true;
-  last=performance.now();
-  requestAnimationFrame(frame);
- }catch(e){
-  error.textContent="Startfehler: "+e.message;
- }
-};
-
-window.addEventListener("resize",()=>{
- if(!camera||!renderer)return;
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
- drawMaps();
-});
-
-document.addEventListener("visibilitychange",()=>{
- if(document.hidden)running=false;
- else if(scene&&renderer){
-  running=true;
-  last=performance.now();
-  requestAnimationFrame(frame);
- }
-});
-
-document.querySelectorAll("[data-key]").forEach(btn=>{
- const key=btn.dataset.key;
- btn.addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  keys[key]=true;
- });
- ["pointerup","pointercancel","pointerleave"].forEach(ev=>
-  btn.addEventListener(ev,()=>keys[key]=false)
- );
-});
-
-document.getElementById("brake").addEventListener("pointerdown",()=>braking=true);
-["pointerup","pointerleave","pointercancel"].forEach(ev=>
- document.getElementById("brake").addEventListener(ev,()=>braking=false)
-);
-
-})();
+showPage();
+renderShop();
+setInterval(showPage,1000);
 </script>
+<script src="music.js?v=2"></script>
 </body>
 </html>
