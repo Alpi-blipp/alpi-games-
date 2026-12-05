@@ -109,7 +109,7 @@ canvas{display:block;width:100%;height:100%}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
 <script>
-(() => {
+(()=>{
 "use strict";
 const $=id=>document.getElementById(id);
 const startScreen=$("startScreen");
@@ -148,16 +148,22 @@ function showMessage(text,duration=2){
 }
 function hideMessage(){$("message").style.display="none"}
 
+/* PREMIUM-CODE: START NUR MIT GTA6 */
 $("startButton").addEventListener("click",()=>{
- const premium=sessionStorage.getItem("alpiEditionV1")==="premium";
  const code=$("accessCode").value.trim().toLowerCase();
- if(!premium&&code!=="gta6"){
-  startError.textContent="Premium-Code ist falsch.";
+
+ if(code!=="gta6"){
+  startError.textContent="Premium-Code ist falsch. GTA bleibt gesperrt.";
   return;
  }
+
  startError.textContent="";
  startScreen.style.display="none";
- if(!gameStarted){init();gameStarted=true}
+
+ if(!gameStarted){
+  init();
+  gameStarted=true;
+ }
 });
 
 function mat(color,roughness=.8,metalness=0){
