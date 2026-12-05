@@ -4,72 +4,192 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Alpi Upgrade Lobby</title>
+
 <style>
 *{box-sizing:border-box}
+
 body{
- margin:0;font-family:Arial,sans-serif;color:white;
+ margin:0;
+ font-family:Arial,sans-serif;
+ color:white;
  background:radial-gradient(circle at top,#163c68,#070b16 70%);
 }
-header{text-align:center;padding:25px 15px}
-h1{font-size:clamp(28px,5vw,44px);color:#55caff;text-shadow:0 0 20px #008cff}
-.balance{font-size:24px;color:#ffd84d;font-weight:bold}
-.back{color:#65caff;text-decoration:none}
-.grid{
- max-width:1200px;margin:auto;padding:20px;
- display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px
+
+header{
+ text-align:center;
+ padding:25px 15px;
 }
+
+h1{
+ font-size:clamp(28px,5vw,44px);
+ color:#55caff;
+ text-shadow:0 0 20px #008cff;
+}
+
+.balance{
+ font-size:24px;
+ color:#ffd84d;
+ font-weight:bold;
+}
+
+.back{
+ color:#65caff;
+ text-decoration:none;
+}
+
+.grid{
+ max-width:1200px;
+ margin:auto;
+ padding:20px;
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+ gap:18px;
+}
+
 .card{
  background:linear-gradient(145deg,#193657,#0a1427);
- border:1px solid #3475a7;border-radius:18px;padding:20px;
- text-align:center;box-shadow:0 8px 25px #0006;transition:.2s
+ border:1px solid #3475a7;
+ border-radius:18px;
+ padding:20px;
+ text-align:center;
+ box-shadow:0 8px 25px #0006;
+ transition:.2s;
 }
-.card:hover{transform:translateY(-4px);box-shadow:0 0 22px #168cff55}
+
+.card:hover{
+ transform:translateY(-4px);
+ box-shadow:0 0 22px #168cff55;
+}
+
 .icon{font-size:50px}
+
 h2{color:#62caff}
+
 p{color:#c6d9ee}
+
 button{
- background:#087ee8;color:white;border:0;padding:12px 18px;
- border-radius:10px;font-weight:bold;cursor:pointer;width:100%
+ background:#087ee8;
+ color:white;
+ border:0;
+ padding:12px 18px;
+ border-radius:10px;
+ font-weight:bold;
+ cursor:pointer;
+ width:100%;
 }
+
 button:hover{background:#25a1ff}
-button:disabled{background:#28734e;cursor:default}
-#message{text-align:center;color:#ffe36a;font-weight:bold;padding:10px}
-.section{max-width:1200px;margin:auto;padding:10px 20px}
-.inventory{
- background:#0c1c31;border:1px solid #31547c;
- border-radius:15px;padding:15px;margin:15px auto
+
+button:disabled{
+ background:#28734e;
+ cursor:default;
 }
-.inventory-list{display:flex;flex-wrap:wrap;gap:10px}
-.item-tag{background:#173c60;border:1px solid #3e8bba;padding:10px;border-radius:9px}
-.tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+#message{
+ text-align:center;
+ color:#ffe36a;
+ font-weight:bold;
+ padding:10px;
+ min-height:35px;
+}
+
+.section{
+ max-width:1200px;
+ margin:auto;
+ padding:10px 20px;
+}
+
+.inventory{
+ background:#0c1c31;
+ border:1px solid #31547c;
+ border-radius:15px;
+ padding:15px;
+ margin:15px auto;
+}
+
+.inventory-list{
+ display:flex;
+ flex-wrap:wrap;
+ gap:10px;
+}
+
+.item-tag{
+ background:#173c60;
+ border:1px solid #3e8bba;
+ padding:10px;
+ border-radius:9px;
+}
+
+.tabs{
+ display:flex;
+ gap:10px;
+ justify-content:center;
+ flex-wrap:wrap;
+}
+
 .tabs button{max-width:180px}
-footer{text-align:center;color:#829bb5;padding:30px}
+
+.info{
+ max-width:900px;
+ margin:15px auto;
+ padding:15px;
+ background:#10243b;
+ border:1px solid #2b679b;
+ border-radius:12px;
+ text-align:center;
+ color:#c6d9ee;
+}
+
+footer{
+ text-align:center;
+ color:#829bb5;
+ padding:30px;
+}
 </style>
 </head>
+
 <body>
 
 <header>
 <h1>🚀 ALPI UPGRADE LOBBY</h1>
 <p>Hol dir neue Looks und Upgrades für deine Alpi Games!</p>
-<div class="balance">🪙 Coins: <span id="coins">0</span></div>
-<p><a class="back" href="index.html">⬅ Zurück zu Alpi Games</a></p>
+
+<div class="balance">
+🪙 Coins: <span id="coins">0</span>
+</div>
+
+<p>
+<a class="back" href="index.html">⬅ Zurück zu Alpi Games</a>
+</p>
 </header>
 
 <div class="section">
+
 <div class="tabs">
 <button onclick="showAll()">🛒 Alle Upgrades</button>
 <button onclick="showOwned()">🎒 Mein Inventar</button>
+<button onclick="showNext()">✨ Neue Upgrades</button>
 </div>
+
 <div class="inventory">
 <h2>🎒 Deine gekauften Upgrades</h2>
 <div class="inventory-list" id="inventory"></div>
 </div>
+
+<div class="info">
+🔥 Kaufe Upgrades und schalte immer weitere Stufen frei!<br>
+Je höher deine Upgrade-Stufe, desto teurer werden die neuen Angebote.
+</div>
+
 </div>
 
 <div class="grid" id="shop"></div>
+
 <p id="message"></p>
 
-<footer>ALPI GAMES • UPGRADE CENTER</footer>
+<footer>
+ALPI GAMES • UPGRADE CENTER • INFINITE UPGRADES
+</footer>
 
 <script>
 const PROFILE_KEY="alpiProfileV1";
@@ -106,17 +226,43 @@ const upgrades=[
 {id:"elementare_magic",game:"Alpi Elementare",icon:"🔮",name:"Magie-Upgrade",desc:"Exklusiver Magie-Effekt",price:500}
 ];
 
+const tierIcons=["🌟","💎","🔥","⚡","👑","🚀","🌈","🌀","🔱","✨"];
+const tierNames=[
+"Ultra Upgrade",
+"Legendary Upgrade",
+"Cosmic Upgrade",
+"Hyper Upgrade",
+"Elite Upgrade",
+"Infinity Upgrade",
+"Supreme Upgrade",
+"Galaxy Upgrade",
+"Ultimate Upgrade",
+"Master Upgrade"
+];
+
 let currentView="all";
 
 function getProfile(){
  try{
   const p=JSON.parse(localStorage.getItem(PROFILE_KEY)||"{}");
-  if(!p||typeof p!=="object")return {coins:0,upgrades:[]};
+
+  if(!p||typeof p!=="object"){
+   return {coins:0,upgrades:[],upgradeDetails:{}};
+  }
+
   p.coins=Number(p.coins)||0;
-  if(!Array.isArray(p.upgrades))p.upgrades=[];
+
+  if(!Array.isArray(p.upgrades)){
+   p.upgrades=[];
+  }
+
+  if(!p.upgradeDetails||typeof p.upgradeDetails!=="object"){
+   p.upgradeDetails={};
+  }
+
   return p;
  }catch(e){
-  return {coins:0,upgrades:[]};
+  return {coins:0,upgrades:[],upgradeDetails:{}};
  }
 }
 
@@ -130,26 +276,82 @@ function showMessage(text){
 
 function updateCoins(){
  const p=getProfile();
- document.getElementById("coins").textContent=p.coins.toLocaleString("de-DE");
+ document.getElementById("coins").textContent=
+ p.coins.toLocaleString("de-DE");
+}
+
+function getTierCount(p){
+ return p.upgrades.filter(id=>id.startsWith("alpi_tier_")).length;
+}
+
+function makeTier(number){
+ const id="alpi_tier_"+number;
+ const icon=tierIcons[(number-1)%tierIcons.length];
+ const name=tierNames[(number-1)%tierNames.length]+" "+number;
+
+ const price=Math.floor(500*Math.pow(1.45,number-1));
+
+ return {
+  id:id,
+  game:"Alpi Games",
+  icon:icon,
+  name:name,
+  desc:"Neue Upgrade-Stufe für dein Alpi-Profil",
+  price:price,
+  tier:number
+ };
+}
+
+function getAllUpgrades(){
+ const p=getProfile();
+ const tierCount=getTierCount(p);
+
+ // Bereits gekaufte Stufen plus fünf neue Angebote
+ const totalTiers=tierCount+5;
+
+ const list=[...upgrades];
+
+ for(let i=1;i<=totalTiers;i++){
+  list.push(makeTier(i));
+ }
+
+ return list;
+}
+
+function findUpgrade(id){
+ return getAllUpgrades().find(x=>x.id===id);
 }
 
 function renderInventory(){
- const owned=getProfile().upgrades;
+ const p=getProfile();
+ const owned=p.upgrades;
  const list=document.getElementById("inventory");
+
  if(!owned.length){
   list.innerHTML="<p>Du hast noch keine Upgrades gekauft.</p>";
   return;
  }
+
  list.innerHTML=owned.map(id=>{
-  const item=upgrades.find(x=>x.id===id);
-  if(!item)return "";
-  return `<div class="item-tag">${item.icon} ${item.name} ✔</div>`;
+  const item=findUpgrade(id);
+
+  if(item){
+   return `<div class="item-tag">${item.icon} ${item.name} ✔</div>`;
+  }
+
+  // Unbekannte ältere IDs bleiben im Inventar sichtbar
+  return `<div class="item-tag">🎁 ${id} ✔</div>`;
  }).join("");
 }
 
 function buy(id){
- const item=upgrades.find(x=>x.id===id);
- if(!item)return;
+ const item=findUpgrade(id);
+
+ if(!item){
+  showMessage("❌ Upgrade nicht gefunden!");
+  return;
+ }
+
  const p=getProfile();
 
  if(p.upgrades.includes(id)){
@@ -164,9 +366,20 @@ function buy(id){
 
  p.coins-=item.price;
  p.upgrades.push(id);
+
+ // Upgrade-Daten sichern, damit das Inventar
+ // auch bei späteren Änderungen erhalten bleibt
+ p.upgradeDetails[id]={
+  name:item.name,
+  icon:item.icon,
+  game:item.game,
+  price:item.price
+ };
+
  saveProfile(p);
 
- showMessage("🎉 Gekauft: "+item.name+"! Es wurde in deinem Profil gespeichert.");
+ showMessage("🎉 Gekauft: "+item.name+"! Neue Upgrade-Stufen wurden freigeschaltet.");
+
  updateCoins();
  renderInventory();
  renderShop();
@@ -174,19 +387,29 @@ function buy(id){
 
 function renderShop(){
  const p=getProfile();
- let list=currentView==="owned"
-  ?upgrades.filter(x=>p.upgrades.includes(x.id))
-  :upgrades;
+ const all=getAllUpgrades();
+
+ let list=all;
+
+ if(currentView==="owned"){
+  list=all.filter(x=>p.upgrades.includes(x.id));
+ }
+
+ if(currentView==="next"){
+  list=all.filter(x=>!p.upgrades.includes(x.id));
+ }
 
  document.getElementById("shop").innerHTML=list.map(item=>{
   const owned=p.upgrades.includes(item.id);
+
   return `
   <div class="card">
    <div class="icon">${item.icon}</div>
    <h2>${item.game}</h2>
    <h3>${item.name}</h3>
    <p>${item.desc}</p>
-   <p class="balance">🪙 ${item.price}</p>
+   <p class="balance">🪙 ${item.price.toLocaleString("de-DE")}</p>
+
    <button onclick="buy('${item.id}')" ${owned?"disabled":""}>
     ${owned?"✔ GEKAUFT":"UPGRADE KAUFEN"}
    </button>
@@ -204,6 +427,12 @@ function showOwned(){
  currentView="owned";
  renderShop();
  showMessage("Hier sind deine gekauften Upgrades.");
+}
+
+function showNext(){
+ currentView="next";
+ renderShop();
+ showMessage("✨ Deine nächsten verfügbaren Upgrade-Stufen!");
 }
 
 window.addEventListener("storage",()=>{
