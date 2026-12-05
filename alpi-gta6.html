@@ -109,7 +109,7 @@ canvas{display:block;width:100%;height:100%}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
 <script>
-(()=>{
+(() => {
 "use strict";
 const $=id=>document.getElementById(id);
 const startScreen=$("startScreen");
@@ -148,18 +148,19 @@ function showMessage(text,duration=2){
 }
 function hideMessage(){$("message").style.display="none"}
 
-/* PREMIUM-CODE: START NUR MIT GTA6 */
 $("startButton").addEventListener("click",()=>{
  const code=$("accessCode").value.trim().toLowerCase();
 
+ // GTA darf ausschließlich mit dem eingegebenen Premium-Code starten.
+ // Eine frühere Premium-Freischaltung kann diese Prüfung nicht umgehen.
  if(code!=="gta6"){
-  startError.textContent="Premium-Code ist falsch. GTA bleibt gesperrt.";
+  startError.textContent="Premium-Code falsch. GTA 6 bleibt gesperrt.";
+  startScreen.style.display="flex";
   return;
  }
 
  startError.textContent="";
  startScreen.style.display="none";
-
  if(!gameStarted){
   init();
   gameStarted=true;
@@ -598,11 +599,24 @@ const keyMap={
  ArrowUp:"gas",w:"gas",W:"gas",
  ArrowDown:"brake",s:"brake",S:"brake"," ":"brake"
 };
+// Tastatursteuerung nur im aktiven Spiel verarbeiten.
+// In Eingabefeldern dürfen W, A, S und D normal geschrieben werden.
+function typingInField(e){
+ const target=e.target;
+ return target && (
+  target.isContentEditable ||
+  target.tagName==="INPUT" ||
+  target.tagName==="TEXTAREA" ||
+  target.tagName==="SELECT"
+ );
+}
 window.addEventListener("keydown",e=>{
+ if(!gameStarted || typingInField(e)) return;
  const name=keyMap[e.key];
  if(name){e.preventDefault();controls[name]=true}
 });
 window.addEventListener("keyup",e=>{
+ if(typingInField(e)) return;
  const name=keyMap[e.key];
  if(name){e.preventDefault();controls[name]=false}
 });
