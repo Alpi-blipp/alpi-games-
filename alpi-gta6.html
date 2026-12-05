@@ -21,6 +21,7 @@ canvas{display:block;width:100%;height:100%}
 #speed small{font-size:10px;color:#a8c7dc}
 #map{position:absolute;right:12px;top:88px;width:145px;height:145px;border-radius:12px;border:2px solid #65cfff;background:#071321;overflow:hidden}
 #map canvas{width:100%;height:100%}
+#navInfo{position:absolute;right:12px;top:240px;width:145px;font-size:12px;line-height:1.35;color:#72e6ff;text-align:center}
 #message{position:absolute;top:47%;left:50%;transform:translate(-50%,-50%);font-size:19px;font-weight:bold;text-align:center;color:#fff;text-shadow:0 2px 8px #000;display:none}
 #controls{position:absolute;left:0;right:0;bottom:15px;display:flex;justify-content:space-between;align-items:end;padding:0 16px;pointer-events:none}
 .group{display:flex;gap:10px;align-items:end;pointer-events:auto}
@@ -42,6 +43,7 @@ canvas{display:block;width:100%;height:100%}
 #doneBox strong{font-size:28px;color:#ffdc65}
 @media(max-width:600px){
  #map{width:112px;height:112px;top:118px}
+ #navInfo{top:235px;width:112px;font-size:10px}
  #mission{top:86px;width:190px}
  .control{width:61px;height:61px;font-size:22px}
  #help{bottom:88px}
@@ -66,6 +68,7 @@ canvas{display:block;width:100%;height:100%}
   <div id="missionText">Fahre zum markierten Ziel.</div>
  </div>
  <div id="map"><canvas id="mapCanvas" width="220" height="220"></canvas></div>
+ <div id="navInfo"></div>
  <div id="message"></div>
  <div id="help">Links / Rechts lenken · Grün = Gas · Rot = Bremse</div>
  <div id="controls">
@@ -330,6 +333,7 @@ function addLandmarks(){
 
 function makeCar(){
  car=new THREE.Group();scene.add(car);
+ car.scale.set(.78,.78,.78);
  const bodyMat=mat(0x080b10,.25,.75);
  const trim=mat(0x252d36,.3,.8);
  const glass=mat(0x142b3c,.15,.8);
@@ -438,9 +442,31 @@ function updateMap(){
   ctx.beginPath();ctx.moveTo(pos,0);ctx.lineTo(pos,220);ctx.stroke();
   ctx.beginPath();ctx.moveTo(0,pos);ctx.lineTo(220,pos);ctx.stroke();
  }
- ctx.fillStyle="#45cfff";ctx.beginPath();
- ctx.arc(110+(target.x-car.position.x)*.11,110+(target.z-car.position.z)*.11,6,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(110,110,5,0,Math.PI*2);ctx.fill();
+ const dx=(target.x-car.position.x)*.11;
+ const dz=(target.z-car.position.z)*.11;
+ const turnX=110+dx;
+ ctx.strokeStyle="#00d9ff";ctx.lineWidth=5;ctx.lineCap="round";
+ ctx.beginPath();ctx.moveTo(110,110);ctx.lineTo(turnX,110);ctx.lineTo(110+dx,110+dz);ctx.stroke();
+ ctx.fillStyle="#ffdf4d";ctx.beginPath();
+ ctx.arc(110+dx,110+dz,7,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();
+ ctx.save();ctx.translate(110,110);ctx.rotate(-yaw);
+ ctx.fillStyle="#ffffff";ctx.beginPath();
+ ctx.moveTo(0,-9);ctx.lineTo(6,7);ctx.lineTo(0,4);ctx.lineTo(-6,7);ctx.closePath();ctx.fill();
+ ctx.restore();
+ updateNavigation();
+}
+function updateNavigation(){
+ const dx=target.x-car.position.x,dz=target.z-car.position.z;
+ const distance=Math.hypot(dx,dz);
+ const bearing=Math.atan2(dx,dz);
+ let angle=bearing-yaw;
+ while(angle>Math.PI)angle-=Math.PI*2;
+ while(angle< -Math.PI)angle+=Math.PI*2;
+ let direction="GERADEAUS";
+ if(angle>.35)direction="RECHTS ABBIEGEN";
+ else if(angle<-.35)direction="LINKS ABBIEGEN";
+ $("navInfo").textContent="🧭 GPS · "+Math.round(distance)+" m\n"+direction+" · Ziel: "+missionPlaces[missionIndex%missionPlaces.length].name;
 }
 function init(){
  const container=$("game");
@@ -474,16 +500,11 @@ function updateCar(dt){
  speed=Math.max(0,Math.min(MAX_SPEED,speed));
  const ratio=speed/MAX_SPEED;
  const steerPower=1.9*(.3+ratio*.7);
-
- // LENKUNG KORRIGIERT: rechts lenkt rechts, links lenkt links.
  yaw-=steer*steerPower*dt*(speed>.5?1:0);
-
  const oldX=car.position.x,oldZ=car.position.z;
  car.position.x+=Math.sin(yaw)*speed*dt;
  car.position.z+=Math.cos(yaw)*speed*dt;
  car.rotation.y=yaw;
-
- // Vorderräder zeigen passend zur Fahrtrichtung.
  frontLeft.rotation.y=-steer*.48;
  frontRight.rotation.y=-steer*.48;
 
@@ -495,6 +516,13 @@ function updateCar(dt){
   car.position.x=oldX;car.position.z=oldZ;speed*=.25;
   if(collisionCooldown<=0){showMessage("ACHTUNG! GEBÄUDE!",1.2);collisionCooldown=1.2}
  }
+ for(const t of traffic){
+  if(Math.hypot(car.position.x-t.x,car.position.z-t.z)<11.5){
+   car.position.x=oldX;car.position.z=oldZ;speed=0;
+   if(collisionCooldown<=0){showMessage("AUTOKOLLISION! STOPP!",1.2);collisionCooldown=1.2}
+   break;
+  }
+ }
  if(Math.abs(car.position.x)>1080||Math.abs(car.position.z)>1080){
   car.position.x=oldX;car.position.z=oldZ;speed*=.3;
  }
@@ -504,11 +532,17 @@ function updateCar(dt){
 }
 function updateTraffic(dt){
  for(const t of traffic){
-  t.z+=Math.cos(t.direction)*t.speed*dt;
-  t.x+=Math.sin(t.direction)*t.speed*dt;
-  if(t.z>950)t.z=-950;if(t.z< -950)t.z=950;
+  const oldX=t.x,oldZ=t.z;
+  let nextZ=t.z+Math.cos(t.direction)*t.speed*dt;
+  let nextX=t.x+Math.sin(t.direction)*t.speed*dt;
+  if(nextZ>950)nextZ=-950;if(nextZ< -950)nextZ=950;
+  if(Math.hypot(nextX-car.position.x,nextZ-car.position.z)<11.5){
+   t.x=oldX;t.z=oldZ;
+   if(speed>0)speed=Math.max(0,speed-18*dt);
+  }else{
+   t.x=nextX;t.z=nextZ;
+  }
   t.group.position.set(t.x,0,t.z);
-  if(Math.hypot(t.x-car.position.x,t.z-car.position.z)<8&&speed>5)speed*=.85;
  }
 }
 function updateCamera(dt){
@@ -518,10 +552,7 @@ function updateCamera(dt){
   car.position.z-Math.cos(yaw)*distance
  );
  camera.position.lerp(desired,1-Math.pow(.001,dt));
- camera.lookAt(
-  car.position.x+Math.sin(yaw)*12,3,
-  car.position.z+Math.cos(yaw)*12
- );
+ camera.lookAt(car.position.x+Math.sin(yaw)*12,3,car.position.z+Math.cos(yaw)*12);
 }
 function animate(now=performance.now()){
  requestAnimationFrame(animate);
