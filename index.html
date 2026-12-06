@@ -5,37 +5,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Alpi Games</title>
 
+<link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+
 <style>
 *{box-sizing:border-box}
 body{
  margin:0;
- background:#080519;
+ background:#070914;
  color:white;
  font-family:Arial,sans-serif;
 }
 button{
  cursor:pointer;
- border:0;
+ border:1px solid #347cff;
  border-radius:12px;
- padding:12px 20px;
- font-size:16px;
+ padding:13px 20px;
+ font-size:15px;
  font-weight:bold;
  color:white;
- background:linear-gradient(90deg,#7b00ff,#00cfff);
+ background:linear-gradient(100deg,#e00030,#073dff);
+ box-shadow:0 0 12px #153dff66;
 }
-button:hover{filter:brightness(1.2)}
+button:hover{filter:brightness(1.3);transform:scale(1.02)}
 header{
- padding:20px;
+ padding:25px;
  text-align:center;
- background:linear-gradient(90deg,#5900ff,#00cfff,#5900ff);
- box-shadow:0 0 25px #00d9ff;
+ background:linear-gradient(100deg,#16050c,#07152d,#090914);
+ border-bottom:2px solid #174bff;
+ box-shadow:0 0 20px #123bff;
 }
 header h1{
  margin:0;
- font-size:38px;
- text-shadow:0 0 15px #00eaff;
+ font-family:'Kaushan Script',cursive;
+ font-size:52px;
+ background:linear-gradient(90deg,#ff183d,#fff,#167aff);
+ -webkit-background-clip:text;
+ color:transparent;
 }
-header p{margin:8px 0 0}
+header p{color:#bfcaff}
 #stats{
  display:flex;
  justify-content:center;
@@ -44,8 +51,8 @@ header p{margin:8px 0 0}
  padding:15px;
 }
 .stat{
- background:#191337;
- border:1px solid #00eaff;
+ background:#11162a;
+ border:1px solid #284eff;
  border-radius:12px;
  padding:12px 20px;
 }
@@ -63,17 +70,18 @@ section{
 }
 h2{
  text-align:center;
- color:#00eaff;
+ color:#5b8dff;
+ font-family:'Orbitron',sans-serif;
 }
 .intro{
  text-align:center;
  padding:35px 20px;
- background:linear-gradient(135deg,#160b3b,#061a39);
- border:1px solid #00cfff;
+ background:linear-gradient(135deg,#170812,#080d25,#07162a);
+ border:1px solid #244dff;
  border-radius:20px;
- box-shadow:0 0 20px #142b70;
+ box-shadow:0 0 25px #122d7c;
  margin:20px auto;
- max-width:1100px;
+ overflow:hidden;
 }
 .intro h2{font-size:30px}
 .notes{
@@ -83,47 +91,53 @@ h2{
  margin-top:25px;
 }
 .note{
- background:#171337;
- border:1px solid #704bff;
+ background:#11162a;
+ border:1px solid #293d82;
  border-radius:14px;
  padding:18px;
  text-align:left;
 }
-.note h3{color:#00eaff;margin-top:0}
+.note h3{color:#ff4669;margin-top:0}
+.note p{color:#c6cce0;line-height:1.5}
 .games{
  display:grid;
  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
  gap:20px;
 }
 .card{
- background:linear-gradient(145deg,#19133b,#0d1029);
- border:1px solid #4238a8;
+ background:linear-gradient(145deg,#14172b,#090d1d);
+ border:1px solid #283b77;
  border-radius:18px;
  padding:20px;
  text-align:center;
- box-shadow:0 0 12px #160c50;
+ box-shadow:0 0 12px #111c4b;
  transition:.2s;
 }
 .card:hover{
  transform:translateY(-5px);
- border-color:#00eaff;
- box-shadow:0 0 20px #00eaff;
+ border-color:#368aff;
+ box-shadow:0 0 20px #124cff;
 }
 .card .emoji{font-size:48px}
-.card h3{font-size:23px}
+.card h3{font-size:22px}
 .card p{color:#ccc;min-height:45px}
 .card button{width:100%}
 .premium{
- border:2px solid #ffd700;
- box-shadow:0 0 18px #7d5700;
+ border:2px solid #d5a900;
+ box-shadow:0 0 18px #7d570055;
 }
 .premium h3{color:#ffd700}
+.battle{
+ border:1px solid #ff284f;
+ box-shadow:0 0 18px #ff153333;
+}
+.battle h3{color:#ff4263}
 #premiumPanel{
  display:none;
  max-width:500px;
  margin:20px auto;
  padding:25px;
- background:#191337;
+ background:#11162a;
  border:2px solid #ffd700;
  border-radius:18px;
  text-align:center;
@@ -138,15 +152,19 @@ h2{
  width:100%;
  margin:10px 0;
 }
-#premiumStatus{
- min-height:25px;
- margin:10px;
+#premiumStatus{min-height:25px;margin:10px}
+#premiumGames{
+ display:none;
+ margin-top:20px;
 }
 footer{
  text-align:center;
  padding:30px;
  color:#aaa;
+ border-top:1px solid #1b2c57;
 }
+
+/* CINEMATIC GAMING INTRO */
 #introScreen{
  position:fixed;
  inset:0;
@@ -156,37 +174,113 @@ footer{
  align-items:center;
  justify-content:center;
  text-align:center;
- background:radial-gradient(circle,#24105b,#050312 75%);
- animation:introFade 3.2s forwards;
- animation-delay:2.7s;
+ overflow:hidden;
+ background:
+ radial-gradient(ellipse at 20% 50%,#6e071b88,transparent 45%),
+ radial-gradient(ellipse at 80% 50%,#073c9b99,transparent 45%),
+ #03050b;
+ animation:introFade 1s forwards;
+ animation-delay:5s;
 }
-#introScreen h1{
- font-size:clamp(35px,8vw,75px);
- color:#00eaff;
- text-shadow:0 0 20px #00eaff,0 0 50px #7000ff;
- animation:introGlow 1.5s infinite alternate;
+#introScreen:before{
+ content:"";
+ position:absolute;
+ inset:-50%;
+ background:repeating-linear-gradient(
+  120deg,
+  transparent 0 90px,
+  #ff174422 92px 95px,
+  transparent 98px 180px,
+  #075dff33 182px 185px
+ );
+ animation:linesMove 5s linear infinite;
 }
-#introScreen p{
- font-size:22px;
- color:#ddd;
+.introLogo{
+ position:relative;
+ z-index:2;
+ font-family:'Kaushan Script',cursive;
+ font-size:clamp(55px,12vw,120px);
+ line-height:1.1;
+ margin:10px;
+ background:linear-gradient(120deg,#ff153e 10%,#ff657d 40%,#4b85ff 65%,#0875ff);
+ -webkit-background-clip:text;
+ color:transparent;
+ filter:drop-shadow(0 0 20px #123cff);
+ animation:logoZoom 1.5s ease-out;
 }
-#introScreen .logo{
- font-size:80px;
- animation:logoPulse 1.3s infinite alternate;
+.introTag{
+ position:relative;
+ z-index:2;
+ letter-spacing:5px;
+ font-family:'Orbitron',sans-serif;
+ font-size:clamp(10px,2vw,17px);
+ color:#d5ddff;
 }
-@keyframes introGlow{
- from{filter:brightness(.7)}
- to{filter:brightness(1.5)}
+.accessories{
+ position:relative;
+ z-index:2;
+ display:flex;
+ gap:25px;
+ justify-content:center;
+ flex-wrap:wrap;
+ font-size:clamp(30px,6vw,65px);
+ margin:20px;
+ filter:drop-shadow(0 0 15px #1e5dff);
+ animation:accessoryPulse 2s infinite alternate;
 }
-@keyframes logoPulse{
- from{transform:scale(.9)}
- to{transform:scale(1.1)}
+.introCrown{
+ position:relative;
+ z-index:2;
+ font-size:45px;
+ filter:drop-shadow(0 0 12px #ff204c);
+}
+.loading{
+ position:relative;
+ z-index:2;
+ margin-top:35px;
+ width:min(320px,75vw);
+ height:8px;
+ border-radius:10px;
+ background:#12182a;
+ overflow:hidden;
+ border:1px solid #315dff;
+}
+.loadingBar{
+ height:100%;
+ background:linear-gradient(90deg,#ff153e,#ff416a,#086bff);
+ box-shadow:0 0 20px #2874ff;
+ animation:loading 4.5s linear forwards;
+}
+.loadingText{
+ position:relative;
+ z-index:2;
+ color:#aabfff;
+ letter-spacing:5px;
+ margin-top:12px;
+ font-family:'Orbitron',sans-serif;
+ font-size:12px;
+}
+@keyframes loading{
+ from{width:0}
+ to{width:100%}
+}
+@keyframes logoZoom{
+ from{opacity:0;transform:scale(.5)}
+ to{opacity:1;transform:scale(1)}
+}
+@keyframes accessoryPulse{
+ from{transform:translateY(0);filter:drop-shadow(0 0 8px #ff1744)}
+ to{transform:translateY(-8px);filter:drop-shadow(0 0 20px #166dff)}
+}
+@keyframes linesMove{
+ from{transform:translateX(-80px)}
+ to{transform:translateX(80px)}
 }
 @keyframes introFade{
  to{opacity:0;visibility:hidden;pointer-events:none}
 }
 @media(max-width:600px){
- header h1{font-size:30px}
+ header h1{font-size:38px}
  section{padding:12px}
  .intro{padding:20px 12px}
 }
@@ -195,16 +289,32 @@ footer{
 
 <body>
 
-<!-- INTRO BLEIBT ERHALTEN -->
+<!-- ALPI GAMES GAMING INTRO -->
 <div id="introScreen">
- <div class="logo">🎮</div>
- <h1>ALPI GAMES</h1>
- <p>Deine Welt. Deine Spiele. Dein Abenteuer.</p>
- <p>Loading Games...</p>
+ <div class="introCrown">♛</div>
+
+ <div class="accessories">
+  <span>🎮</span>
+  <span>🎧</span>
+  <span>⌨️</span>
+  <span>🖱️</span>
+ </div>
+
+ <div class="introLogo">Alpi Games</div>
+
+ <div class="introTag">
+  DEINE WELT. DEINE SPIELE. DEIN ABENTEUER.
+ </div>
+
+ <div class="loading">
+  <div class="loadingBar"></div>
+ </div>
+
+ <div class="loadingText">LOADING YOUR GAME WORLD...</div>
 </div>
 
 <header>
- <h1>🎮 ALPI GAMES</h1>
+ <h1>Alpi Games</h1>
  <p>Deine eigene Gaming-Welt</p>
 </header>
 
@@ -291,6 +401,13 @@ footer{
  <button onclick="openGame('pingpong.html')">SPIELEN</button>
 </div>
 
+<div class="card battle">
+ <div class="emoji">🪂</div>
+ <h3>Alpi Battle Royale</h3>
+ <p>Springe in die Arena, erkunde die Welt und kämpfe ums Überleben.</p>
+ <button onclick="openGame('alpi-fortnite.html')">BATTLE STARTEN</button>
+</div>
+
 <div class="card">
  <div class="emoji">🏁</div>
  <h3>Alpi Kart</h3>
@@ -372,7 +489,7 @@ footer{
  <div id="premiumStatus"></div>
 </div>
 
-<div class="games" id="premiumGames" style="display:none;margin-top:20px">
+<div class="games" id="premiumGames">
 
  <div class="card premium">
   <div class="emoji">🚘</div>
@@ -392,7 +509,7 @@ footer{
 </section>
 
 <footer>
- <h3>🎮 ALPI GAMES</h3>
+ <h3>Alpi Games</h3>
  <p>Deine Welt. Deine Spiele. Dein Abenteuer.</p>
  <p>© Alpi Games</p>
 </footer>
@@ -400,9 +517,7 @@ footer{
 <script>
 const PROFILE_KEY="alpiProfileV1";
 
-let profile={
- coins:0
-};
+let profile={coins:0};
 
 try{
  const saved=JSON.parse(localStorage.getItem(PROFILE_KEY));
@@ -445,7 +560,6 @@ function activatePremium(){
 
   status.style.color="#00ff99";
   status.textContent="✅ Premium erfolgreich aktiviert!";
-
   document.getElementById("premiumCode").value="";
  }
  else{
@@ -462,3 +576,7 @@ if(sessionStorage.getItem("alpiEditionV1")==="premium"){
 
 </body>
 </html>
+
+
+
+Wichtig
