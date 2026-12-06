@@ -2,174 +2,96 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>ALPI ELEMENTARE | Premium Fantasy RPG</title>
 
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;overflow:hidden;background:#050914;color:white;
- font-family:Arial,sans-serif;touch-action:none
-}
+body{margin:0;overflow:hidden;background:#050914;color:white;font-family:Arial,sans-serif;touch-action:none}
 canvas{display:block}
-.screen{
- position:fixed;inset:0;z-index:100;
- display:flex;align-items:center;justify-content:center;
- flex-direction:column;text-align:center;
- background:radial-gradient(circle at center,#153a60,#030712 75%);
- padding:20px
-}
-.screen h1{
- color:#59ceff;font-size:clamp(28px,6vw,52px);
- text-shadow:0 0 25px #008cff
-}
-.screen p{color:#a9cbea;max-width:550px;line-height:1.6}
-.mainBtn{
- border:1px solid #61caff;background:linear-gradient(135deg,#087ee8,#1648a0);
- color:white;padding:15px 25px;border-radius:12px;
- font-size:17px;font-weight:bold;margin:8px;cursor:pointer
-}
-.mainBtn:hover{filter:brightness(1.2)}
+button{cursor:pointer;touch-action:manipulation}
+.screen{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;background:radial-gradient(circle at center,#153a60,#030712 75%);padding:20px}
+.screen h1{color:#59ceff;font-size:clamp(30px,6vw,55px);text-shadow:0 0 25px #008cff}
+.screen p{color:#b4d2ef;max-width:550px;line-height:1.6}
+.mainBtn{border:1px solid #61caff;background:linear-gradient(135deg,#087ee8,#1648a0);color:white;padding:15px 25px;border-radius:12px;font-size:17px;font-weight:bold;margin:8px}
 #game{display:none}
 #hud{position:fixed;inset:0;pointer-events:none}
-.panel{
- background:linear-gradient(145deg,#102440dd,#071020dd);
- border:1px solid #43aaff77;border-radius:12px;
- box-shadow:0 0 20px #0088ff22;padding:12px
-}
-#top{
- position:absolute;top:12px;left:12px;right:12px;
- display:flex;justify-content:space-between;align-items:flex-start;gap:10px
-}
+.panel{background:linear-gradient(145deg,#102440dd,#071020dd);border:1px solid #43aaff77;border-radius:12px;box-shadow:0 0 20px #0088ff22;padding:12px}
+#top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 #stats{width:230px}
 .statlabel{font-size:12px;color:#a8c9ed;margin-top:8px}
-.bar{height:13px;background:#1a293d;border-radius:10px;overflow:hidden}
+.bar{height:12px;background:#1a293d;border-radius:10px;overflow:hidden}
 .fill{height:100%;transition:width .15s}
 #health{background:linear-gradient(90deg,#c51d36,#ff5366)}
 #mana{background:linear-gradient(90deg,#1746d1,#4bd7ff)}
 #xp{background:linear-gradient(90deg,#8b38ff,#e2a4ff)}
-#quest{max-width:290px;font-size:13px}
+#quest{max-width:280px;font-size:13px}
 #quest h3{margin:0 0 8px;color:#67caff}
-#menuBtn{
- pointer-events:auto;border:1px solid #49aaff;background:#102d4c;
- color:white;padding:10px 15px;border-radius:10px
-}
-#bottom{
- position:absolute;bottom:15px;left:15px;right:15px;
- display:flex;justify-content:space-between;align-items:flex-end
-}
+#menuBtn{pointer-events:auto;border:1px solid #49aaff;background:#102d4c;color:white;padding:12px 16px;border-radius:10px}
+#bottom{position:absolute;bottom:15px;left:15px;right:15px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
 #spells{display:flex;gap:8px;pointer-events:auto}
-.spell{
- width:68px;height:68px;border:1px solid #64baff;
- border-radius:14px;background:#10223cdd;color:white;
- font-size:25px;box-shadow:0 0 12px #0088ff22;cursor:pointer
-}
+.spell{width:65px;height:65px;border:1px solid #64baff;border-radius:14px;background:#10223cdd;color:white;font-size:24px;box-shadow:0 0 12px #0088ff22}
 .spell small{display:block;font-size:10px;margin-top:4px}
 .spell.active{border:2px solid #ffe26b;box-shadow:0 0 18px #ffdf4a}
-#crosshair{
- position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
- color:#9feaff;font-size:26px
-}
-#touch{position:absolute;bottom:105px;left:20px;display:none;pointer-events:auto}
-#stick{
- width:125px;height:125px;border-radius:50%;
- border:2px solid #71caff77;background:#102e4c88;position:relative
-}
-#knob{
- width:45px;height:45px;border-radius:50%;
- background:#63caffaa;border:2px solid #b9eaff;
- position:absolute;left:38px;top:38px
-}
-#touchActions{
- position:absolute;bottom:105px;right:15px;
- display:none;gap:8px;flex-direction:column;pointer-events:auto
-}
-.touchBtn{
- width:62px;height:62px;border-radius:50%;
- background:#142c4cdd;border:1px solid #5ccaff;color:white;font-size:23px
-}
-#toast{
- position:absolute;bottom:180px;left:50%;transform:translateX(-50%);
- background:#0b2444dd;border:1px solid #48aaff;padding:10px 18px;
- border-radius:12px;display:none
-}
-#menu{
- position:fixed;inset:0;background:#030914dd;
- display:none;align-items:center;justify-content:center;
- z-index:20;text-align:center
-}
-#menuBox{
- width:min(430px,92vw);padding:30px;border-radius:20px;
- border:1px solid #48baff;background:linear-gradient(145deg,#183858,#060e1d);
- box-shadow:0 0 50px #007bff33
-}
+#crosshair{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#9feaff;font-size:25px}
+#touch{position:absolute;bottom:110px;left:20px;display:none;pointer-events:auto}
+#stick{width:125px;height:125px;border-radius:50%;border:2px solid #71caff77;background:#102e4c88;position:relative}
+#knob{width:45px;height:45px;border-radius:50%;background:#63caffaa;border:2px solid #b9eaff;position:absolute;left:38px;top:38px}
+#touchActions{position:absolute;bottom:105px;right:15px;display:flex;gap:9px;flex-direction:column;pointer-events:auto}
+.touchBtn{width:64px;height:64px;border-radius:50%;background:#142c4cdd;border:1px solid #5ccaff;color:white;font-size:24px;box-shadow:0 0 15px #0088ff33}
+.touchBtn.attack{width:78px;height:78px;background:linear-gradient(135deg,#b92825,#ff7124);border:2px solid #ffc18a;font-size:28px;box-shadow:0 0 20px #ff5b2866}
+#toast{position:absolute;bottom:200px;left:50%;transform:translateX(-50%);background:#0b2444dd;border:1px solid #48aaff;padding:10px 18px;border-radius:12px;display:none;text-align:center;max-width:90%}
+#menu{position:fixed;inset:0;background:#030914dd;display:none;align-items:center;justify-content:center;z-index:20;text-align:center}
+#menuBox{width:min(430px,92vw);padding:25px;border-radius:20px;border:1px solid #48baff;background:linear-gradient(145deg,#183858,#060e1d);box-shadow:0 0 50px #007bff33}
 #menu h1{color:#6bd3ff;font-size:35px}
-.menuButton{
- display:block;width:100%;padding:14px;margin:10px 0;
- background:#087ee8;color:white;border:0;border-radius:10px;
- font-size:16px;font-weight:bold;cursor:pointer
-}
+.menuButton{display:block;width:100%;padding:14px;margin:10px 0;background:#087ee8;color:white;border:0;border-radius:10px;font-size:16px;font-weight:bold}
 @media(max-width:700px){
- #touch,#touchActions{display:flex}
- #stats{width:170px}
- #quest{max-width:160px;font-size:11px}
+ #touch{display:block}
+ #stats{width:165px}
+ #quest{max-width:155px;font-size:11px}
  #spells{gap:4px}
- .spell{width:53px;height:57px;font-size:20px}
+ .spell{width:49px;height:54px;font-size:19px}
  .spell small{font-size:8px}
  #bottom{bottom:8px}
 }
 </style>
 </head>
-
 <body>
 
-<!-- PREMIUM ZUGANG -->
 <div class="screen" id="premiumScreen">
 <h1>👑 ALPI ELEMENTARE</h1>
 <h2>PREMIUM FANTASY RPG</h2>
-<p>
-Dieses Abenteuer ist exklusiv für Alpi Games Premium-Mitglieder.
-Erlebe eine magische 3D-Welt voller Elementarkräfte, Gegner und Quests.
-</p>
+<p>Erkunde eine magische 3D-Welt, entdecke die Kräfte der vier Elemente und besiege Schattenkreaturen. Dieses Abenteuer ist exklusiv für Alpi Games Premium.</p>
 <button class="mainBtn" onclick="checkPremium()">👑 PREMIUM-ZUGANG PRÜFEN</button>
 <button class="mainBtn" onclick="location.href='index.html'">⬅ Zurück zu Alpi Games</button>
 <p id="premiumMessage">Premium erforderlich</p>
 </div>
 
-<!-- LADEBILDSCHIRM -->
 <div class="screen" id="loading" style="display:none">
 <h1>✨ ALPI ELEMENTARE ✨</h1>
 <p>Die magische Welt wird erschaffen...</p>
 <p id="loadText">3D-Engine wird geladen...</p>
 </div>
 
-<!-- SPIEL -->
 <div id="game">
 <div id="hud">
-
 <div id="top">
 <div class="panel" id="stats">
 <b>🧙 ELEMENTAR-MAGIER</b>
-
 <div class="statlabel">❤️ Leben <span id="hpText">100 / 100</span></div>
 <div class="bar"><div class="fill" id="health" style="width:100%"></div></div>
-
 <div class="statlabel">🔷 Mana <span id="manaText">100 / 100</span></div>
 <div class="bar"><div class="fill" id="mana" style="width:100%"></div></div>
-
 <div class="statlabel">⭐ Erfahrung <span id="xpText">0</span></div>
 <div class="bar"><div class="fill" id="xp" style="width:0%"></div></div>
-
 <div style="font-size:12px;margin-top:8px">Level <span id="level">1</span></div>
 </div>
-
 <div class="panel" id="quest">
 <h3>📜 Quest</h3>
 <div id="questText">Besiege 5 Schattenkreaturen.</div>
 <div style="margin-top:8px">Gegner: <span id="kills">0 / 5</span></div>
 <div style="margin-top:8px;color:#ffe36b">Belohnung: 500 Coins</div>
 </div>
-
 <button id="menuBtn" onclick="openMenu()">☰</button>
 </div>
 
@@ -177,15 +99,15 @@ Erlebe eine magische 3D-Welt voller Elementarkräfte, Gegner und Quests.
 
 <div id="bottom">
 <div id="spells">
-<button class="spell active" onclick="setSpell('fire')">🔥<small>Feuer</small></button>
-<button class="spell" onclick="setSpell('ice')">❄️<small>Eis</small></button>
-<button class="spell" onclick="setSpell('lightning')">⚡<small>Blitz</small></button>
-<button class="spell" onclick="setSpell('earth')">🪨<small>Erde</small></button>
+<button class="spell active" onclick="setSpell('fire')">🔥<small>Feuer [1]</small></button>
+<button class="spell" onclick="setSpell('ice')">❄️<small>Eis [2]</small></button>
+<button class="spell" onclick="setSpell('lightning')">⚡<small>Blitz [3]</small></button>
+<button class="spell" onclick="setSpell('earth')">🪨<small>Erde [4]</small></button>
 </div>
 <div class="panel" style="font-size:12px">
-WASD: Bewegung<br>
-Maus: Kamera<br>
-Linksklick: Zaubern
+PC: WASD bewegen<br>
+Maus: Kamera drehen<br>
+Leertaste: Springen
 </div>
 </div>
 
@@ -194,11 +116,10 @@ Linksklick: Zaubern
 </div>
 
 <div id="touchActions">
-<button class="touchBtn" onclick="castSpell()">🔥</button>
-<button class="touchBtn" onclick="jump()">⬆</button>
-<button class="touchBtn" onclick="dash()">💨</button>
+<button class="touchBtn attack" onclick="castSpell()" title="Angreifen">🔥</button>
+<button class="touchBtn" onclick="jump()" title="Springen">⬆</button>
+<button class="touchBtn" onclick="dash()" title="Sprint">💨</button>
 </div>
-
 <div id="toast"></div>
 </div>
 </div>
@@ -215,84 +136,65 @@ Linksklick: Zaubern
 </div>
 
 <script>
-/* PREMIUM CHECK */
-function checkPremium(){
- const edition=sessionStorage.getItem("alpiEditionV1");
+const PREMIUM_KEY="alpiEditionV1";
 
- if(edition==="premium"){
+function checkPremium(){
+ if(sessionStorage.getItem(PREMIUM_KEY)==="premium"){
   document.getElementById("premiumScreen").style.display="none";
   document.getElementById("loading").style.display="flex";
   loadThree();
  }else{
-  document.getElementById("premiumMessage").textContent=
-  "❌ Du brauchst Alpi Games Premium, um dieses Spiel zu starten.";
+  document.getElementById("premiumMessage").textContent="❌ Du brauchst Alpi Games Premium, um dieses Spiel zu starten.";
  }
 }
 
-/* THREE.JS LADE-SYSTEM MIT ALTERNATIVEN */
 function loadThree(){
  const urls=[
-  "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js",
-  "https://cdnjs.cloudflare.com/ajax/libs/three.js/r160/three.min.js"
+ "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js",
+ "https://cdnjs.cloudflare.com/ajax/libs/three.js/r160/three.min.js"
  ];
-
- function tryLoad(index){
-  if(index>=urls.length){
-   document.getElementById("loadText").innerHTML=
-   "Die 3D-Engine konnte nicht geladen werden.<br>Bitte Internet prüfen oder Seite neu laden.";
+ function attempt(i){
+  if(i>=urls.length){
+   document.getElementById("loadText").innerHTML="3D-Engine konnte nicht geladen werden. Bitte Internet prüfen und die Seite neu laden.";
    return;
   }
-
-  const script=document.createElement("script");
-  script.src=urls[index];
-  script.onload=()=>{
-   if(window.THREE){
-    document.getElementById("loadText").textContent="3D-Welt wird gestartet...";
-    startGame();
-   }else tryLoad(index+1);
-  };
-  script.onerror=()=>tryLoad(index+1);
-  document.head.appendChild(script);
+  const s=document.createElement("script");
+  s.src=urls[i];
+  s.onload=()=>window.THREE?startGame():attempt(i+1);
+  s.onerror=()=>attempt(i+1);
+  document.head.appendChild(s);
  }
- tryLoad(0);
+ attempt(0);
 }
 
-/* SPIEL ENGINE */
 let scene,camera,renderer,player;
 let enemies=[],projectiles=[],particles=[];
 let keys={};
 let yaw=0,pitch=.18,cameraDistance=8;
-let mouseLocked=false,paused=false,qualityHigh=true;
+let paused=false,qualityHigh=true;
 let hp=100,mana=100,xp=0,level=1,kills=0;
 let currentSpell="fire",velocityY=0,onGround=true;
 let dashTimer=0,invulnerable=0;
-let stickX=0,stickY=0;
-let lastTime=performance.now();
+let stickX=0,stickY=0,lastTime=performance.now();
+let rewardClaimed=false;
 
-function mat(color,roughness=.8,metalness=0){
+function material(color,roughness=.8,metalness=0){
  return new THREE.MeshStandardMaterial({color,roughness,metalness});
 }
-
-function mesh(geo,material,parent,x,y,z){
- const m=new THREE.Mesh(geo,material);
+function makeMesh(geo,mat,parent,x,y,z){
+ const m=new THREE.Mesh(geo,mat);
  m.position.set(x,y,z);
- m.castShadow=true;
- m.receiveShadow=true;
- parent.add(m);
- return m;
+ m.castShadow=true;m.receiveShadow=true;
+ parent.add(m);return m;
 }
-
 function heightAt(x,z){
- return Math.sin(x*.045)*2+
- Math.cos(z*.035)*2.5+
- Math.sin((x+z)*.025)*2;
+ return Math.sin(x*.045)*2+Math.cos(z*.035)*2.5+Math.sin((x+z)*.025)*2;
 }
 
 function startGame(){
  scene=new THREE.Scene();
  scene.background=new THREE.Color(0x91bde5);
  scene.fog=new THREE.Fog(0x91bde5,45,190);
-
  camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,500);
 
  renderer=new THREE.WebGLRenderer({antialias:true});
@@ -303,329 +205,178 @@ function startGame(){
  renderer.outputColorSpace=THREE.SRGBColorSpace;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;
  renderer.toneMappingExposure=1.15;
- document.body.appendChild(renderer.domElement);
+ document.getElementById("game").appendChild(renderer.domElement);
 
  scene.add(new THREE.HemisphereLight(0xbde5ff,0x29351c,2));
-
  const sun=new THREE.DirectionalLight(0xffe6bd,3);
- sun.position.set(45,70,30);
- sun.castShadow=true;
+ sun.position.set(45,70,30);sun.castShadow=true;
  sun.shadow.mapSize.set(1024,1024);
- sun.shadow.camera.left=-80;
- sun.shadow.camera.right=80;
- sun.shadow.camera.top=80;
- sun.shadow.camera.bottom=-80;
+ sun.shadow.camera.left=-80;sun.shadow.camera.right=80;
+ sun.shadow.camera.top=80;sun.shadow.camera.bottom=-80;
  scene.add(sun);
 
- const ground=new THREE.Mesh(
-  new THREE.PlaneGeometry(500,500,80,80),mat(0x527b3d)
- );
- ground.rotation.x=-Math.PI/2;
- ground.receiveShadow=true;
- scene.add(ground);
-
- for(let i=0;i<ground.geometry.attributes.position.count;i++){
-  const a=ground.geometry.attributes.position;
-  a.setY(i,heightAt(a.getX(i),a.getZ(i)));
- }
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500,80,80),material(0x527b3d));
+ ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+ const pos=ground.geometry.attributes.position;
+ for(let i=0;i<pos.count;i++)pos.setZ(i,heightAt(pos.getX(i),pos.getY(i)));
  ground.geometry.computeVertexNormals();
 
- const bark=mat(0x4d3021);
- const leaves=mat(0x244d30);
- const leaves2=mat(0x376b3b);
- const rockMat=mat(0x727d89);
-
- function createTree(x,z,s){
-  const y=heightAt(x,z);
-  const trunk=mesh(new THREE.CylinderGeometry(.35*s,.55*s,3*s,8),bark,scene,x,y+1.5*s,z);
-
-  for(let i=0;i<3;i++){
-   mesh(new THREE.ConeGeometry((2.3-i*.35)*s,3.2*s,8),
-   i===1?leaves2:leaves,scene,x,y+3.1*s+i*1.35*s,z);
-  }
+ const bark=material(0x4d3021),leaves=material(0x244d30),leaves2=material(0x376b3b);
+ function tree(x,z,s){
+  let y=heightAt(x,z);
+  makeMesh(new THREE.CylinderGeometry(.35*s,.55*s,3*s,8),bark,scene,x,y+1.5*s,z);
+  for(let i=0;i<3;i++)
+   makeMesh(new THREE.ConeGeometry((2.3-i*.35)*s,3.2*s,8),i===1?leaves2:leaves,scene,x,y+3.1*s+i*1.35*s,z);
  }
-
  for(let i=0;i<230;i++){
-  const x=(Math.random()-.5)*230;
-  const z=(Math.random()-.5)*230;
+  let x=(Math.random()-.5)*230,z=(Math.random()-.5)*230;
   if(Math.abs(x)<12&&Math.abs(z)<12)continue;
-  createTree(x,z,.65+Math.random()*.8);
+  tree(x,z,.65+Math.random()*.8);
  }
-
+ const rockMat=material(0x727d89);
  for(let i=0;i<100;i++){
-  const s=.5+Math.random()*1.7;
-  const x=(Math.random()-.5)*220;
-  const z=(Math.random()-.5)*220;
-  const rock=mesh(new THREE.DodecahedronGeometry(s,1),rockMat,scene,x,heightAt(x,z)+s*.45,z);
-  rock.scale.y=.7;
+  let s=.5+Math.random()*1.7,x=(Math.random()-.5)*220,z=(Math.random()-.5)*220;
+  const r=makeMesh(new THREE.DodecahedronGeometry(s,1),rockMat,scene,x,heightAt(x,z)+s*.45,z);
+  r.scale.y=.7;
  }
-
- const water=new THREE.Mesh(
-  new THREE.PlaneGeometry(45,35),
-  new THREE.MeshStandardMaterial({color:0x287fba,roughness:.22,metalness:.25,transparent:true,opacity:.85})
- );
- water.rotation.x=-Math.PI/2;
- water.position.set(25,-.2,35);
- scene.add(water);
-
- const ruinMat=mat(0x777e89);
+ const water=new THREE.Mesh(new THREE.PlaneGeometry(45,35),new THREE.MeshStandardMaterial({color:0x287fba,roughness:.22,metalness:.25,transparent:true,opacity:.85}));
+ water.rotation.x=-Math.PI/2;water.position.set(25,-.2,35);scene.add(water);
+ const ruin=material(0x777e89);
  for(let i=0;i<12;i++){
-  mesh(new THREE.BoxGeometry(1.7,5+Math.random()*2,1.7),
-  ruinMat,scene,55+i*2,heightAt(55+i*2,-25)+3,-25);
+  let x=55+i*2,z=-25;
+  makeMesh(new THREE.BoxGeometry(1.7,5+Math.random()*2,1.7),ruin,scene,x,heightAt(x,z)+3,z);
  }
 
- player=new THREE.Group();
- scene.add(player);
-
- const bodyMat=mat(0x263957,.5,.3);
- const robeMat=mat(0x16243d,.7);
- const skinMat=mat(0xe1b38c);
- const glowMat=new THREE.MeshStandardMaterial({
-  color:0x48caff,emissive:0x1688ff,emissiveIntensity:2
- });
-
- mesh(new THREE.CylinderGeometry(.65,.9,1.8,12),robeMat,player,0,1.5,0);
- mesh(new THREE.SphereGeometry(.48,16,16),skinMat,player,0,2.7,0);
- mesh(new THREE.ConeGeometry(.65,1.3,12),bodyMat,player,0,3.25,0);
- mesh(new THREE.BoxGeometry(.2,1.4,.2),glowMat,player,.8,1.8,0);
- mesh(new THREE.BoxGeometry(.2,1.4,.2),glowMat,player,-.8,1.8,0);
- mesh(new THREE.CylinderGeometry(.07,.1,3,8),bark,player,.8,2.2,-.25);
- mesh(new THREE.SphereGeometry(.3,16,16),glowMat,player,.8,3.8,-.25);
-
+ player=new THREE.Group();scene.add(player);
+ const robe=material(0x16243d),skin=material(0xe1b38c),armor=material(0x263957,.5,.3);
+ const glow=new THREE.MeshStandardMaterial({color:0x48caff,emissive:0x1688ff,emissiveIntensity:2});
+ makeMesh(new THREE.CylinderGeometry(.65,.9,1.8,12),robe,player,0,1.5,0);
+ makeMesh(new THREE.SphereGeometry(.48,16,16),skin,player,0,2.7,0);
+ makeMesh(new THREE.ConeGeometry(.65,1.3,12),armor,player,0,3.25,0);
+ makeMesh(new THREE.BoxGeometry(.2,1.4,.2),glow,player,.8,1.8,0);
+ makeMesh(new THREE.BoxGeometry(.2,1.4,.2),glow,player,-.8,1.8,0);
+ makeMesh(new THREE.CylinderGeometry(.07,.1,3,8),material(0x4d3021),player,.8,2.2,-.25);
+ makeMesh(new THREE.SphereGeometry(.3,16,16),glow,player,.8,3.8,-.25);
  player.position.set(0,heightAt(0,0),0);
 
- for(let i=0;i<18;i++){
-  createEnemy((Math.random()-.5)*100,(Math.random()-.5)*100);
- }
-
+ for(let i=0;i<18;i++)createEnemy((Math.random()-.5)*100,(Math.random()-.5)*100);
  document.getElementById("game").style.display="block";
  document.getElementById("loading").style.display="none";
  showToast("Willkommen in der Welt der Elemente!");
- updateCamera();
- requestAnimationFrame(animate);
+ updateCamera();requestAnimationFrame(animate);
 }
 
 function createEnemy(x,z){
- const enemy=new THREE.Group();
- scene.add(enemy);
- const eMat=mat(0x21162f,.5,.2);
- const eyeMat=new THREE.MeshStandardMaterial({
-  color:0xff334f,emissive:0xff0022,emissiveIntensity:2
- });
-
- mesh(new THREE.SphereGeometry(.9,12,12),eMat,enemy,0,1,0);
- mesh(new THREE.ConeGeometry(.65,1.5,8),eMat,enemy,0,2,0);
- mesh(new THREE.SphereGeometry(.13,8,8),eyeMat,enemy,-.3,1.5,.75);
- mesh(new THREE.SphereGeometry(.13,8,8),eyeMat,enemy,.3,1.5,.75);
-
- enemy.position.set(x,heightAt(x,z),z);
- enemies.push({mesh:enemy,hp:3,speed:1.5,attack:0});
+ const g=new THREE.Group();scene.add(g);
+ const dark=material(0x21162f,.5,.2);
+ const eyes=new THREE.MeshStandardMaterial({color:0xff334f,emissive:0xff0022,emissiveIntensity:2});
+ makeMesh(new THREE.SphereGeometry(.9,12,12),dark,g,0,1,0);
+ makeMesh(new THREE.ConeGeometry(.65,1.5,8),dark,g,0,2,0);
+ makeMesh(new THREE.SphereGeometry(.13,8,8),eyes,g,-.3,1.5,.75);
+ makeMesh(new THREE.SphereGeometry(.13,8,8),eyes,g,.3,1.5,.75);
+ g.position.set(x,heightAt(x,z),z);
+ enemies.push({mesh:g,hp:3,speed:1.5,attack:0});
 }
 
 function updateCamera(){
  if(!player)return;
  const target=new THREE.Vector3(player.position.x,player.position.y+2.6,player.position.z);
- camera.position.set(
-  target.x+Math.sin(yaw)*cameraDistance*Math.cos(pitch),
-  target.y+cameraDistance*Math.sin(pitch),
-  target.z+Math.cos(yaw)*cameraDistance*Math.cos(pitch)
- );
+ camera.position.set(target.x+Math.sin(yaw)*cameraDistance*Math.cos(pitch),target.y+cameraDistance*Math.sin(pitch),target.z+Math.cos(yaw)*cameraDistance*Math.cos(pitch));
  camera.lookAt(target);
 }
 
-rendererEvents();
-
-function rendererEvents(){
- document.addEventListener("keydown",e=>{
-  if(e.target.tagName==="INPUT")return;
-  keys[e.key.toLowerCase()]=true;
-  if(e.key===" "){jump();e.preventDefault();}
-  if(e.key==="1")setSpell("fire");
-  if(e.key==="2")setSpell("ice");
-  if(e.key==="3")setSpell("lightning");
-  if(e.key==="4")setSpell("earth");
-  if(e.key==="Escape")openMenu();
- });
- document.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
-
- document.addEventListener("mousemove",e=>{
-  if(mouseLocked){
-   yaw-=e.movementX*.002;
-   pitch=Math.max(-.1,Math.min(.8,pitch+e.movementY*.002));
-  }
- });
-
- document.addEventListener("pointerlockchange",()=>{
-  mouseLocked=document.pointerLockElement!==null;
- });
-
- document.addEventListener("mousedown",e=>{
-  if(e.button===0&&!paused)createProjectile();
- });
-
- document.addEventListener("click",()=>{
-  if(renderer&&renderer.domElement&&innerWidth>700&&!paused){
-   renderer.domElement.requestPointerLock?.();
-  }
- });
-
- window.addEventListener("resize",()=>{
-  if(!camera||!renderer)return;
-  camera.aspect=innerWidth/innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth,innerHeight);
- });
-}
-
-const stick=document.getElementById("stick");
-const knob=document.getElementById("knob");
-
-stick.addEventListener("pointerdown",e=>{
- stick.setPointerCapture(e.pointerId);
- moveStick(e);
+document.addEventListener("keydown",e=>{
+ if(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA")return;
+ keys[e.key.toLowerCase()]=true;
+ if(e.key===" "){jump();e.preventDefault();}
+ if(e.key==="1")setSpell("fire");
+ if(e.key==="2")setSpell("ice");
+ if(e.key==="3")setSpell("lightning");
+ if(e.key==="4")setSpell("earth");
+ if(e.key==="Escape")openMenu();
 });
-stick.addEventListener("pointermove",e=>{
- if(e.buttons)moveStick(e);
+document.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+
+document.addEventListener("mousemove",e=>{
+ if(document.pointerLockElement===renderer?.domElement){
+  yaw-=e.movementX*.002;
+  pitch=Math.max(-.1,Math.min(.8,pitch+e.movementY*.002));
+ }
 });
-stick.addEventListener("pointerup",()=>{
- stickX=stickY=0;
- knob.style.left="38px";
- knob.style.top="38px";
+document.addEventListener("mousedown",e=>{
+ if(e.button===0&&!paused&&renderer&&e.target===renderer.domElement)createProjectile();
+});
+document.addEventListener("click",e=>{
+ if(renderer&&e.target===renderer.domElement&&innerWidth>700&&!paused)
+  renderer.domElement.requestPointerLock?.();
+});
+window.addEventListener("resize",()=>{
+ if(!camera||!renderer)return;
+ camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
 });
 
+const stick=document.getElementById("stick"),knob=document.getElementById("knob");
+stick.addEventListener("pointerdown",e=>{stick.setPointerCapture(e.pointerId);moveStick(e);});
+stick.addEventListener("pointermove",e=>{if(e.buttons||e.pressure)moveStick(e);});
+stick.addEventListener("pointerup",resetStick);
+stick.addEventListener("pointercancel",resetStick);
+function resetStick(){stickX=stickY=0;knob.style.left="38px";knob.style.top="38px";}
 function moveStick(e){
- const r=stick.getBoundingClientRect();
- let x=e.clientX-r.left-62.5;
- let y=e.clientY-r.top-62.5;
- const len=Math.hypot(x,y);
- if(len>42){x=x/len*42;y=y/len*42;}
- stickX=x/42;
- stickY=y/42;
- knob.style.left=(38+x)+"px";
- knob.style.top=(38+y)+"px";
+ const r=stick.getBoundingClientRect();let x=e.clientX-r.left-62.5,y=e.clientY-r.top-62.5;
+ const len=Math.hypot(x,y);if(len>42){x=x/len*42;y=y/len*42;}
+ stickX=x/42;stickY=y/42;knob.style.left=(38+x)+"px";knob.style.top=(38+y)+"px";
 }
 
 function setSpell(type){
  currentSpell=type;
  document.querySelectorAll(".spell").forEach(b=>b.classList.remove("active"));
- const names=["fire","ice","lightning","earth"];
- const i=names.indexOf(type);
+ const names=["fire","ice","lightning","earth"],i=names.indexOf(type);
  if(i>=0)document.querySelectorAll(".spell")[i].classList.add("active");
  showToast(type.toUpperCase()+" ausgewählt");
 }
-
-function jump(){
- if(onGround&&!paused){
-  velocityY=10;
-  onGround=false;
- }
-}
-
-function dash(){
- if(!paused){
-  dashTimer=.22;
-  invulnerable=.35;
- }
-}
-
-function castSpell(){
- if(!paused)createProjectile();
-}
+function jump(){if(onGround&&!paused){velocityY=10;onGround=false;}}
+function dash(){if(!paused){dashTimer=.22;invulnerable=.35;}}
+function castSpell(){if(!paused)createProjectile();}
 
 function createProjectile(){
- if(mana<12){
-  showToast("Nicht genug Mana!");
-  return;
- }
+ if(mana<12){showToast("Nicht genug Mana!");return;}
  mana-=12;
-
- const color=currentSpell==="fire"?0xff5b13:
- currentSpell==="ice"?0x63eaff:
- currentSpell==="lightning"?0xffff32:0x9b7545;
-
- const material=new THREE.MeshStandardMaterial({
-  color,emissive:color,emissiveIntensity:2.5,roughness:.2
- });
-
- const geo=currentSpell==="earth"
- ?new THREE.DodecahedronGeometry(.45)
- :new THREE.SphereGeometry(.35,16,16);
-
- const ball=new THREE.Mesh(geo,material);
- scene.add(ball);
-
- const dir=new THREE.Vector3();
- camera.getWorldDirection(dir);
- ball.position.copy(player.position);
- ball.position.y+=2.6;
- ball.position.add(dir.clone().multiplyScalar(1.5));
-
- projectiles.push({
-  mesh:ball,dir,speed:currentSpell==="lightning"?45:30,
-  damage:currentSpell==="fire"?2:currentSpell==="lightning"?3:1,
-  life:3,spell:currentSpell
- });
+ const color=currentSpell==="fire"?0xff5b13:currentSpell==="ice"?0x63eaff:currentSpell==="lightning"?0xffff32:0x9b7545;
+ const m=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:2.5,roughness:.2});
+ const geo=currentSpell==="earth"?new THREE.DodecahedronGeometry(.45):new THREE.SphereGeometry(.35,16,16);
+ const ball=new THREE.Mesh(geo,m);scene.add(ball);
+ const dir=new THREE.Vector3();camera.getWorldDirection(dir);
+ ball.position.copy(player.position);ball.position.y+=2.6;ball.position.add(dir.clone().multiplyScalar(1.5));
+ projectiles.push({mesh:ball,dir,speed:currentSpell==="lightning"?45:30,damage:currentSpell==="fire"?2:currentSpell==="lightning"?3:1,life:3,spell:currentSpell});
 }
 
-function createBurst(position,color){
+function burst(position,color){
  for(let i=0;i<12;i++){
-  const p=new THREE.Mesh(
-   new THREE.SphereGeometry(.12,6,6),
-   new THREE.MeshBasicMaterial({color})
-  );
-  p.position.copy(position);
-  scene.add(p);
-  particles.push({
-   mesh:p,
-   velocity:new THREE.Vector3((Math.random()-.5)*7,Math.random()*6,(Math.random()-.5)*7),
-   life:.6
-  });
+  const p=new THREE.Mesh(new THREE.SphereGeometry(.12,6,6),new THREE.MeshBasicMaterial({color}));
+  p.position.copy(position);scene.add(p);
+  particles.push({mesh:p,velocity:new THREE.Vector3((Math.random()-.5)*7,Math.random()*6,(Math.random()-.5)*7),life:.6});
  }
 }
-
 function showToast(text){
- const t=document.getElementById("toast");
- t.textContent=text;
- t.style.display="block";
- clearTimeout(showToast.timer);
- showToast.timer=setTimeout(()=>t.style.display="none",1400);
+ const t=document.getElementById("toast");t.textContent=text;t.style.display="block";
+ clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>t.style.display="none",1600);
 }
-
-function openMenu(){
- paused=true;
- document.getElementById("menu").style.display="flex";
- if(document.pointerLockElement)document.exitPointerLock();
-}
-
-function resumeGame(){
- paused=false;
- document.getElementById("menu").style.display="none";
-}
-
+function openMenu(){paused=true;document.getElementById("menu").style.display="flex";if(document.pointerLockElement)document.exitPointerLock();}
+function resumeGame(){paused=false;document.getElementById("menu").style.display="none";}
 function toggleQuality(){
- qualityHigh=!qualityHigh;
- document.getElementById("quality").textContent=qualityHigh?"ULTRA":"NORMAL";
+ qualityHigh=!qualityHigh;document.getElementById("quality").textContent=qualityHigh?"ULTRA":"NORMAL";
  renderer.setPixelRatio(Math.min(devicePixelRatio,qualityHigh?1.5:1));
- renderer.shadowMap.enabled=qualityHigh;
- showToast("Grafik geändert!");
+ renderer.shadowMap.enabled=qualityHigh;showToast("Grafik geändert!");
 }
-
 function resetGame(){
- hp=100;mana=100;xp=0;level=1;kills=0;
+ hp=100;mana=100;xp=0;level=1;kills=0;rewardClaimed=false;
  player.position.set(0,heightAt(0,0),0);
-
- enemies.forEach(e=>scene.remove(e.mesh));
- enemies.length=0;
- for(let i=0;i<18;i++){
-  createEnemy((Math.random()-.5)*100,(Math.random()-.5)*100);
- }
-
- projectiles.forEach(p=>scene.remove(p.mesh));
- projectiles.length=0;
- resumeGame();
- showToast("Neues Abenteuer gestartet!");
+ enemies.forEach(e=>scene.remove(e.mesh));enemies.length=0;
+ for(let i=0;i<18;i++)createEnemy((Math.random()-.5)*100,(Math.random()-.5)*100);
+ projectiles.forEach(p=>scene.remove(p.mesh));projectiles.length=0;
+ particles.forEach(p=>scene.remove(p.mesh));particles.length=0;
+ resumeGame();showToast("Neues Abenteuer gestartet!");
 }
-
 function updateHUD(){
  document.getElementById("health").style.width=hp+"%";
  document.getElementById("mana").style.width=mana+"%";
@@ -635,87 +386,41 @@ function updateHUD(){
  document.getElementById("xpText").textContent=xp;
  document.getElementById("level").textContent=level;
  document.getElementById("kills").textContent=kills+" / 5";
-
- document.getElementById("questText").textContent=
- kills>=5?"Quest abgeschlossen! Besiege weitere Kreaturen für XP.":"Besiege 5 Schattenkreaturen.";
+ document.getElementById("questText").textContent=kills>=5?"Quest abgeschlossen! Besiege weitere Kreaturen für XP.":"Besiege 5 Schattenkreaturen.";
 }
 
 function animate(now){
  requestAnimationFrame(animate);
- const dt=Math.min((now-lastTime)/1000,.04);
- lastTime=now;
-
+ const dt=Math.min((now-lastTime)/1000,.04);lastTime=now;
  if(!paused){
-  mana=Math.min(100,mana+8*dt);
-  invulnerable=Math.max(0,invulnerable-dt);
-
+  mana=Math.min(100,mana+8*dt);invulnerable=Math.max(0,invulnerable-dt);
   let forward=0,side=0;
-  if(keys.w||keys.arrowup)forward=1;
-  if(keys.s||keys.arrowdown)forward=-1;
-  if(keys.a||keys.arrowleft)side=-1;
-  if(keys.d||keys.arrowright)side=1;
-
-  forward-=stickY;
-  side+=stickX;
-
-  const move=new THREE.Vector3(
-   Math.sin(yaw)*forward+Math.cos(yaw)*side,
-   0,
-   Math.cos(yaw)*forward-Math.sin(yaw)*side
-  );
+  if(keys.w||keys.arrowup)forward=1;if(keys.s||keys.arrowdown)forward=-1;
+  if(keys.a||keys.arrowleft)side=-1;if(keys.d||keys.arrowright)side=1;
+  forward-=stickY;side+=stickX;
+  const move=new THREE.Vector3(Math.sin(yaw)*forward+Math.cos(yaw)*side,0,Math.cos(yaw)*forward-Math.sin(yaw)*side);
   if(move.length()>0)move.normalize();
-
-  const speed=dashTimer>0?24:7;
-  dashTimer=Math.max(0,dashTimer-dt);
-
-  player.position.x+=move.x*speed*dt;
-  player.position.z+=move.z*speed*dt;
-
+  const speed=dashTimer>0?24:7;dashTimer=Math.max(0,dashTimer-dt);
+  player.position.x+=move.x*speed*dt;player.position.z+=move.z*speed*dt;
   if(move.length()>0)player.rotation.y=Math.atan2(move.x,move.z);
-
-  velocityY-=22*dt;
-  player.position.y+=velocityY*dt;
-
+  velocityY-=22*dt;player.position.y+=velocityY*dt;
   const floor=heightAt(player.position.x,player.position.z);
-  if(player.position.y<=floor){
-   player.position.y=floor;
-   velocityY=0;
-   onGround=true;
-  }
-
+  if(player.position.y<=floor){player.position.y=floor;velocityY=0;onGround=true;}
   player.position.x=Math.max(-230,Math.min(230,player.position.x));
   player.position.z=Math.max(-230,Math.min(230,player.position.z));
 
   for(let i=projectiles.length-1;i>=0;i--){
-   const p=projectiles[i];
-   p.mesh.position.add(p.dir.clone().multiplyScalar(p.speed*dt));
-   p.life-=dt;
-
+   const p=projectiles[i];p.mesh.position.add(p.dir.clone().multiplyScalar(p.speed*dt));p.life-=dt;
    for(let j=enemies.length-1;j>=0;j--){
     const e=enemies[j];
     if(p.mesh.position.distanceTo(e.mesh.position.clone().add(new THREE.Vector3(0,1,0)))<1.6){
-     e.hp-=p.damage;
-     createBurst(p.mesh.position,p.mesh.material.color);
-
-     if(p.spell==="earth")e.hp-=1;
-
-     scene.remove(p.mesh);
-     projectiles.splice(i,1);
-
+     e.hp-=p.damage;if(p.spell==="earth")e.hp-=1;
+     burst(p.mesh.position,p.mesh.material.color);scene.remove(p.mesh);projectiles.splice(i,1);
      if(e.hp<=0){
-      createBurst(e.mesh.position,0xff55bb);
-      scene.remove(e.mesh);
-      enemies.splice(j,1);
-      kills++;
-      xp+=25;
-
-      if(xp>=level*100){
-       xp=0;level++;hp=100;mana=100;
-       showToast("LEVEL UP! LEVEL "+level);
-      }
-
-      if(kills===5){
-       showToast("QUEST ABGESCHLOSSEN! +500 COINS");
+      burst(e.mesh.position,0xff55bb);scene.remove(e.mesh);enemies.splice(j,1);kills++;xp+=25;
+      if(xp>=level*100){xp=0;level++;hp=100;mana=100;showToast("LEVEL UP! LEVEL "+level);}
+      if(kills===5&&!rewardClaimed){
+       rewardClaimed=true;showToast("QUEST ABGESCHLOSSEN! +500 COINS");
        try{
         const profile=JSON.parse(localStorage.getItem("alpiProfileV1")||"{}");
         profile.coins=(Number(profile.coins)||0)+500;
@@ -726,58 +431,29 @@ function animate(now){
      break;
     }
    }
-
-   if(p.life<=0){
-    scene.remove(p.mesh);
-    projectiles.splice(i,1);
-   }
+   if(p.life<=0){scene.remove(p.mesh);projectiles.splice(i,1);}
   }
 
   for(const e of enemies){
-   const dx=player.position.x-e.mesh.position.x;
-   const dz=player.position.z-e.mesh.position.z;
-   const dist=Math.hypot(dx,dz);
-
+   const dx=player.position.x-e.mesh.position.x,dz=player.position.z-e.mesh.position.z,dist=Math.hypot(dx,dz);
    if(dist>1.8&&dist<35){
-    e.mesh.position.x+=dx/dist*e.speed*dt;
-    e.mesh.position.z+=dz/dist*e.speed*dt;
-    e.mesh.position.y=heightAt(e.mesh.position.x,e.mesh.position.z);
-    e.mesh.rotation.y=Math.atan2(dx,dz);
+    e.mesh.position.x+=dx/dist*e.speed*dt;e.mesh.position.z+=dz/dist*e.speed*dt;
+    e.mesh.position.y=heightAt(e.mesh.position.x,e.mesh.position.z);e.mesh.rotation.y=Math.atan2(dx,dz);
    }
-
    e.attack-=dt;
    if(dist<2.5&&e.attack<=0){
-    if(invulnerable<=0){
-     hp=Math.max(0,hp-8);
-     showToast("Du wurdest getroffen!");
-    }
+    if(invulnerable<=0){hp=Math.max(0,hp-8);showToast("Du wurdest getroffen!");}
     e.attack=1.2;
    }
   }
-
-  if(hp<=0){
-   hp=100;
-   player.position.set(0,heightAt(0,0),0);
-   showToast("Du bist zurück am Magierturm!");
-  }
-
+  if(hp<=0){hp=100;player.position.set(0,heightAt(0,0),0);showToast("Du bist zurück am Magierturm!");}
   for(let i=particles.length-1;i>=0;i--){
-   const p=particles[i];
-   p.mesh.position.add(p.velocity.clone().multiplyScalar(dt));
-   p.velocity.y-=8*dt;
-   p.life-=dt;
-   if(p.life<=0){
-    scene.remove(p.mesh);
-    particles.splice(i,1);
-   }
+   const p=particles[i];p.mesh.position.add(p.velocity.clone().multiplyScalar(dt));p.velocity.y-=8*dt;p.life-=dt;
+   if(p.life<=0){scene.remove(p.mesh);particles.splice(i,1);}
   }
  }
-
- updateCamera();
- updateHUD();
- renderer.render(scene,camera);
+ updateCamera();updateHUD();renderer.render(scene,camera);
 }
 </script>
-
 </body>
 </html>
