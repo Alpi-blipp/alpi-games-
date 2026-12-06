@@ -2,29 +2,52 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>ALPI GEOMETRY DASH</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Alpi Geometry Neon</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#050716;color:white;font-family:Arial;overflow:hidden;touch-action:none}
-canvas{display:block;width:100vw;height:100dvh;background:#080b20}
-#hud{position:fixed;top:10px;left:0;right:0;text-align:center;pointer-events:none}
-#title{font-weight:bold;font-size:20px;color:#67eaff;text-shadow:0 0 15px #00aaff}
-#progressBox{width:min(70%,450px);height:13px;border:1px solid #65eaff;background:#10182c;margin:10px auto;border-radius:20px;overflow:hidden}
-#progress{height:100%;width:0;background:linear-gradient(90deg,#00aaff,#65fff0)}
-#stats{font-size:13px;color:#d4e8ff}
-#menu{position:fixed;inset:0;background:#050716dd;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
-#panel{max-width:450px;background:linear-gradient(145deg,#172e58,#090d20);border:1px solid #45caff;border-radius:22px;padding:25px;box-shadow:0 0 35px #007bff44}
-h1{color:#67eaff;text-shadow:0 0 20px #00aaff}
-button{border:1px solid #65eaff;background:linear-gradient(135deg,#087ee8,#1248a0);color:white;font-weight:bold;border-radius:12px;padding:14px 22px;font-size:16px}
-#start{margin-top:15px;width:100%}
-#touchControls{position:fixed;bottom:18px;left:0;right:0;display:none;justify-content:space-between;align-items:flex-end;padding:0 18px;pointer-events:none}
-.touchBtn{pointer-events:auto;width:90px;height:80px;border-radius:20px;background:#087ee8cc;border:2px solid #8ceaff;box-shadow:0 0 18px #00aaff66;font-size:24px;user-select:none;-webkit-user-select:none;touch-action:none}
-.flyButtons{display:flex;flex-direction:column;gap:12px}
-.flyBtn{width:85px;height:72px;background:#7a2be0cc;border-color:#d6a5ff}
-#jumpBtn{background:#087ee8cc}
-#message{font-size:15px;color:#cce9ff;line-height:1.6}
-@media(max-width:800px){#touchControls{display:flex}#title{font-size:17px}}
+body{
+ margin:0;overflow:hidden;background:#080019;color:white;
+ font-family:Arial,sans-serif;touch-action:none
+}
+canvas{display:block;width:100vw;height:100vh}
+#hud{
+ position:absolute;top:12px;left:0;width:100%;
+ display:flex;justify-content:space-around;align-items:center;
+ font-weight:bold;text-shadow:0 0 12px #00ffff;
+ pointer-events:none;flex-wrap:wrap
+}
+#hud span{background:#14062dcc;padding:9px 13px;border:1px solid #00ffff;border-radius:12px}
+#progress{position:absolute;top:65px;left:10%;width:80%;height:12px;background:#222;border-radius:20px;overflow:hidden}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#00ffff,#ff00ff,#ffff00);box-shadow:0 0 20px #00ffff}
+#menu{
+ position:absolute;inset:0;background:#050014bb;display:flex;
+ align-items:center;justify-content:center;text-align:center
+}
+.panel{
+ width:92%;max-width:440px;padding:24px;
+ background:linear-gradient(145deg,#17002c,#071c3d);
+ border:2px solid #00ffff;border-radius:22px;
+ box-shadow:0 0 30px #00ffff,0 0 60px #ff00ff55
+}
+h1{color:#00ffff;text-shadow:0 0 20px #00ffff;font-size:34px}
+button{
+ background:linear-gradient(135deg,#00ffff,#8b00ff);
+ color:white;border:0;border-radius:12px;padding:13px 20px;
+ font-size:17px;font-weight:bold;margin:5px;
+ box-shadow:0 0 15px #00ffff55
+}
+button:active{transform:scale(.94)}
+#cheats{display:none;margin-top:12px}
+#cheats button{font-size:13px;padding:9px}
+#jump{
+ position:absolute;bottom:25px;right:25px;width:95px;height:95px;
+ border-radius:50%;font-size:20px;background:#ff00ccaa;
+ border:3px solid #ff88ff;box-shadow:0 0 25px #ff00ff
+}
+#flyControls{position:absolute;bottom:20px;left:15px;display:none}
+#flyControls button{width:80px;height:65px}
+#message{font-size:17px;color:#ffe600;min-height:25px}
 </style>
 </head>
 <body>
@@ -32,38 +55,45 @@ button{border:1px solid #65eaff;background:linear-gradient(135deg,#087ee8,#1248a
 <canvas id="game"></canvas>
 
 <div id="hud">
- <div id="title">⚡ ALPI GEOMETRY DASH ⚡</div>
- <div id="progressBox"><div id="progress"></div></div>
- <div id="stats">Level 1 • 0%</div>
+ <span id="level">LEVEL 1</span>
+ <span id="coins">🪙 0</span>
+ <span id="mode">CUBE</span>
 </div>
 
-<div id="touchControls">
- <button class="touchBtn" id="jumpBtn">⬆<br><small>SPRINGEN</small></button>
- <div class="flyButtons">
-  <button class="touchBtn flyBtn" id="flyUp">⬆<br><small>HOCH</small></button>
-  <button class="touchBtn flyBtn" id="flyDown">⬇<br><small>RUNTER</small></button>
- </div>
+<div id="progress"><div id="bar"></div></div>
+
+<button id="jump" onclick="jump()">SPRINGEN</button>
+
+<div id="flyControls">
+ <button id="up">HOCH</button>
+ <button id="down">RUNTER</button>
 </div>
 
 <div id="menu">
- <div id="panel">
-  <h1>⚡ ALPI GEOMETRY DASH</h1>
-  <p id="message">Springe über Hindernisse, fliege durch Portale und schaffe immer schwierigere Level!</p>
-  <p>🟦 Cube: Springen<br>🚀 Flugmodus: HOCH und RUNTER gedrückt halten</p>
-  <button id="start">SPIEL STARTEN</button>
+ <div class="panel">
+  <h1>ALPI GEOMETRY</h1>
+  <p>NEON DIMENSION</p>
+  <div id="message">Bereit für dein Abenteuer?</div>
+  <button onclick="startGame()">SPIELEN</button>
+  <button onclick="toggleCheats()">CHEATS</button>
+  <div id="cheats">
+   <button onclick="setCheat('ghost')">GHOST AN/AUS</button>
+   <button onclick="setCheat('slow')">SLOW AN/AUS</button>
+   <button onclick="setCheat('rainbow')">RAINBOW AN/AUS</button>
+   <button onclick="setCheat('jump')">SUPERSPRUNG AN/AUS</button>
+   <button onclick="setCheat('reset')">CHEATS RESET</button>
+  </div>
+  <p id="cheatStatus">Cheats: AUS</p>
+  <p>PC: Leertaste / Mausklick</p>
+  <p>iPad: SPRINGEN-Taste</p>
  </div>
 </div>
 
 <script>
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
-const menu=document.getElementById("menu");
-const message=document.getElementById("message");
-const startBtn=document.getElementById("start");
-const progressBar=document.getElementById("progress");
-const stats=document.getElementById("stats");
 
-let W=0,H=0,ground=0;
+let W,H,ground;
 function resize(){
  W=canvas.width=innerWidth*devicePixelRatio;
  H=canvas.height=innerHeight*devicePixelRatio;
@@ -71,268 +101,346 @@ function resize(){
  canvas.style.height=innerHeight+"px";
  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
  W=innerWidth;H=innerHeight;
- ground=H-105;
+ ground=H*.78;
 }
-addEventListener("resize",resize);
-resize();
+resize();addEventListener("resize",resize);
 
-let running=false,dead=false,flight=false;
-let level=1,progress=0,coins=0;
-let speed=6,world=0,levelLength=6500;
-let cube={x:120,y:0,size:34,vy:0,rotation:0,onGround:false};
-let obstacles=[],portals=[],particles=[];
-let jumpHeld=false,flyUpHeld=false,flyDownHeld=false;
-let lastTime=0;
+let level=1,coins=0,world=0,speed=6;
+let running=false,dead=false,aircraft=false;
+let ghost=false,slow=false,rainbow=false,superjump=false;
+let obstacles=[],particles=[],stars=[];
+let player={x:100,y:0,size:38,vy:0,grounded:true,rotation:0};
+let flyUp=false,flyDown=false;
+let levelLength=4500;
+let lastReward=0;
 
-function makeLevel(){
- obstacles=[];portals=[];
- levelLength=6500+level*500;
- let x=500;
+function loadProfile(){
+ try{
+  let p=JSON.parse(localStorage.getItem("alpiProfileV1")||"{}");
+  coins=Number(p.coins)||0;
+ }catch(e){coins=0}
+ updateCoins();
+}
+function updateCoins(){
+ document.getElementById("coins").textContent="🪙 "+coins;
+}
+function saveCoins(amount){
+ try{
+  let p=JSON.parse(localStorage.getItem("alpiProfileV1")||"{}");
+  p.coins=(Number(p.coins)||0)+amount;
+  coins=p.coins;
+  localStorage.setItem("alpiProfileV1",JSON.stringify(p));
+ }catch(e){coins+=amount}
+ updateCoins();
+}
+loadProfile();
+
+function toggleCheats(){
+ let c=document.getElementById("cheats");
+ c.style.display=c.style.display==="block"?"none":"block";
+}
+function setCheat(c){
+ if(c==="ghost")ghost=!ghost;
+ if(c==="slow")slow=!slow;
+ if(c==="rainbow")rainbow=!rainbow;
+ if(c==="jump")superjump=!superjump;
+ if(c==="reset"){
+ ghost=false;slow=false;rainbow=false;superjump=false;
+ }
+ document.getElementById("cheatStatus").textContent=
+ "Ghost: "+(ghost?"AN":"AUS")+" | Slow: "+(slow?"AN":"AUS")+
+ " | Rainbow: "+(rainbow?"AN":"AUS")+" | Superjump: "+(superjump?"AN":"AUS");
+}
+
+function startGame(){
+ level=1;world=0;speed=6;dead=false;running=true;
+ aircraft=false;
+ player.y=ground-player.size;player.vy=0;
+ player.grounded=true;player.rotation=0;
+ createLevel();
+ document.getElementById("menu").style.display="none";
+ document.getElementById("level").textContent="LEVEL "+level;
+}
+
+function createLevel(){
+ obstacles=[];
+ world=0;
+ levelLength=4500+level*500;
+ let x=600;
  while(x<levelLength-300){
   let r=Math.random();
-  if(r<.5){
-   obstacles.push({x,type:"spike",count:1+Math.floor(Math.random()*3)});
-  }else if(r<.75){
-   obstacles.push({x,type:"block",h:40+Math.random()*65});
+  if(r<.55){
+   obstacles.push({type:"spike",x:x,w:42,h:45});
+   if(level>2&&Math.random()<.35)
+    obstacles.push({type:"spike",x:x+43,w:42,h:45});
+  }else if(r<.78){
+   let count=2+Math.floor(Math.random()*Math.min(4,level));
+   obstacles.push({type:"stairs",x:x,w:count*48,h:count*28,count:count});
   }else{
-   obstacles.push({x,type:"stairs",count:2+Math.floor(Math.random()*4)});
+   obstacles.push({type:"portal",x:x,w:55,h:100});
   }
-  x+=280+Math.random()*280;
+  x+=280+Math.random()*220;
  }
- portals.push({x:1300,type:"fly"});
- portals.push({x:3400,type:"cube"});
- portals.push({x:4500,type:"fly"});
- portals.push({x:levelLength-900,type:"cube"});
+ obstacles.push({type:"finish",x:levelLength,w:50,h:ground});
 }
-
-function reset(){
- world=0;progress=0;dead=false;flight=false;
- cube.y=ground-cube.size;cube.vy=0;cube.rotation=0;
- cube.onGround=true;
- makeLevel();
-}
-
-function start(){
- menu.style.display="none";
- running=true;reset();
- lastTime=performance.now();
- requestAnimationFrame(loop);
-}
-
-startBtn.onclick=start;
 
 function jump(){
- if(running&&!dead&&!flight&&cube.onGround){
-  cube.vy=-14.5;
-  cube.onGround=false;
+ if(!running)return;
+ if(aircraft){
+  player.vy=-6;
+ }else if(player.grounded){
+  player.vy=superjump?-17:-12;
+  player.grounded=false;
  }
 }
-function bindHold(id,setter){
- const b=document.getElementById(id);
- b.addEventListener("pointerdown",e=>{
-  e.preventDefault();setter(true);
-  b.setPointerCapture(e.pointerId);
- });
- b.addEventListener("pointerup",e=>{e.preventDefault();setter(false)});
- b.addEventListener("pointercancel",()=>setter(false));
- b.addEventListener("lostpointercapture",()=>setter(false));
-}
-bindHold("flyUp",v=>flyUpHeld=v);
-bindHold("flyDown",v=>flyDownHeld=v);
-
-document.getElementById("jumpBtn").addEventListener("pointerdown",e=>{
- e.preventDefault();jump();
-});
-
-canvas.addEventListener("pointerdown",e=>{
- if(!running)return;
- if(e.clientX<W*.65)jump();
-});
-
 addEventListener("keydown",e=>{
- if(e.code==="Space"||e.code==="ArrowUp"||e.code==="KeyW"){
+ if(e.code==="Space"||e.code==="ArrowUp"){
   e.preventDefault();jump();
  }
- if(e.code==="ArrowDown"||e.code==="KeyS")flyDownHeld=true;
- if(e.code==="KeyW"||e.code==="ArrowUp")flyUpHeld=true;
 });
-addEventListener("keyup",e=>{
- if(e.code==="ArrowDown"||e.code==="KeyS")flyDownHeld=false;
- if(e.code==="KeyW"||e.code==="ArrowUp")flyUpHeld=false;
-});
+canvas.addEventListener("pointerdown",jump);
 
-function drawBackground(){
- let g=ctx.createLinearGradient(0,0,0,H);
- g.addColorStop(0,"#101a45");g.addColorStop(1,"#070817");
+function holdButton(id,up,down){
+ const b=document.getElementById(id);
+ b.addEventListener("pointerdown",e=>{e.preventDefault();up()});
+ b.addEventListener("pointerup",down);
+ b.addEventListener("pointerleave",down);
+ b.addEventListener("pointercancel",down);
+}
+holdButton("up",()=>flyUp=true,()=>flyUp=false);
+holdButton("down",()=>flyDown=true,()=>flyDown=false);
+
+function neonBackground(){
+ let g=ctx.createLinearGradient(0,0,W,H);
+ g.addColorStop(0,"#090025");
+ g.addColorStop(.25,"#19004a");
+ g.addColorStop(.5,"#002e65");
+ g.addColorStop(.75,"#47005c");
+ g.addColorStop(1,"#08001e");
  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
 
- for(let i=0;i<55;i++){
-  let x=(i*173-world*.15)%W;
-  let y=(i*79)%Math.max(ground-80,1);
-  ctx.fillStyle="#91dfff66";
-  ctx.fillRect(x,y,2,2);
+ for(let i=0;i<8;i++){
+  let x=(i*180-world*.12)% (W+200);
+  let y=H*.15+Math.sin(Date.now()*.0005+i)*H*.2;
+  let rg=ctx.createRadialGradient(x,y,0,x,y,180);
+  rg.addColorStop(0,["#00ffff55","#ff00ff55","#6600ff55"][i%3]);
+  rg.addColorStop(1,"transparent");
+  ctx.fillStyle=rg;ctx.fillRect(x-180,y-180,360,360);
  }
-
- ctx.fillStyle="#131c40";
- ctx.fillRect(0,ground,W,H-ground);
-
- ctx.strokeStyle="#2458a3";
- ctx.lineWidth=2;
- ctx.beginPath();ctx.moveTo(0,ground);ctx.lineTo(W,ground);ctx.stroke();
-
- for(let x=-(world%70);x<W;x+=70){
-  ctx.strokeStyle="#18345b";
-  ctx.beginPath();ctx.moveTo(x,ground);ctx.lineTo(x+35,H);ctx.stroke();
+ for(let i=0;i<40;i++){
+  let x=(i*97-world*.2)%(W+30);
+  let y=(i*71)%ground;
+  ctx.fillStyle="#ffffff99";
+  ctx.fillRect(x,y,2,2);
  }
 }
 
-function drawCube(){
- ctx.save();
- ctx.translate(cube.x+cube.size/2,cube.y+cube.size/2);
- ctx.rotate(cube.rotation);
- let g=ctx.createLinearGradient(-18,-18,18,18);
- g.addColorStop(0,"#00f5ff");g.addColorStop(1,"#146cff");
- ctx.fillStyle=g;
- ctx.shadowColor="#00cfff";ctx.shadowBlur=20;
- ctx.fillRect(-cube.size/2,-cube.size/2,cube.size,cube.size);
+function drawGround(){
+ ctx.fillStyle="#11152b";
+ ctx.fillRect(0,ground,W,H-ground);
+ ctx.strokeStyle="#00ffff";
+ ctx.lineWidth=3;
+ ctx.shadowBlur=18;ctx.shadowColor="#00ffff";
+ ctx.beginPath();ctx.moveTo(0,ground);ctx.lineTo(W,ground);ctx.stroke();
  ctx.shadowBlur=0;
- ctx.strokeStyle="#c8ffff";ctx.lineWidth=3;
- ctx.strokeRect(-cube.size/2,-cube.size/2,cube.size,cube.size);
- ctx.fillStyle="#061a37";
- ctx.fillRect(-9,-5,5,7);ctx.fillRect(5,-5,5,7);
- ctx.fillStyle="white";
- ctx.fillRect(-8,-4,2,3);ctx.fillRect(6,-4,2,3);
+
+ for(let x=-(world%70);x<W;x+=70){
+  ctx.strokeStyle="#ff00ff44";
+  ctx.beginPath();ctx.moveTo(x,ground);ctx.lineTo(x+50,H);ctx.stroke();
+ }
+}
+
+function drawSpike(x,y,w,h){
+ ctx.save();
+ ctx.shadowBlur=20;ctx.shadowColor="#ff1744";
+ let g=ctx.createLinearGradient(x,y-h,x+w,y);
+ g.addColorStop(0,"#ffffff");g.addColorStop(.2,"#ff3355");
+ g.addColorStop(.55,"#a90033");g.addColorStop(1,"#30001c");
+ ctx.fillStyle=g;
+ ctx.beginPath();
+ ctx.moveTo(x,y);
+ ctx.lineTo(x+w*.5,y-h);
+ ctx.lineTo(x+w,y);
+ ctx.closePath();ctx.fill();
+
+ ctx.strokeStyle="#ff9bb5";ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(x+3,y-3);ctx.lineTo(x+w*.5,y-h+5);
+ ctx.stroke();
  ctx.restore();
 }
 
-function drawSpike(x){
- ctx.fillStyle="#ff315e";
- ctx.shadowColor="#ff174d";ctx.shadowBlur=12;
- ctx.beginPath();ctx.moveTo(x,ground);ctx.lineTo(x+25,ground-43);ctx.lineTo(x+50,ground);ctx.closePath();ctx.fill();
- ctx.shadowBlur=0;
- ctx.strokeStyle="#ffc0d0";ctx.lineWidth=2;ctx.stroke();
-}
-
-function drawObstacles(){
- for(let o of obstacles){
-  let x=o.x-world;
-  if(x<-150||x>W+150)continue;
-  if(o.type==="spike"){
-   for(let i=0;i<o.count;i++)drawSpike(x+i*42);
-  }else if(o.type==="block"){
-   ctx.fillStyle="#7135d5";ctx.shadowColor="#a34bff";ctx.shadowBlur=14;
-   ctx.fillRect(x,ground-o.h,42,o.h);
-   ctx.shadowBlur=0;ctx.strokeStyle="#d6a5ff";ctx.lineWidth=3;
-   ctx.strokeRect(x,ground-o.h,42,o.h);
-  }else{
-   for(let i=0;i<o.count;i++){
-    let h=30+i*22;
-    ctx.fillStyle="#176fd1";
-    ctx.fillRect(x+i*40,ground-h,40,h);
-    ctx.strokeStyle="#74d9ff";ctx.strokeRect(x+i*40,ground-h,40,h);
-   }
-  }
- }
-}
-
-function drawPortals(){
- for(let p of portals){
-  let x=p.x-world;
-  if(x<-100||x>W+100)continue;
-  ctx.save();
-  ctx.shadowBlur=25;
-  ctx.shadowColor=p.type==="fly"?"#a84bff":"#00eaff";
-  ctx.strokeStyle=p.type==="fly"?"#d7a2ff":"#73ffff";
-  ctx.lineWidth=8;
-  ctx.beginPath();ctx.ellipse(x,ground-65,23,65,0,0,Math.PI*2);ctx.stroke();
+function drawStairs(o,x){
+ // Treppen sind solide Plattformen und verursachen KEINEN Schaden.
+ for(let i=0;i<o.count;i++){
+  let bx=x+i*48;
+  let by=ground-(i+1)*28;
+  let g=ctx.createLinearGradient(bx,by,bx+48,by+28);
+  g.addColorStop(0,"#00ffff");
+  g.addColorStop(.5,"#166aff");
+  g.addColorStop(1,"#3900a8");
+  ctx.fillStyle=g;
+  ctx.shadowBlur=12;ctx.shadowColor="#00ffff";
+  ctx.fillRect(bx,by,48,28);
   ctx.shadowBlur=0;
-  ctx.fillStyle="white";ctx.font="bold 12px Arial";
-  ctx.textAlign="center";ctx.fillText(p.type==="fly"?"FLUG":"CUBE",x,ground-145);
-  ctx.restore();
+  ctx.strokeStyle="#9fffff";ctx.lineWidth=2;
+  ctx.strokeRect(bx,by,48,28);
+  ctx.fillStyle="#ffffff55";
+  ctx.fillRect(bx+4,by+4,40,4);
  }
 }
 
-function collision(){
- let px=cube.x+cube.size-5;
- let py=cube.y+cube.size-4;
- for(let o of obstacles){
-  let x=o.x-world;
-  if(o.type==="spike"){
-   for(let i=0;i<o.count;i++){
-    let sx=x+i*42;
-    if(px>sx+5&&cube.x<sx+45&&py>ground-35)return true;
-   }
-  }else if(o.type==="block"){
-   if(px>x&&cube.x<x+42&&py>ground-o.h)return true;
-  }else{
-   for(let i=0;i<o.count;i++){
-    let sx=x+i*40,h=30+i*22;
-    if(px>sx&&cube.x<sx+40&&py>ground-h)return true;
-   }
-  }
- }
- return false;
-}
-
-function update(dt){
- speed=6+Math.min(level*.25,5);
- world+=speed*dt*60;
- progress=Math.min(100,world/levelLength*100);
-
- for(let p of portals){
-  if(Math.abs(p.x-world-cube.x)<speed*dt*60+5){
-   if(p.type==="fly")flight=true;
-   else flight=false;
-  }
- }
-
- if(flight){
-  if(flyUpHeld)cube.vy=-7;
-  else if(flyDownHeld)cube.vy=7;
-  else cube.vy*=.92;
-  cube.y+=cube.vy*dt*60;
-  cube.y=Math.max(50,Math.min(ground-cube.size,cube.y));
-  cube.rotation+=.04*dt*60;
+function drawPlayer(){
+ ctx.save();
+ ctx.translate(player.x+player.size/2,player.y+player.size/2);
+ ctx.rotate(player.rotation);
+ if(aircraft){
+  ctx.shadowBlur=25;ctx.shadowColor="#00ffff";
+  let g=ctx.createLinearGradient(-25,-20,25,20);
+  g.addColorStop(0,"#ffffff");g.addColorStop(.3,"#00ffff");
+  g.addColorStop(.7,"#0077ff");g.addColorStop(1,"#ff00ff");
+  ctx.fillStyle=g;
+  ctx.beginPath();
+  ctx.moveTo(27,0);ctx.lineTo(-18,-18);
+  ctx.lineTo(-10,-5);ctx.lineTo(-25,-8);
+  ctx.lineTo(-18,0);ctx.lineTo(-25,8);
+  ctx.lineTo(-10,5);ctx.lineTo(-18,18);
+  ctx.closePath();ctx.fill();
+  ctx.strokeStyle="#ffffff";ctx.stroke();
+  ctx.fillStyle="#ffcc00";ctx.fillRect(-28,-4,8,8);
  }else{
-  cube.vy+=.75*dt*60;
-  cube.y+=cube.vy*dt*60;
-  if(cube.y+cube.size>=ground){
-   cube.y=ground-cube.size;
-   cube.vy=0;cube.onGround=true;
-  }else cube.onGround=false;
-  if(!cube.onGround)cube.rotation+=.12*dt*60;
-  else cube.rotation=Math.round(cube.rotation/(Math.PI/2))*Math.PI/2;
+  ctx.shadowBlur=25;ctx.shadowColor=rainbow?"#ff00ff":"#00ffff";
+  let g=ctx.createLinearGradient(-20,-20,20,20);
+  g.addColorStop(0,"#ffffff");
+  g.addColorStop(.3,rainbow?"#ff00ff":"#00ffff");
+  g.addColorStop(.7,"#0066ff");
+  g.addColorStop(1,"#330066");
+  ctx.fillStyle=g;
+  ctx.fillRect(-19,-19,38,38);
+  ctx.strokeStyle="#ffffff";ctx.lineWidth=3;
+  ctx.strokeRect(-19,-19,38,38);
+  ctx.shadowBlur=0;
+  ctx.fillStyle="#090022";
+  ctx.fillRect(-11,-7,7,9);ctx.fillRect(5,-7,7,9);
+  ctx.fillStyle="#ffffff";
+  ctx.fillRect(-10,-6,3,3);ctx.fillRect(6,-6,3,3);
+  ctx.fillStyle="#ff00cc";
+  ctx.fillRect(-7,8,14,4);
  }
-
- if(collision())die();
-
- if(world>=levelLength){
-  level++;
-  reset();
- }
- progressBar.style.width=progress+"%";
- stats.textContent="Level "+level+" • "+Math.floor(progress)+"%"+(flight?" • 🚀 FLUGMODUS":" • 🟦 CUBE");
+ ctx.restore();
 }
 
-function die(){
- if(dead)return;
- dead=true;running=false;
- menu.style.display="flex";
- message.innerHTML="💥 Versuch fehlgeschlagen!<br>Level "+level+" • "+Math.floor(progress)+"%<br>Drücke Neustart und versuche es erneut.";
- startBtn.textContent="NOCHMAL SPIELEN";
+function crash(){
+ if(ghost)return;
+ running=false;dead=true;
+ document.getElementById("menu").style.display="flex";
+ document.getElementById("message").textContent="Ups! Level "+level+" fehlgeschlagen.";
 }
 
-function loop(now){
+function nextLevel(){
+ if(level>lastReward&&!ghost){
+  saveCoins(400);lastReward=level;
+ }
+ level++;
+ speed=6+level*.55;
+ aircraft=false;
+ player.y=ground-player.size;
+ player.vy=0;player.grounded=true;
+ createLevel();
+ document.getElementById("level").textContent="LEVEL "+level;
+}
+
+function update(){
  if(!running)return;
- let dt=Math.min((now-lastTime)/1000,.033);
- lastTime=now;
- update(dt);
- drawBackground();
- drawPortals();
- drawObstacles();
- drawCube();
- requestAnimationFrame(loop);
+ speed=slow?Math.max(3,6+level*.55)*.55:6+level*.55;
+ world+=speed;
+ let screenX=o=>o.x-world+100;
+
+ // Flugportale
+ for(let o of obstacles){
+  if(o.type==="portal"&&Math.abs(screenX(o)-player.x)<35){
+   aircraft=!aircraft;
+   o.type="usedportal";
+   document.getElementById("mode").textContent=aircraft?"✈️ FLUG":"CUBE";
+   document.getElementById("flyControls").style.display=aircraft?"block":"none";
+  }
+ }
+
+ if(aircraft){
+  if(flyUp)player.vy=-6;
+  else if(flyDown)player.vy=6;
+  else player.vy*=.92;
+  player.y+=player.vy;
+  player.y=Math.max(40,Math.min(ground-player.size,player.y));
+ }else{
+  player.vy+=.7;
+  player.y+=player.vy;
+  if(player.y+player.size>=ground){
+   player.y=ground-player.size;
+   player.vy=0;player.grounded=true;
+  }
+  if(!player.grounded)player.rotation+=.12;
+  else player.rotation=Math.round(player.rotation/(Math.PI/2))*(Math.PI/2);
+ }
+
+ // Hindernisse: Zacken schaden, Treppen nicht.
+ for(let o of obstacles){
+  let x=screenX(o);
+  if(o.type==="spike"){
+   let px=player.x+player.size-5;
+   let py=player.y+player.size-4;
+   if(px>x+5&&player.x+5<x+o.w&&py>ground-o.h+10&&player.y<ground){
+    crash();
+   }
+  }
+  if(o.type==="stairs"){
+   for(let i=0;i<o.count;i++){
+    let bx=x+i*48;
+    let by=ground-(i+1)*28;
+    let oldBottom=player.y+player.size-player.vy;
+    if(player.x+player.size>bx&&player.x<bx+48&&
+       player.y+player.size>=by&&oldBottom<=by+12&&player.vy>=0){
+       player.y=by-player.size;
+       player.vy=0;player.grounded=true;
+    }
+   }
+  }
+  if(o.type==="finish"&&x<player.x){
+   nextLevel();break;
+  }
+ }
+ document.getElementById("bar").style.width=Math.min(100,world/levelLength*100)+"%";
 }
+
+function draw(){
+ neonBackground();
+ drawGround();
+
+ for(let o of obstacles){
+  let x=o.x-world+100;
+  if(x<-150||x>W+150)continue;
+  if(o.type==="spike")drawSpike(x,ground,o.w,o.h);
+  if(o.type==="stairs")drawStairs(o,x);
+  if(o.type==="portal"){
+   ctx.save();ctx.shadowBlur=30;ctx.shadowColor="#ff00ff";
+   ctx.strokeStyle="#ff00ff";ctx.lineWidth=8;
+   ctx.beginPath();ctx.ellipse(x+27,ground-50,25,48,0,0,Math.PI*2);ctx.stroke();
+   ctx.strokeStyle="#00ffff";ctx.lineWidth=3;
+   ctx.beginPath();ctx.ellipse(x+27,ground-50,15,38,0,0,Math.PI*2);ctx.stroke();
+   ctx.restore();
+  }
+  if(o.type==="finish"){
+   ctx.fillStyle="#ffff00";ctx.shadowBlur=25;ctx.shadowColor="#ffff00";
+   ctx.fillRect(x,ground-150,8,150);ctx.fillRect(x,ground-150,60,8);
+   ctx.shadowBlur=0;
+  }
+ }
+ drawPlayer();
+}
+
+function loop(){
+ update();draw();requestAnimationFrame(loop);
+}
+loop();
 </script>
 </body>
 </html>
