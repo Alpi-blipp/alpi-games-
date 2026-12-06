@@ -95,6 +95,12 @@ a{color:inherit;text-decoration:none}
  position:absolute;bottom:60px;color:#c5c8d8;
  letter-spacing:2px;font-size:12px;
 }
+.intro-skip{
+ position:absolute;bottom:95px;background:#202636;color:white;
+ border:1px solid #53617b;border-radius:10px;padding:10px 18px;
+ font-weight:bold;z-index:2;
+}
+.intro-skip:hover{background:#303c55}
 @keyframes load{to{width:100%}}
 @keyframes float{
  from{transform:translateY(-8px)}
@@ -257,6 +263,7 @@ footer{text-align:center;padding:25px;background:#10131c;color:#8794ad}
  <div class="intro-sub">Deine Spiele. Deine Welt.</div>
  <div class="loading-text">LOADING YOUR GAMES...</div>
  <div class="loading"><div class="loading-inner"></div></div>
+ <button class="intro-skip" onclick="hideIntro()">Intro überspringen</button>
 </div>
 
 <header>
@@ -541,11 +548,9 @@ function saveAll(){
 }
 
 function updateUI(){
- document.getElementById("coinDisplay").textContent=profile.coins;
  document.getElementById("shopCoins").textContent=profile.coins;
  document.getElementById("profileCoins").textContent=profile.coins;
  document.getElementById("profileName").textContent=profile.name;
- document.getElementById("playerName").textContent=profile.name;
  document.getElementById("profileVersion").textContent=profile.version;
  document.getElementById("playCount").textContent=profile.plays;
  document.getElementById("nameInput").value=profile.name;
@@ -654,9 +659,21 @@ function showCategoryById(id){
 
 updateUI();
 
-setTimeout(()=>{
- document.getElementById("intro").classList.add("hide");
-},2800);
+function hideIntro(){
+ const intro=document.getElementById("intro");
+ if(!intro)return;
+ intro.classList.add("hide");
+ setTimeout(()=>{
+  intro.style.display="none";
+ },750);
+}
+
+// Intro automatisch beenden, auch wenn ein Browser Animationen verzögert.
+window.addEventListener("load",()=>{
+ setTimeout(hideIntro,3000);
+});
+// Zusätzlicher Sicherheits-Fallback falls load bereits ausgelöst wurde.
+setTimeout(hideIntro,3500);
 </script>
 
 </body>
