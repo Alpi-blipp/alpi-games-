@@ -7,405 +7,592 @@
 
 <style>
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
 body{
- margin:0;background:#070b19;color:#fff;
- font-family:Arial,sans-serif;
+ margin:0;
+ font-family:Arial,Helvetica,sans-serif;
+ background:#080b18;
+ color:white;
 }
-a{color:white;text-decoration:none}
-button{cursor:pointer;font-weight:bold}
+button,input{font:inherit}
+button{
+ cursor:pointer;
+ border:0;
+ border-radius:10px;
+ padding:12px 18px;
+ background:linear-gradient(100deg,#ff303d,#416bff);
+ color:white;
+ font-weight:bold;
+}
+button:hover{filter:brightness(1.15)}
+input{
+ width:100%;
+ padding:12px;
+ margin:8px 0;
+ border-radius:9px;
+ border:1px solid #39415c;
+ background:#11182b;
+ color:white;
+}
+.hidden{display:none!important}
+
+/* INTRO */
+#intro{
+ position:fixed;
+ inset:0;
+ z-index:9999;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ overflow:hidden;
+ background:
+ radial-gradient(circle at 20% 20%,#193e9d 0,transparent 35%),
+ radial-gradient(circle at 80% 75%,#9c142b 0,transparent 38%),
+ linear-gradient(135deg,#050817,#10162b,#080b18);
+}
+.intro-glow{
+ position:absolute;
+ width:450px;
+ height:450px;
+ border-radius:50%;
+ background:#285bff;
+ filter:blur(130px);
+ opacity:.18;
+ animation:glow 4s infinite alternate;
+}
+@keyframes glow{
+ from{transform:translate(-130px,-50px)}
+ to{transform:translate(130px,50px)}
+}
+.intro-accessories{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:24px;
+ margin-bottom:35px;
+ position:relative;
+}
+.controller{
+ width:160px;
+ height:80px;
+ background:linear-gradient(150deg,#252c40,#080b12);
+ border:3px solid #66718e;
+ border-radius:30px 30px 42px 42px;
+ transform:rotate(-8deg);
+ box-shadow:0 0 30px #245dff55;
+ position:relative;
+}
+.controller:before{
+ content:"";
+ position:absolute;
+ width:35px;height:35px;
+ background:#111;
+ border-radius:50%;
+ left:20px;top:20px;
+ border:3px solid #58627c;
+}
+.controller:after{
+ content:"+";
+ position:absolute;
+ right:25px;top:18px;
+ color:#ff354b;
+ font-size:30px;
+ font-weight:bold;
+ text-shadow:0 0 10px red;
+}
+.headset{
+ width:80px;height:95px;
+ border:12px solid #ff344d;
+ border-bottom:0;
+ border-radius:50px 50px 0 0;
+ position:relative;
+ transform:rotate(8deg);
+}
+.headset:before,.headset:after{
+ content:"";
+ position:absolute;
+ width:23px;height:38px;
+ background:linear-gradient(#30384e,#080b12);
+ border:2px solid #7480a0;
+ border-radius:9px;
+ top:45px;
+}
+.headset:before{left:-15px}
+.headset:after{right:-15px}
+.keyboard{
+ width:135px;height:54px;
+ border:2px solid #4d5b7d;
+ border-radius:9px;
+ background:
+ repeating-linear-gradient(90deg,transparent 0 12px,#52617f 13px 15px),
+ repeating-linear-gradient(0deg,#121a2d 0 10px,#53617d 11px 13px);
+ transform:rotate(7deg);
+ box-shadow:0 0 25px #ff304555;
+}
+.intro-logo{
+ position:relative;
+ font-size:clamp(38px,8vw,76px);
+ font-weight:1000;
+ font-style:italic;
+ letter-spacing:-3px;
+ text-transform:uppercase;
+ background:linear-gradient(90deg,#ff3348,#ff6571,#fff,#5b85ff,#3560ff);
+ -webkit-background-clip:text;
+ background-clip:text;
+ color:transparent;
+ text-shadow:0 0 35px #3c65ff35;
+ animation:logoPulse 2s infinite alternate;
+}
+@keyframes logoPulse{
+ from{transform:scale(.97)}
+ to{transform:scale(1.03)}
+}
+.intro-slogan{
+ margin-top:12px;
+ letter-spacing:2px;
+ color:#b9c9f5;
+ font-size:15px;
+ text-align:center;
+}
+.loading-wrap{
+ width:min(340px,80vw);
+ margin-top:40px;
+ position:relative;
+}
+.loading-text{
+ text-align:center;
+ color:#aab8dd;
+ font-size:12px;
+ letter-spacing:3px;
+ margin-bottom:12px;
+}
+.loading-bar{
+ height:8px;
+ border-radius:10px;
+ background:#202943;
+ overflow:hidden;
+}
+.loading-fill{
+ width:0%;
+ height:100%;
+ background:linear-gradient(90deg,#ff3048,#4775ff);
+ box-shadow:0 0 20px #4475ff;
+ animation:loading 2.5s linear forwards;
+}
+@keyframes loading{to{width:100%}}
+.intro-line{
+ width:150px;height:3px;
+ margin:24px auto 0;
+ background:linear-gradient(90deg,transparent,#ff4058,#4775ff,transparent);
+}
+
+/* WEBSITE */
 header{
- padding:20px 5%;display:flex;justify-content:space-between;
- align-items:center;gap:15px;flex-wrap:wrap;
- background:linear-gradient(120deg,#101d39,#17294b,#30184c);
- border-bottom:2px solid #55d9ff;
+ padding:20px;
+ background:#0d1222;
+ border-bottom:1px solid #28314b;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:15px;
 }
 .logo{
- font-size:clamp(25px,5vw,40px);font-weight:1000;
- color:#5ce5ff;text-shadow:0 0 20px #159cff;
+ font-size:27px;
+ font-weight:1000;
+ font-style:italic;
+ background:linear-gradient(90deg,#ff3449,#547aff);
+ -webkit-background-clip:text;
+ color:transparent;
 }
-nav{display:flex;gap:8px;flex-wrap:wrap}
-nav a{
- background:#233754;padding:11px 15px;border-radius:10px;
- border:1px solid #41648e;font-weight:bold
+.coins{
+ padding:10px 15px;
+ border-radius:20px;
+ background:#1b2440;
+ color:#ffda54;
+ font-weight:bold;
 }
-nav a:hover{background:#167fc0}
-main{max-width:1400px;margin:auto;padding:25px 4%}
-.intro{
- position:fixed;inset:0;z-index:1000;
- display:flex;flex-direction:column;justify-content:center;
- align-items:center;text-align:center;
- background:radial-gradient(circle at center,#254e8e,#10142e 55%,#050817);
- animation:introOut 1s ease 3.5s forwards;
+nav{
+ display:flex;
+ gap:8px;
+ padding:14px;
+ flex-wrap:wrap;
+ background:#0a1020;
+ border-bottom:1px solid #252d45;
 }
-.introLogo{
- font-size:clamp(45px,10vw,110px);font-weight:1000;
- font-style:italic;letter-spacing:3px;
- background:linear-gradient(90deg,#4de5ff,#b26aff,#ff52d5);
- -webkit-background-clip:text;color:transparent;
- filter:drop-shadow(0 0 20px #5b7dff);
+nav button{
+ background:#19213a;
+ border:1px solid #303c60;
 }
-.introSlogan{font-size:clamp(18px,4vw,32px);font-style:italic}
-.introGear{font-size:60px;margin:20px}
-.loading{width:260px;height:12px;background:#26344e;border-radius:20px;overflow:hidden;margin-top:35px}
-.loadingBar{height:100%;width:0;background:linear-gradient(90deg,#00d9ff,#bc47ff);animation:load 3.4s linear forwards}
-@keyframes load{to{width:100%}}
-@keyframes introOut{to{opacity:0;visibility:hidden}}
+nav button.active{
+ background:linear-gradient(100deg,#e82c47,#315ef1);
+}
+main{
+ max-width:1200px;
+ margin:auto;
+ padding:24px;
+}
 .hero{
- border:1px solid #385780;border-radius:20px;
- padding:30px;background:linear-gradient(140deg,#142c4e,#15172e);
- box-shadow:0 0 25px #2466a033;
+ padding:40px 25px;
+ border-radius:20px;
+ background:
+ radial-gradient(circle at 80% 10%,#244caa66,transparent 35%),
+ linear-gradient(120deg,#171d35,#11182c);
+ border:1px solid #293658;
+ margin-bottom:25px;
 }
-.hero h1{font-size:clamp(30px,5vw,50px);margin:0 0 10px}
-.hero p{color:#c6d9ef;line-height:1.6}
-.slogan{color:#55ddff;font-size:23px;font-weight:bold}
-.account{
- margin:22px 0;padding:17px;border-radius:15px;
- background:#111e33;border:1px solid #375174;
- display:flex;align-items:center;justify-content:space-between;
- gap:12px;flex-wrap:wrap
+.hero h1{
+ font-size:clamp(30px,5vw,55px);
+ margin:0 0 12px;
 }
-.coins{color:#ffda56;font-size:22px;font-weight:bold}
-input{
- background:#091323;color:white;border:1px solid #526b8b;
- padding:11px;border-radius:8px;max-width:100%
+.hero h1 span{
+ background:linear-gradient(90deg,#ff3b4e,#6689ff);
+ -webkit-background-clip:text;
+ color:transparent;
 }
-.btn{
- display:inline-block;padding:11px 16px;border-radius:9px;
- background:linear-gradient(90deg,#078bd9,#6955e9);
- color:white;border:0;font-weight:bold
+.hero p{color:#bdc9e6;line-height:1.6}
+.section-title{
+ margin:25px 0 18px;
+ font-size:27px;
 }
-.btn:hover{filter:brightness(1.2)}
-.admin{
- display:none;padding:20px;background:#34251b;
- border:2px solid #ffbc50;border-radius:15px;margin-bottom:20px
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:18px;
 }
-.admin button{margin:5px;padding:10px;border-radius:8px;border:0}
-.sectionTitle{font-size:30px;margin:35px 0 18px}
-.games{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
- gap:17px
+.card{
+ background:linear-gradient(145deg,#171f37,#0f1527);
+ border:1px solid #2c3858;
+ padding:20px;
+ border-radius:16px;
+ box-shadow:0 8px 24px #0002;
 }
-.game{
- padding:20px;border-radius:17px;min-height:180px;
- background:linear-gradient(145deg,#172b48,#101729);
- border:1px solid #344d70;
- box-shadow:0 5px 15px #0005;
- transition:.2s
+.card h3{margin:0 0 10px;font-size:21px}
+.card p{color:#aebbd8;line-height:1.5;min-height:44px}
+.card button{width:100%;margin-top:8px}
+.tag{
+ display:inline-block;
+ padding:5px 9px;
+ background:#273657;
+ color:#9cbaff;
+ border-radius:6px;
+ font-size:11px;
+ margin-bottom:12px;
 }
-.game:hover{transform:translateY(-5px);border-color:#5ee4ff;box-shadow:0 0 20px #29bfff33}
-.game h3{font-size:21px;margin:0 0 12px}
-.game p{color:#c1d0e4;min-height:38px;line-height:1.4}
-.game a{display:inline-block;margin-top:8px}
-.premium{
- border:2px solid #e6b342;
- background:linear-gradient(145deg,#3b2b18,#1b2037)
+.panel{
+ background:#141c31;
+ border:1px solid #2e3a5b;
+ border-radius:15px;
+ padding:22px;
+ margin-bottom:20px;
 }
-.premium a{background:linear-gradient(90deg,#b77b13,#f7d15c);color:#251807}
-.lock{color:#ffd86c;font-weight:bold}
-.doner{
- margin-top:35px;padding:25px;border-radius:18px;
- border:2px solid #ffb84d;
- background:linear-gradient(145deg,#38251b,#1a1b28)
+.panel h2{margin-top:0}
+.muted{color:#aab7d4;line-height:1.6}
+.message{margin-top:12px;color:#ffca66}
+.profile-box{
+ background:#1b2540;
+ padding:15px;
+ border-radius:12px;
+ margin:15px 0;
 }
-.doner h2{color:#ffd18a}
-.doner p{line-height:1.6;color:#f2dfcd}
-.doner a{display:inline-block;background:#ffb84d;color:#24170d;padding:12px;border-radius:9px;font-weight:bold}
-footer{text-align:center;padding:35px;color:#91a5bd}
-#message{color:#ffcf66;font-weight:bold;margin:8px 0}
+footer{
+ text-align:center;
+ color:#7f8eae;
+ padding:30px;
+ border-top:1px solid #252d45;
+}
+a{color:#7ea3ff}
 </style>
 </head>
 
 <body>
 
-<div class="intro" id="intro">
- <div class="introLogo">♛ ALPI GAMES</div>
- <div class="introGear">🎮 🎧 🕹️</div>
- <div class="introSlogan">Deine Spiele. Deine Welt.</div>
- <div class="loading"><div class="loadingBar"></div></div>
+<!-- INTRO -->
+<div id="intro">
+ <div class="intro-glow"></div>
+ <div class="intro-accessories">
+  <div class="controller"></div>
+  <div class="headset"></div>
+  <div class="keyboard"></div>
+ </div>
+ <div class="intro-logo">Alpi Games</div>
+ <div class="intro-slogan">DEINE SPIELE. DEINE WELT.</div>
+ <div class="intro-line"></div>
+ <div class="loading-wrap">
+  <div class="loading-text">SPIELEWELT WIRD GELADEN</div>
+  <div class="loading-bar"><div class="loading-fill"></div></div>
+ </div>
 </div>
 
 <header>
- <div class="logo">🏔️ ALPI GAMES</div>
- <nav>
-  <a href="#start">Startseite</a>
-  <a href="#spiele">Spiele</a>
-  <a href="#premium">Premium</a>
-  <a href="#shop">Coin-Shop</a>
-  <a href="#doner">Kürsats Dönerbude</a>
- </nav>
+ <div class="logo">ALPI GAMES</div>
+ <div class="coins">🪙 Coins: <span id="coinDisplay">0</span></div>
 </header>
+
+<nav>
+ <button class="active" onclick="showPage('games',this)">Spiele</button>
+ <button onclick="showPage('home',this)">Startseite</button>
+ <button onclick="showPage('doner',this)">Kürsats Dönerbude</button>
+ <button onclick="showPage('profile',this)">Mein Profil</button>
+ <button onclick="showPage('shop',this)">Shop</button>
+</nav>
 
 <main>
 
-<section class="hero" id="start">
- <h1>Willkommen bei Alpi Games!</h1>
- <p class="slogan">Alpi Games – Deine Spiele. Deine Welt.</p>
- <p>Deine eigene Spielewelt direkt im Browser! Entdecke spannende Abenteuer, Rennspiele, Fußball, kreative Spiele und vieles mehr.</p>
- <p>Wähle dein Spiel aus und starte dein Abenteuer! 🎮</p>
-</section>
-
-<section class="account">
- <div>
-  <strong>👤 Alpi Profil</strong><br>
-  <span id="status">Nicht angemeldet</span>
+<!-- SPIELE -->
+<section id="games">
+ <div class="hero">
+  <h1>Willkommen bei <span>Alpi Games</span></h1>
+  <p>Entdecke deine Spielewelt. Spiele deine Lieblingsgames und sammle Coins.</p>
  </div>
- <div class="coins">🪙 <span id="coinCount">0</span> Coins</div>
- <div>
-  <input id="loginCode" type="password" placeholder="Zugangscode">
-  <button class="btn" onclick="alpiLogin()">Login</button>
-  <button class="btn" onclick="alpiAdminLogin()">Admin</button>
-  <button class="btn" onclick="alpiLogout()">Logout</button>
+
+ <h2 class="section-title">Deine Spiele</h2>
+ <div class="grid">
+
+  <div class="card"><span class="tag">PLATTFORMER</span><h3>Geometry Dash</h3><p>Springe über Hindernisse und schaffe neue Rekorde!</p><button onclick="play('geometry.html')">SPIELEN</button></div>
+
+  <div class="card"><span class="tag">SPORT</span><h3>Alpi Football</h3><p>Dein eigenes Fußball-Abenteuer.</p><button onclick="play('football.html')">SPIELEN</button></div>
+
+  <div class="card"><span class="tag">RENNEN</span><h3>Alpi Racing</h3><p>Rase durch spannende Strecken.</p><button onclick="play('racing.html')">SPIELEN</button></div>
+
+  <div class="card"><span class="tag">ABENTEUER</span><h3>Alpi World</h3><p>Entdecke eine eigene Spielwelt.</p><button onclick="play('world.html')">SPIELEN</button></div>
+
+  <div class="card"><span class="tag">SPORT</span><h3>Alpi Pingpong</h3><p>Spiele gegen den Computer-Roboter.</p><button onclick="play('pingpong.html')">SPIELEN</button></div>
+
+  <div class="card"><span class="tag">ACTION</span><h3>Alpi Battle Royale</h3><p>Überlebe in deiner eigenen Battle-Royale-Spielwelt.</p><button onclick="play('alpi-fortnite.html')">SPIELEN</button></div>
+
+  <div class="card"><span class="tag">KART-RENNEN</span><h3>Alpi Kart</h3><p>Starte dein eigenes Kart-Rennen.</p><button onclick="play('alpi-kart.html')">SPIELEN</button></div>
+
+  <div class="card"><span class="tag">MOTORRAD</span><h3>Alpi Rider</h3><p>Fahre über spannende Strecken und springe über Rampen.</p><button onclick="play('alpi-rider.html')">SPIELEN</button></div>
+
+  <div class="card"><span class="tag">RUNNER</span><h3>Alpi Subway</h3><p>Weiche Hindernissen aus und sammle Punkte.</p><button onclick="play('alpi-subway.html')">SPIELEN</button></div>
+
+  <div class="card"><span class="tag">KLASSIKER</span><h3>Alpi Snake</h3><p>Werde immer länger und sammle Punkte.</p><button onclick="play('alpi-snake.html')">SPIELEN</button></div>
+
+  <div class="card"><span class="tag">PUZZLE</span><h3>Alpi Block Blast</h3><p>Fülle Reihen und sammle Punkte.</p><button onclick="play('alpi-blockblast.html')">SPIELEN</button></div>
+
+  <div class="card"><span class="tag">KARTEN</span><h3>Alpi Draft</h3><p>Stelle dein eigenes Team zusammen.</p><button onclick="play('alpi-draft.html')">SPIELEN</button></div>
+
+  <div class="card"><span class="tag">KREATIV</span><h3>Alpi Draw</h3><p>Zeichne und gestalte deine eigene Welt.</p><button onclick="play('alpi-draw.html')">SPIELEN</button></div>
+
+  <div class="card"><span class="tag">MULTIPLAYER</span><h3>Alpi 2 Player</h3><p>Spiele zusammen an einem Bildschirm.</p><button onclick="play('alpi-2player.html')">SPIELEN</button></div>
+
+  <div class="card"><span class="tag">FANTASY</span><h3>Alpi Elementare</h3><p>Erkunde eine magische Welt und meistere Abenteuer.</p><button onclick="play('alpi-elementare.html')">SPIELEN</button></div>
+
+  <div class="card"><span class="tag">UPGRADES</span><h3>Alpi Upgrades</h3><p>Verbessere dein Spielerlebnis.</p><button onclick="play('alpi-upgrades.html')">ÖFFNEN</button></div>
+
  </div>
- <div id="message"></div>
-</section>
 
-<section class="admin" id="admin">
- <h2>🛠️ Alpi Admin-Bereich</h2>
- <p>Coins auf diesem Browser-Profil verwalten.</p>
- <button onclick="changeCoins(100)">+100 Coins</button>
- <button onclick="changeCoins(500)">+500 Coins</button>
- <button onclick="changeCoins(1000)">+1000 Coins</button>
- <button onclick="changeCoins(-100)">−100 Coins</button>
- <button onclick="changeCoins(-500)">−500 Coins</button>
- <p><input type="number" id="coinInput" placeholder="Neuer Coin-Stand">
- <button onclick="setCoins()">Coins setzen</button></p>
-</section>
-
-<h2 class="sectionTitle" id="spiele">🎮 Alle Alpi Games</h2>
-
-<div class="games">
-
-<div class="game">
- <h3>🟦 Geometry Dash</h3>
- <p>Springe über Hindernisse und schaffe neue Rekorde!</p>
- <a class="btn" href="geometry.html">SPIELEN</a>
-</div>
-
-<div class="game">
- <h3>⚽ Alpi Football</h3>
- <p>Dein eigenes Fußball-Abenteuer.</p>
- <a class="btn" href="football.html">SPIELEN</a>
-</div>
-
-<div class="game">
- <h3>🏎️ Alpi Racing</h3>
- <p>Rase durch spannende Strecken.</p>
- <a class="btn" href="racing.html">SPIELEN</a>
-</div>
-
-<div class="game">
- <h3>🌍 Alpi World</h3>
- <p>Entdecke eine eigene Spielwelt.</p>
- <a class="btn" href="world.html">SPIELEN</a>
-</div>
-
-<div class="game">
- <h3>🏓 Pingpong</h3>
- <p>Spiele gegen den Computer und gewinne das Match.</p>
- <a class="btn" href="pingpong.html">SPIELEN</a>
-</div>
-
-<div class="game">
- <h3>🪂 Alpi Battle Royale</h3>
- <p>Ein actionreiches Browser-Spiel.</p>
- <a class="btn" href="alpi-fortnite.html">SPIELEN</a>
-</div>
-
-<div class="game">
- <h3>🏁 Alpi Kart</h3>
- <p>Rennspaß mit Karts und spannenden Strecken.</p>
- <a class="btn" href="alpi-kart.html">SPIELEN</a>
-</div>
-
-<div class="game">
- <h3>🏍️ Alpi Rider</h3>
- <p>Fahre und meistere Hindernisse.</p>
- <a class="btn" href="alpi-rider.html">SPIELEN</a>
-</div>
-
-<div class="game">
- <h3>🚇 Alpi Subway</h3>
- <p>Ein spannender Endless Runner.</p>
- <a class="btn" href="alpi-subway.html">SPIELEN</a>
-</div>
-
-<div class="game">
- <h3>🐍 Alpi Snake</h3>
- <p>Sammle Punkte und werde immer länger.</p>
- <a class="btn" href="alpi-snake.html">SPIELEN</a>
-</div>
-
-<div class="game">
- <h3>🧱 Alpi Block Blast</h3>
- <p>Setze Blöcke clever ins Spielfeld.</p>
- <a class="btn" href="alpi-blockblast.html">SPIELEN</a>
-</div>
-
-<div class="game">
- <h3>🃏 Alpi Football Draft</h3>
- <p>Stelle dein eigenes Fußballteam zusammen.</p>
- <a class="btn" href="alpi-draft.html">SPIELEN</a>
-</div>
-
-<div class="game">
- <h3>🎨 Alpi Draw</h3>
- <p>Zeichne kreative Bilder und male frei.</p>
- <a class="btn" href="alpi-draw.html">SPIELEN</a>
-</div>
-
-<div class="game">
- <h3>👥 Alpi 2 Player</h3>
- <p>Spiele lustige Duelle mit einem Freund.</p>
- <a class="btn" href="alpi-2player.html">SPIELEN</a>
-</div>
-
-<div class="game premium">
- <h3>🚗 Alpi GTA Missionen</h3>
- <p>Fahre durch die Stadt und erledige Fahrmissionen.</p>
- <div class="lock">👑 PREMIUM SPIEL</div>
- <a class="btn" href="alpi-gta6.html" onclick="return premiumGate(event,'alpi-gta6.html')">PREMIUM ÖFFNEN</a>
-</div>
-
-<div class="game">
- <h3>✨ Alpi Elementare</h3>
- <p>Entdecke die Welt der Elemente und Magie.</p>
- <a class="btn" href="alpi-elementare.html">SPIELEN</a>
-</div>
-
-<div class="game premium">
- <h3>⛏️ Alpi Minecraft</h3>
- <p>Erkunde deine eigene 3D-Blockwelt, baue Häuser und sammle Ressourcen!</p>
- <div class="lock">👑 NUR PREMIUM</div>
- <a class="btn" href="alpi-minecraft.html" onclick="return premiumGate(event,'alpi-minecraft.html')">PREMIUM SPIELEN</a>
-</div>
-
-</div>
-
-<section class="doner" id="doner">
- <h2>🥙 Kürsats Dönerbude</h2>
- <p>Entdecke Kürşat’s Döner & Restaurant in Fronhausen! Hier findest du Döner, Dürüm, Grillgerichte und weitere leckere Speisen.</p>
- <p><strong>Im Boden 6 · 35112 Fronhausen</strong><br>
- Montag Ruhetag · Telefon: 06426 - 930008</p>
- <a href="https://kuershats.de" target="_blank" rel="noopener">🌐 Offizielle Webseite & Speisekarte</a>
- <p><a href="https://www.google.com/maps/search/?api=1&query=K%C3%BCr%C5%9Fat%27s+Fronhausen" target="_blank" rel="noopener">📍 Auf Google Maps ansehen</a></p>
-</section>
-
-<section id="premium">
- <h2 class="sectionTitle">👑 Alpi Premium</h2>
- <div class="game premium">
-  <h3>Premium-Welt</h3>
-  <p>Premium-Spiele wie Alpi GTA Missionen und Alpi Minecraft sind nur für Premium-Spieler vorgesehen.</p>
-  <p>Premium-Zugang erhältst du über deinen Alpi-Premium-Code.</p>
+ <div id="premiumGames" class="hidden">
+  <h2 class="section-title">Premium Spiele</h2>
+  <div class="grid">
+   <div class="card"><span class="tag">PREMIUM</span><h3>Alpi Minecraft</h3><p>Baue, entdecke und gestalte deine eigene Blockwelt.</p><button onclick="play('alpi-minecraft.html')">SPIELEN</button></div>
+   <div class="card"><span class="tag">PREMIUM</span><h3>Alpi GTA Missionen</h3><p>Fahre durch die Stadt und meistere Missionen.</p><button onclick="play('alpi-gta6.html')">SPIELEN</button></div>
+  </div>
  </div>
 </section>
 
-<section id="shop">
- <h2 class="sectionTitle">🪙 Alpi Coin-Shop</h2>
- <div class="game">
-  <h3>Dein Coin-Konto</h3>
-  <p>Deine Coins werden lokal in deinem Browser-Profil gespeichert.</p>
-  <div class="coins">🪙 <span id="shopCoins">0</span> Coins</div>
-  <button class="btn" onclick="refreshCoins()">Kontostand aktualisieren</button>
+<!-- STARTSEITE -->
+<section id="home" class="hidden">
+ <div class="hero">
+  <h1>Deine Spiele. <span>Deine Welt.</span></h1>
+  <p>Willkommen auf Alpi Games! Melde dich an, aktiviere Premium oder öffne den Admin-Bereich.</p>
  </div>
+
+ <div class="panel">
+  <h2>Premium freischalten</h2>
+  <p class="muted">Gib deinen Premium-Code ein, um die Premium-Spiele freizuschalten.</p>
+  <input id="premiumCode" placeholder="Premium-Code eingeben">
+  <button onclick="activatePremium()">Premium aktivieren</button>
+  <div id="premiumMessage" class="message"></div>
+ </div>
+
+ <div class="panel">
+  <h2>Admin-Bereich</h2>
+  <p class="muted">Nur für den Website-Administrator.</p>
+  <input id="adminCode" placeholder="Admin-Code eingeben">
+  <button onclick="activateAdmin()">Admin öffnen</button>
+  <div id="adminMessage" class="message"></div>
+  <div id="adminPanel" class="hidden">
+   <h3>Admin-Tools</h3>
+   <p>Aktueller Coin-Stand: <strong id="adminCoins">0</strong></p>
+   <input id="coinChange" type="number" placeholder="Coins hinzufügen oder abziehen">
+   <button onclick="changeCoins()">Coins ändern</button>
+   <button onclick="resetCoins()">Coins auf 0 setzen</button>
+   <p class="muted">Hinweis: Dieser Admin-Bereich ist nur im Browser abgesichert und kein sicherer Online-Adminzugang.</p>
+  </div>
+ </div>
+</section>
+
+<!-- DÖNER -->
+<section id="doner" class="hidden">
+ <div class="hero">
+  <h1>Kürsats <span>Dönerbude</span></h1>
+  <p>Leckerer Döner und mehr! Entdecke Kürsats Dönerbude.</p>
+  <button onclick="window.open('https://kuershats.de','_blank')">OFFIZIELLE WEBSEITE</button>
+ </div>
+ <div class="panel">
+  <h2>Werbung</h2>
+  <p class="muted">Kürsats Dönerbude – gönn dir etwas Leckeres und schau auf der offiziellen Webseite vorbei!</p>
+  <a href="https://kuershats.de" target="_blank" rel="noopener">kuershats.de</a>
+ </div>
+</section>
+
+<!-- PROFIL -->
+<section id="profile" class="hidden">
+ <div class="hero">
+  <h1>Mein <span>Profil</span></h1>
+  <p>Verwalte deinen Namen, deine Coins und deine freigeschalteten Bereiche.</p>
+ </div>
+
+ <div class="panel">
+  <h2>Profilname</h2>
+  <input id="profileName" placeholder="Deinen Spielernamen eingeben">
+  <button onclick="saveProfile()">Namen speichern</button>
+  <div class="profile-box">
+   <p>Name: <strong id="savedName">Spieler</strong></p>
+   <p>Zugang: <strong id="accessLevel">Standard</strong></p>
+   <p>Premium: <strong id="premiumStatus">Nicht aktiviert</strong></p>
+   <p>Coins: <strong id="profileCoins">0</strong></p>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h2>Meine Käufe und Upgrades</h2>
+  <div id="purchases">Noch keine Käufe.</div>
+ </div>
+
+ <div class="panel">
+  <h2>Meine Zugangsdaten</h2>
+  <p class="muted">Premium-Code: AK9</p>
+  <p class="muted">Admin-Code: Admin.de</p>
+  <p class="muted">Codes werden hier im Browser verwaltet und sind nicht geheim oder sicher geschützt.</p>
+ </div>
+</section>
+
+<!-- SHOP -->
+<section id="shop" class="hidden">
+ <div class="hero">
+  <h1>Alpi <span>Shop</span></h1>
+  <p>Kaufe Upgrades mit deinen gesammelten Coins.</p>
+  <p>Dein Guthaben: <strong id="shopCoins">0 Coins</strong></p>
+ </div>
+
+ <div class="grid">
+  <div class="card"><span class="tag">UPGRADE</span><h3>Coin-Booster</h3><p>Ein Booster für dein Spielerprofil.</p><strong>100 Coins</strong><button onclick="buyItem('Coin-Booster',100)">KAUFEN</button></div>
+  <div class="card"><span class="tag">UPGRADE</span><h3>Neon-Profil</h3><p>Ein besonderes Profil-Upgrade.</p><strong>250 Coins</strong><button onclick="buyItem('Neon-Profil',250)">KAUFEN</button></div>
+  <div class="card"><span class="tag">UPGRADE</span><h3>Gaming-Paket</h3><p>Ein exklusives Paket für dein Profil.</p><strong>500 Coins</strong><button onclick="buyItem('Gaming-Paket',500)">KAUFEN</button></div>
+ </div>
+ <div id="shopMessage" class="message"></div>
 </section>
 
 </main>
 
 <footer>
- © 2026 Alpi Games · Deine Spiele. Deine Welt.
+Alpi Games – Deine Spiele. Deine Welt.
 </footer>
 
 <script>
-const PROFILE_KEY="alpiProfileV1";
-const NORMAL_CODE="MatchAttax20";
-const PREMIUM_CODE="MatchAttax20premium";
-const ADMIN_CODE="Admin.de";
+const COIN_KEY="alpiProfileV1";
+const PREMIUM_KEY="alpiEditionV1";
+const NAME_KEY="alpiPlayerName";
+const PURCHASE_KEY="alpiPurchases";
 
-function getProfile(){
- try{return JSON.parse(localStorage.getItem(PROFILE_KEY))||{coins:0};}
- catch(e){return {coins:0};}
+let coins=Number(localStorage.getItem(COIN_KEY))||0;
+let premium=localStorage.getItem(PREMIUM_KEY)==="premium";
+let admin=false;
+let purchases=JSON.parse(localStorage.getItem(PURCHASE_KEY)||"[]");
+
+function updateUI(){
+ document.getElementById("coinDisplay").textContent=coins;
+ document.getElementById("profileCoins").textContent=coins;
+ document.getElementById("shopCoins").textContent=coins+" Coins";
+ document.getElementById("adminCoins").textContent=coins;
+ document.getElementById("premiumStatus").textContent=premium?"Aktiviert":"Nicht aktiviert";
+ document.getElementById("accessLevel").textContent=admin?"Administrator":premium?"Premium":"Standard";
+ document.getElementById("premiumGames").classList.toggle("hidden",!premium);
+ document.getElementById("savedName").textContent=localStorage.getItem(NAME_KEY)||"Spieler";
+ document.getElementById("profileName").value=localStorage.getItem(NAME_KEY)||"";
+ document.getElementById("purchases").innerHTML=purchases.length?purchases.map(x=>"<p>✔ "+x+"</p>").join(""):"Noch keine Käufe.";
+ localStorage.setItem(COIN_KEY,coins);
+ localStorage.setItem(PURCHASE_KEY,JSON.stringify(purchases));
 }
-function saveProfile(p){
- localStorage.setItem(PROFILE_KEY,JSON.stringify(p));
- refreshCoins();
+function showPage(page,button){
+ ["games","home","doner","profile","shop"].forEach(id=>{
+  document.getElementById(id).classList.toggle("hidden",id!==page);
+ });
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ if(button)button.classList.add("active");
+ updateUI();
 }
-function refreshCoins(){
- let p=getProfile();
- let n=Number(p.coins)||0;
- document.getElementById("coinCount").textContent=n.toLocaleString("de-DE");
- document.getElementById("shopCoins").textContent=n.toLocaleString("de-DE");
- document.getElementById("coinInput").value=n;
-}
-function alpiLogin(){
- let code=document.getElementById("loginCode").value.trim();
- if(code===NORMAL_CODE){
-  sessionStorage.setItem("alpiEditionV1","normal");
-  sessionStorage.removeItem("alpiAdminV1");
-  document.getElementById("status").textContent="Normal angemeldet";
-  message("Login erfolgreich!");
- }else if(code===PREMIUM_CODE){
-  sessionStorage.setItem("alpiEditionV1","premium");
-  sessionStorage.removeItem("alpiAdminV1");
-  document.getElementById("status").textContent="👑 Premium angemeldet";
-  message("Premium-Zugang aktiviert!");
- }else{
-  message("Der Zugangscode stimmt nicht.");
+function play(url){
+ if(url==="alpi-minecraft.html"||url==="alpi-gta6.html"){
+  if(!premium){alert("Dieses Spiel ist nur in der Premium-Version verfügbar.");return;}
  }
- document.getElementById("loginCode").value="";
+ window.location.href=url;
 }
-function alpiAdminLogin(){
- let code=document.getElementById("loginCode").value.trim();
- if(code===ADMIN_CODE){
-  sessionStorage.setItem("alpiEditionV1","premium");
-  sessionStorage.setItem("alpiAdminV1","yes");
-  document.getElementById("admin").style.display="block";
-  document.getElementById("status").textContent="🛠️ Admin angemeldet";
-  message("Admin-Bereich geöffnet.");
+function activatePremium(){
+ let code=document.getElementById("premiumCode").value.trim();
+ if(code==="AK9"){
+  premium=true;
+  localStorage.setItem(PREMIUM_KEY,"premium");
+  document.getElementById("premiumMessage").textContent="Premium erfolgreich aktiviert!";
+  updateUI();
  }else{
-  message("Bitte den Admin-Code eingeben.");
+  document.getElementById("premiumMessage").textContent="Der Code ist falsch.";
  }
- document.getElementById("loginCode").value="";
 }
-function alpiLogout(){
- sessionStorage.removeItem("alpiEditionV1");
- sessionStorage.removeItem("alpiAdminV1");
- document.getElementById("admin").style.display="none";
- document.getElementById("status").textContent="Abgemeldet";
- message("Du wurdest abgemeldet.");
-}
-function changeCoins(n){
- let p=getProfile();
- p.coins=Math.max(0,(Number(p.coins)||0)+n);
- saveProfile(p);
-}
-function setCoins(){
- let p=getProfile();
- p.coins=Math.max(0,Number(document.getElementById("coinInput").value)||0);
- saveProfile(p);
-}
-function premiumGate(e,url){
- e.preventDefault();
- let mode=sessionStorage.getItem("alpiEditionV1");
- if(mode==="premium"||sessionStorage.getItem("alpiAdminV1")==="yes"){
-  location.href=url;
+function activateAdmin(){
+ let code=document.getElementById("adminCode").value.trim();
+ if(code==="Admin.de"){
+  admin=true;
+  document.getElementById("adminPanel").classList.remove("hidden");
+  document.getElementById("adminMessage").textContent="Admin-Bereich geöffnet.";
+  updateUI();
  }else{
-  message("🔒 Dieses Spiel ist nur für Premium-Mitglieder. Bitte Premium-Code eingeben!");
-  document.getElementById("loginCode").focus();
+  document.getElementById("adminMessage").textContent="Der Code ist falsch.";
  }
- return false;
 }
-function message(t){
- document.getElementById("message").textContent=t;
+function changeCoins(){
+ if(!admin)return;
+ let amount=Number(document.getElementById("coinChange").value)||0;
+ coins=Math.max(0,coins+amount);
+ updateUI();
 }
-if(sessionStorage.getItem("alpiEditionV1")==="premium"){
- document.getElementById("status").textContent="👑 Premium angemeldet";
+function resetCoins(){
+ if(!admin)return;
+ coins=0;
+ updateUI();
 }
-if(sessionStorage.getItem("alpiAdminV1")==="yes"){
- document.getElementById("status").textContent="🛠️ Admin angemeldet";
- document.getElementById("admin").style.display="block";
+function saveProfile(){
+ let name=document.getElementById("profileName").value.trim();
+ if(!name)name="Spieler";
+ localStorage.setItem(NAME_KEY,name);
+ updateUI();
+ alert("Profilname gespeichert!");
 }
-refreshCoins();
+function buyItem(name,price){
+ if(coins<price){
+  document.getElementById("shopMessage").textContent="Du hast nicht genug Coins.";
+  return;
+ }
+ if(purchases.includes(name)){
+  document.getElementById("shopMessage").textContent="Du hast dieses Upgrade bereits gekauft.";
+  return;
+ }
+ coins-=price;
+ purchases.push(name);
+ document.getElementById("shopMessage").textContent=name+" gekauft!";
+ updateUI();
+}
+updateUI();
+
+/* Intro nach dem Ladebalken ausblenden */
+setTimeout(()=>{
+ document.getElementById("intro").style.opacity="0";
+ document.getElementById("intro").style.transition="opacity .7s";
+ setTimeout(()=>document.getElementById("intro").remove(),750);
+},2700);
 </script>
 
 </body>
