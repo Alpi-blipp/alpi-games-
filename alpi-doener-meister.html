@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kürsats Döner</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  color: white;
+  text-align: center;
+  background: linear-gradient(160deg, #281307, #8b3c0c, #e99b26);
+  min-height: 100vh;
+}
+
+header {
+  background: #17100b;
+  padding: 18px;
+  border-bottom: 4px solid orange;
+}
+
+h1 {
+  margin: 0;
+  color: #ffb52e;
+  font-size: 32px;
+}
+
+.coins {
+  background: #241508;
+  padding: 12px;
+  font-size: 23px;
+  color: #ffd447;
+  font-weight: bold;
+}
+
+.game {
+  max-width: 650px;
+  margin: 20px auto;
+  padding: 20px;
+}
+
+.card {
+  background: #fff3dc;
+  color: #3a210d;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 5px 15px #0005;
+}
+
+.customer {
+  font-size: 65px;
+}
+
+.order {
+  font-size: 22px;
+  font-weight: bold;
+  margin: 12px;
+}
+
+.timer {
+  font-size: 22px;
+  color: #b52a00;
+  font-weight: bold;
+}
+
+.ingredients {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 20px;
+}
+
+button {
+  border: none;
+  border-radius: 12px;
+  padding: 15px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  background: #e58b24;
+  color: white;
+}
+
+button:active {
+  transform: scale(0.96);
+}
+
+.finish {
+  width: 100%;
+  margin-top: 15px;
+  background: #278b3b;
+}
+
+.message {
+  min-height: 30px;
+  font-weight: bold;
+  margin-top: 15px;
+}
+
+.restart {
+  background: #252525;
+  margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🌯 Kürsats Döner</h1>
+  <p>Dein eigener Dönerladen!</p>
+</header>
+
+<div class="coins">
+  🪙 Coins: <span id="coins">0</span>
+</div>
+
+<div class="game">
+  <div class="card">
+
+    <div class="customer">🧑‍🍳</div>
+    <h2>Neuer Kunde!</h2>
+
+    <div class="order" id="order">
+      Döner mit Fleisch, Salat und Knoblauchsoße
+    </div>
+
+    <div class="timer">
+      ⏱ Zeit: <span id="timer">30</span> Sekunden
+    </div>
+
+    <h3>Belege deinen Döner:</h3>
+
+    <div class="ingredients">
+      <button onclick="add('Fladenbrot')">🥙 Fladenbrot</button>
+      <button onclick="add('Fleisch')">🥩 Fleisch</button>
+      <button onclick="add('Salat')">🥬 Salat</button>
+      <button onclick="add('Tomate')">🍅 Tomate</button>
+      <button onclick="add('Knoblauchsoße')">🧄 Knoblauchsoße</button>
+      <button onclick="add('Scharfe Soße')">🌶️ Scharfe Soße</button>
+    </div>
+
+    <p id="made">Dein Döner: Noch leer</p>
+
+    <button class="finish" onclick="finishOrder()">
+      ✅ Bestellung servieren
+    </button>
+
+    <div class="message" id="message"></div>
+
+    <button class="restart" onclick="startGame()">
+      🔄 Neues Spiel
+    </button>
+
+  </div>
+</div>
+
+<script>
+let coins = 0;
+let made = [];
+let order = [];
+let time = 30;
+let running = false;
+let timerInterval;
+
+const allIngredients = [
+  "Fladenbrot",
+  "Fleisch",
+  "Salat",
+  "Tomate",
+  "Knoblauchsoße",
+  "Scharfe Soße"
+];
+
+function newOrder() {
+  order = ["Fladenbrot", "Fleisch"];
+
+  let extras = allIngredients.slice(2);
+  let count = Math.floor(Math.random() * 3) + 1;
+
+  for (let i = 0; i < count; i++) {
+    let ingredient = extras[
+      Math.floor(Math.random() * extras.length)
+    ];
+
+    if (!order.includes(ingredient)) {
+      order.push(ingredient);
+    }
+  }
+
+  document.getElementById("order").innerText =
+    "Bestellung: " + order.join(", ");
+}
+
+function add(ingredient) {
+  if (!running || time <= 0) return;
+
+  made.push(ingredient);
+
+  document.getElementById("made").innerText =
+    "Dein Döner: " + made.join(", ");
+}
+
+function finishOrder() {
+  if (!running) return;
+
+  if (made.length === order.length &&
+      order.every(item => made.includes(item))) {
+
+    let tip = 50 + time * 5;
+
+    coins += tip;
+
+    document.getElementById("coins").innerText = coins;
+
+    document.getElementById("message").innerText =
+      "🎉 Perfekt! Du bekommst " + tip + " Coins Trinkgeld!";
+
+    startNextOrder();
+
+  } else {
+    document.getElementById("message").innerText =
+      "❌ Die Bestellung stimmt noch nicht!";
+  }
+}
+
+function startNextOrder() {
+  made = [];
+  time = 30;
+
+  document.getElementById("timer").innerText = time;
+  document.getElementById("made").innerText = "Dein Döner: Noch leer";
+
+  newOrder();
+}
+
+function startGame() {
+  clearInterval(timerInterval);
+
+  made = [];
+  time = 30;
+  running = true;
+
+  document.getElementById("message").innerText =
+    "Los geht's! Bediene deine Kunden!";
+
+  startNextOrder();
+
+  timerInterval = setInterval(function() {
+    time--;
+
+    document.getElementById("timer").innerText = time;
+
+    if (time <= 0) {
+      running = false;
+      clearInterval(timerInterval);
+
+      document.getElementById("message").innerText =
+        "⏰ Feierabend! Du hast " + coins + " Coins verdient!";
+    }
+  }, 1000);
+}
+
+startGame();
+</script>
+
+</body>
+</html>
