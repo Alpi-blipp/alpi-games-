@@ -6,333 +6,368 @@
 <title>Alpi Games</title>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:#080b18;
+ color:white;
+ font-family:Arial,sans-serif;
 }
 
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  color: white;
-  background: #080b18;
+#intro{
+ position:fixed;
+ inset:0;
+ z-index:99999;
+ background:#030611;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ overflow:hidden;
+ transition:opacity 1s,visibility 1s;
 }
 
-/* INTRO */
-
-#intro {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background: #02040b;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
-  transition: opacity 1s ease, visibility 1s ease;
+#intro.hide{
+ opacity:0;
+ visibility:hidden;
+ pointer-events:none;
 }
 
-#intro.hide {
-  opacity: 0;
-  visibility: hidden;
+.intro-bg{
+ position:absolute;
+ inset:0;
+ background:
+ radial-gradient(circle at 20% 50%,#a90033,transparent 45%),
+ radial-gradient(circle at 80% 50%,#004cff,transparent 45%),
+ linear-gradient(120deg,#08020c,#020611,#06102a);
 }
 
-.intro-image {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+#introImage{
+ position:absolute;
+ width:100%;
+ height:100%;
+ object-fit:cover;
 }
 
-.intro-loading {
-  position: absolute;
-  bottom: 7%;
-  left: 8%;
-  width: 84%;
-  text-align: center;
+.intro-fallback{
+ position:absolute;
+ inset:0;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ padding:20px;
+ background:
+ radial-gradient(circle at 20% 50%,#9c002e,transparent 40%),
+ radial-gradient(circle at 80% 50%,#003b9f,transparent 40%),
+ #030611;
 }
 
-.loading-text {
-  font-size: 24px;
-  font-weight: bold;
-  color: white;
-  text-shadow: 0 0 12px #00aaff;
-  margin-bottom: 12px;
+.intro-fallback h1{
+ font-size:clamp(42px,10vw,100px);
+ font-style:italic;
+ font-family:cursive;
+ margin:0;
+ text-shadow:0 0 15px red,0 0 35px blue;
 }
 
-.loading-track {
-  width: 100%;
-  height: 22px;
-  border-radius: 30px;
-  border: 2px solid #00aaff;
-  box-shadow: 0 0 15px #008cff;
-  background: #101525;
-  overflow: hidden;
+.intro-fallback p{
+ font-size:20px;
+ letter-spacing:4px;
 }
 
-.loading-fill {
-  width: 0%;
-  height: 100%;
-  border-radius: 30px;
-  background: linear-gradient(90deg, #ff003c, #ff00e6, #00aaff);
-  box-shadow: 0 0 15px #00aaff;
-  transition: width 0.15s linear;
+.intro-fallback .gear{
+ font-size:60px;
+ margin-top:20px;
 }
 
-.loading-percent {
-  font-size: 18px;
-  font-weight: bold;
-  margin-top: 8px;
-  color: #fff;
+.intro-loading{
+ position:absolute;
+ bottom:6%;
+ width:84%;
+ max-width:1100px;
+ text-align:center;
 }
 
-/* HEADER */
-
-header {
-  background: linear-gradient(120deg, #101c55, #6b20bb, #0077ff);
-  padding: 28px 15px;
-  text-align: center;
+.loading-text{
+ font-size:24px;
+ font-weight:bold;
+ margin-bottom:12px;
+ text-shadow:0 0 15px #00aaff;
 }
 
-header h1 {
-  font-size: 38px;
-  margin: 0;
-  text-shadow: 0 0 15px #00eaff;
+.loading-track{
+ height:22px;
+ width:100%;
+ background:#111629;
+ border:2px solid #00aaff;
+ border-radius:30px;
+ overflow:hidden;
+ box-shadow:0 0 20px #008cff;
 }
 
-header p {
-  margin-bottom: 0;
-  color: #dceaff;
+.loading-fill{
+ width:0;
+ height:100%;
+ background:linear-gradient(90deg,#ff003c,#ff00e6,#00aaff);
+ box-shadow:0 0 15px #00aaff;
+ transition:width .15s;
+}
+
+.loading-percent{
+ margin-top:8px;
+ font-weight:bold;
+ font-size:18px;
+}
+
+/* WEBSITE HEADER */
+
+header{
+ text-align:center;
+ padding:35px 15px;
+ background:linear-gradient(120deg,#101c55,#6b20bb,#0077ff);
+}
+
+header h1{
+ margin:0;
+ font-size:38px;
+ text-shadow:0 0 15px #00eaff;
+}
+
+header p{
+ color:#dceaff;
 }
 
 /* NAVIGATION */
 
-nav {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  padding: 14px;
-  background: #101528;
-  border-bottom: 1px solid #26365e;
-  position: sticky;
-  top: 0;
-  z-index: 10;
+nav{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:10px;
+ padding:14px;
+ background:#101528;
+ border-bottom:1px solid #26365e;
+ position:sticky;
+ top:0;
+ z-index:100;
 }
 
-nav button {
-  background: #202b49;
-  color: white;
-  border: 1px solid #455b8d;
-  border-radius: 12px;
-  padding: 12px 18px;
-  cursor: pointer;
-  font-weight: bold;
+nav button{
+ color:white;
+ background:#202b49;
+ border:1px solid #455b8d;
+ border-radius:12px;
+ padding:12px 18px;
+ cursor:pointer;
+ font-weight:bold;
 }
 
 nav button:hover,
-nav button.active {
-  background: linear-gradient(120deg, #0077ff, #8b28e8);
-  box-shadow: 0 0 12px #385dff;
+nav button.active{
+ background:linear-gradient(120deg,#0077ff,#8b28e8);
+ box-shadow:0 0 12px #385dff;
 }
 
-/* PAGES */
-
-main {
-  max-width: 1150px;
-  margin: auto;
-  padding: 25px 16px;
+main{
+ max-width:1200px;
+ margin:auto;
+ padding:25px 16px;
 }
 
-.page {
-  display: none;
+.page{display:none}
+.page.active{display:block}
+
+.section-title{
+ text-align:center;
+ font-size:30px;
+ margin:10px 0 25px;
 }
 
-.page.active {
-  display: block;
+/* STARTSEITE */
+
+.welcome{
+ text-align:center;
+ padding:35px 20px;
+ border:1px solid #34466d;
+ border-radius:22px;
+ background:linear-gradient(145deg,#151d35,#202746);
+ box-shadow:0 0 25px #164cff22;
+ margin-bottom:25px;
 }
 
-.section-title {
-  text-align: center;
-  font-size: 30px;
-  margin: 10px 0 25px;
+.welcome h2{
+ font-size:32px;
+ color:#5ddcff;
+ text-shadow:0 0 15px #0077ff;
 }
 
-/* GAME CARDS */
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 20px;
+.welcome p{
+ color:#d5def6;
+ line-height:1.8;
+ max-width:850px;
+ margin:15px auto;
 }
 
-.card {
-  background: linear-gradient(145deg, #151d35, #202746);
-  border: 1px solid #34466d;
-  border-radius: 18px;
-  padding: 22px;
-  text-align: center;
-  box-shadow: 0 5px 20px #0005;
-  transition: transform 0.2s, box-shadow 0.2s;
+.cards{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+ gap:20px;
 }
 
-.card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 0 18px #3b5cff77;
+.card{
+ background:linear-gradient(145deg,#151d35,#202746);
+ border:1px solid #34466d;
+ border-radius:18px;
+ padding:22px;
+ text-align:center;
+ box-shadow:0 5px 20px #0005;
+ transition:transform .2s,box-shadow .2s;
 }
 
-.card h3 {
-  font-size: 23px;
-  margin-top: 5px;
+.card:hover{
+ transform:translateY(-5px);
+ box-shadow:0 0 18px #3b5cff77;
 }
 
-.card p {
-  color: #c4cee8;
-  min-height: 45px;
-}
+.card h3{font-size:23px}
+.card p{color:#c4cee8;min-height:45px}
 
 .card a,
-.main-button {
-  display: inline-block;
-  background: linear-gradient(120deg, #0077ff, #8c27e8);
-  color: white;
-  padding: 12px 22px;
-  border-radius: 10px;
-  text-decoration: none;
-  font-weight: bold;
-  border: none;
-  cursor: pointer;
+.main-button{
+ display:inline-block;
+ background:linear-gradient(120deg,#0077ff,#8c27e8);
+ color:white;
+ padding:12px 22px;
+ border-radius:10px;
+ text-decoration:none;
+ font-weight:bold;
+ border:none;
+ cursor:pointer;
 }
 
 .card a:hover,
-.main-button:hover {
-  filter: brightness(1.2);
+.main-button:hover{
+ filter:brightness(1.2);
 }
 
 /* PREMIUM */
 
-.premium-box {
-  max-width: 700px;
-  margin: auto;
-  text-align: center;
-  background: linear-gradient(145deg, #30204c, #111b38);
-  border: 1px solid #b77aff;
-  border-radius: 22px;
-  padding: 30px 20px;
-  box-shadow: 0 0 25px #9b42ff44;
+.premium-box{
+ max-width:700px;
+ margin:auto;
+ text-align:center;
+ background:linear-gradient(145deg,#30204c,#111b38);
+ border:1px solid #b77aff;
+ border-radius:22px;
+ padding:30px 20px;
+ box-shadow:0 0 25px #9b42ff44;
 }
 
-/* DONER */
+/* KÜRSATS DÖNERBUDE */
 
-.doner-box {
-  max-width: 850px;
-  margin: auto;
-  border-radius: 22px;
-  overflow: hidden;
-  border: 1px solid #ffad43;
-  background: linear-gradient(145deg, #39200d, #171b28);
-  box-shadow: 0 0 25px #ff8a2633;
+.doner-box{
+ max-width:850px;
+ margin:auto;
+ border-radius:22px;
+ overflow:hidden;
+ border:1px solid #ffad43;
+ background:linear-gradient(145deg,#39200d,#171b28);
+ box-shadow:0 0 25px #ff8a2633;
 }
 
-.doner-banner {
-  text-align: center;
-  padding: 35px 20px;
-  background: linear-gradient(120deg, #8b3d0c, #ed8a24, #5c2607);
+.doner-banner{
+ text-align:center;
+ padding:35px 20px;
+ background:linear-gradient(120deg,#8b3d0c,#ed8a24,#5c2607);
 }
 
-.doner-banner h2 {
-  font-size: 34px;
-  margin: 0 0 12px;
+.doner-banner h2{
+ font-size:34px;
+ margin:0 0 12px;
 }
 
-.doner-content {
-  padding: 25px;
-  text-align: center;
+.doner-content{
+ padding:25px;
+ text-align:center;
 }
 
-.doner-content p {
-  color: #ffe5c5;
-  line-height: 1.7;
+.doner-content p{
+ color:#ffe5c5;
+ line-height:1.7;
 }
 
-.menu-info {
-  background: #2a1b13;
-  border: 1px solid #7d4a27;
-  border-radius: 14px;
-  padding: 18px;
-  margin: 20px 0;
+.menu-info{
+ background:#2a1b13;
+ border:1px solid #7d4a27;
+ border-radius:14px;
+ padding:18px;
+ margin:20px 0;
 }
 
-.menu-info h3 {
-  color: #ffbf66;
+.menu-info h3{color:#ffbf66}
+
+footer{
+ text-align:center;
+ padding:25px;
+ color:#8895b5;
+ border-top:1px solid #26304a;
+ margin-top:30px;
 }
 
-/* FOOTER */
-
-footer {
-  text-align: center;
-  padding: 25px;
-  color: #8895b5;
-  border-top: 1px solid #26304a;
-  margin-top: 30px;
-}
-
-@media (max-width: 600px) {
-  header h1 {
-    font-size: 30px;
-  }
-
-  nav button {
-    padding: 10px 12px;
-    font-size: 13px;
-  }
-
-  .section-title {
-    font-size: 25px;
-  }
-
-  .loading-text {
-    font-size: 20px;
-  }
+@media(max-width:600px){
+ header h1{font-size:30px}
+ nav button{padding:10px 12px;font-size:13px}
+ .section-title{font-size:25px}
+ .loading-text{font-size:20px}
 }
 </style>
 </head>
 
 <body>
 
-<!-- INTRO MIT BILDBANNER UND LOADING-BALKEN -->
+<!-- INTRO -->
 
 <div id="intro">
-  <img
-    class="intro-image"
-    src="alpi-intro.png"
-    alt="Alpi Games Gaming Intro"
-  >
+ <div class="intro-bg"></div>
 
-  <div class="intro-loading">
-    <div class="loading-text">Loading...</div>
+ <div class="intro-fallback" id="introFallback">
+  <h1>Alpi Games</h1>
+  <p>YOUR GAMING WORLD</p>
+  <div class="gear">🎮</div>
+ </div>
 
-    <div class="loading-track">
-      <div class="loading-fill" id="loadingFill"></div>
-    </div>
+ <img
+  id="introImage"
+  src="alpi-intro.png"
+  alt="Alpi Games Gaming Intro"
+  onerror="this.style.display='none';"
+ >
 
-    <div class="loading-percent" id="loadingPercent">0%</div>
+ <div class="intro-loading">
+  <div class="loading-text">Loading...</div>
+  <div class="loading-track">
+   <div class="loading-fill" id="loadingFill"></div>
   </div>
+  <div class="loading-percent" id="loadingPercent">0%</div>
+ </div>
 </div>
 
 <!-- HEADER -->
 
 <header>
-  <h1>🎮 ALPI GAMES</h1>
-  <p>Deine Spiele. Deine Welt.</p>
+ <h1>🎮 ALPI GAMES</h1>
+ <p>Deine Spiele. Deine Welt.</p>
 </header>
 
 <!-- NAVIGATION -->
 
 <nav>
-  <button class="active" onclick="showPage('start', this)">🏠 Startseite</button>
-  <button onclick="showPage('spiele', this)">🎮 Spiele</button>
-  <button onclick="showPage('premium', this)">⭐ Premium</button>
-  <button onclick="showPage('doner', this)">🥙 Kürsats Dönerbude</button>
+ <button class="active" onclick="showPage('start',this)">🏠 Startseite</button>
+ <button onclick="showPage('spiele',this)">🎮 Spiele</button>
+ <button onclick="showPage('premium',this)">⭐ Premium</button>
+ <button onclick="showPage('doner',this)">🥙 Kürsats Dönerbude</button>
 </nav>
 
 <main>
@@ -340,243 +375,206 @@ footer {
 <!-- STARTSEITE -->
 
 <section id="start" class="page active">
-  <h2 class="section-title">Willkommen bei Alpi Games!</h2>
 
-  <div class="cards">
+ <div class="welcome">
+  <h2>Willkommen bei Alpi Games!</h2>
 
-    <div class="card">
-      <h3>🎮 Meine Spiele</h3>
-      <p>Entdecke die Spielewelt von Alpi Games.</p>
-      <a href="#" onclick="showPage('spiele', document.querySelectorAll('nav button')[1]); return false;">Spiele entdecken</a>
-    </div>
+  <p>
+   Willkommen in deiner eigenen Gaming-Welt!
+   Bei Alpi Games findest du spannende Spiele,
+   rasante Rennen, Fußball-Abenteuer, Herausforderungen
+   und viele weitere Erlebnisse.
+  </p>
 
-    <div class="card">
-      <h3>⭐ Premium</h3>
-      <p>Entdecke den Premium-Bereich von Alpi Games.</p>
-      <a href="#" onclick="showPage('premium', document.querySelectorAll('nav button')[2]); return false;">Premium öffnen</a>
-    </div>
+  <p>
+   Spiele deine Lieblingsgames, entdecke neue Abenteuer,
+   sammle Coins und erlebe die Welt von Alpi Games.
+   Egal ob Action, Sport, Geschicklichkeit oder Kreativität –
+   hier ist für jeden etwas dabei!
+  </p>
 
-    <div class="card">
-      <h3>🥙 Kürsats Dönerbude</h3>
-      <p>Entdecke den Dönerladen und seine Speisekarte.</p>
-      <a href="#" onclick="showPage('doner', document.querySelectorAll('nav button')[3]); return false;">Zur Dönerbude</a>
-    </div>
+  <p>
+   <strong>Alpi Games – Deine Spiele. Deine Welt.</strong>
+  </p>
+ </div>
 
+ <div class="cards">
+
+  <div class="card">
+   <h3>🎮 Meine Spiele</h3>
+   <p>Entdecke die Spielewelt von Alpi Games.</p>
+   <a href="#" onclick="showPage('spiele',document.querySelectorAll('nav button')[1]);return false;">Spiele entdecken</a>
   </div>
+
+  <div class="card">
+   <h3>⭐ Premium</h3>
+   <p>Entdecke besondere Inhalte und Premium-Spiele.</p>
+   <a href="#" onclick="showPage('premium',document.querySelectorAll('nav button')[2]);return false;">Premium öffnen</a>
+  </div>
+
+  <div class="card">
+   <h3>🥙 Kürsats Dönerbude</h3>
+   <p>Entdecke den Dönerladen und seine Speisekarte.</p>
+   <a href="#" onclick="showPage('doner',document.querySelectorAll('nav button')[3]);return false;">Zur Dönerbude</a>
+  </div>
+
+ </div>
 </section>
 
 <!-- SPIELE -->
 
 <section id="spiele" class="page">
-  <h2 class="section-title">🎮 Alle Spiele</h2>
+ <h2 class="section-title">🎮 Alle Spiele</h2>
 
-  <div class="cards">
+ <div class="cards">
 
-    <div class="card">
-      <h3>Geometry Dash</h3>
-      <p>Springe über Hindernisse und schaffe neue Rekorde!</p>
-      <a href="geometry.html">SPIELEN</a>
-    </div>
+  <div class="card"><h3>Geometry Dash</h3><p>Springe über Hindernisse und schaffe neue Rekorde!</p><a href="geometry.html">SPIELEN</a></div>
 
-    <div class="card">
-      <h3>⚽ Alpi Football</h3>
-      <p>Dein eigenes Fußball-Abenteuer.</p>
-      <a href="football.html">SPIELEN</a>
-    </div>
+  <div class="card"><h3>⚽ Alpi Football</h3><p>Dein eigenes Fußball-Abenteuer.</p><a href="football.html">SPIELEN</a></div>
 
-    <div class="card">
-      <h3>🏎️ Alpi Racing</h3>
-      <p>Rase durch spannende Strecken.</p>
-      <a href="racing.html">SPIELEN</a>
-    </div>
+  <div class="card"><h3>🏎️ Alpi Racing</h3><p>Rase durch spannende Strecken.</p><a href="racing.html">SPIELEN</a></div>
 
-    <div class="card">
-      <h3>🌍 Alpi World</h3>
-      <p>Entdecke eine eigene Spielwelt.</p>
-      <a href="world.html">SPIELEN</a>
-    </div>
+  <div class="card"><h3>🌍 Alpi World</h3><p>Entdecke eine eigene Spielwelt.</p><a href="world.html">SPIELEN</a></div>
 
-    <div class="card">
-      <h3>🏓 Alpi Pingpong</h3>
-      <p>Spiele gegen den Roboter.</p>
-      <a href="pingpong.html">SPIELEN</a>
-    </div>
+  <div class="card"><h3>🏓 Alpi Pingpong</h3><p>Spiele gegen den Roboter.</p><a href="pingpong.html">SPIELEN</a></div>
 
-    <div class="card">
-      <h3>🏁 Alpi Kart</h3>
-      <p>Starte dein eigenes Kart-Rennen.</p>
-      <a href="alpi-kart.html">SPIELEN</a>
-    </div>
+  <div class="card"><h3>🏁 Alpi Kart</h3><p>Starte dein eigenes Kart-Rennen.</p><a href="alpi-kart.html">SPIELEN</a></div>
 
-    <div class="card">
-      <h3>🏍️ Alpi Rider</h3>
-      <p>Fahre und springe durch die Strecke.</p>
-      <a href="alpi-rider.html">SPIELEN</a>
-    </div>
+  <div class="card"><h3>🏍️ Alpi Rider</h3><p>Fahre und springe durch die Strecke.</p><a href="alpi-rider.html">SPIELEN</a></div>
 
-    <div class="card">
-      <h3>🏃 Alpi Subway</h3>
-      <p>Renne, weiche Hindernissen aus und sammle Punkte.</p>
-      <a href="alpi-subway.html">SPIELEN</a>
-    </div>
+  <div class="card"><h3>🏃 Alpi Subway</h3><p>Renne, weiche Hindernissen aus und sammle Punkte.</p><a href="alpi-subway.html">SPIELEN</a></div>
 
-    <div class="card">
-      <h3>🐍 Alpi Snake</h3>
-      <p>Werde immer länger und sammle Punkte.</p>
-      <a href="alpi-snake.html">SPIELEN</a>
-    </div>
+  <div class="card"><h3>🐍 Alpi Snake</h3><p>Werde immer länger und sammle Punkte.</p><a href="alpi-snake.html">SPIELEN</a></div>
 
-    <div class="card">
-      <h3>🧱 Alpi Block Blast</h3>
-      <p>Platziere Blöcke und räume Reihen ab.</p>
-      <a href="alpi-blockblast.html">SPIELEN</a>
-    </div>
+  <div class="card"><h3>🧱 Alpi Block Blast</h3><p>Platziere Blöcke und räume Reihen ab.</p><a href="alpi-blockblast.html">SPIELEN</a></div>
 
-    <div class="card">
-      <h3>🃏 Alpi Draft</h3>
-      <p>Ersteigere Fußballspieler und stelle dein Team zusammen.</p>
-      <a href="alpi-draft.html">SPIELEN</a>
-    </div>
+  <div class="card"><h3>🃏 Alpi Draft</h3><p>Ersteigere Fußballspieler und stelle dein Team zusammen.</p><a href="alpi-draft.html">SPIELEN</a></div>
 
-    <div class="card">
-      <h3>🚗 Alpi GTA Missionen</h3>
-      <p>Fahre durch die Stadt und erledige Missionen.</p>
-      <a href="alpi-gta6.html">SPIELEN</a>
-    </div>
+  <div class="card"><h3>🚗 Alpi GTA Missionen</h3><p>Fahre durch die Stadt und erledige Missionen.</p><a href="alpi-gta6.html">SPIELEN</a></div>
 
-    <div class="card">
-      <h3>🧙 Alpi Elementare</h3>
-      <p>Entdecke eine magische Welt.</p>
-      <a href="alpi-elementare.html">SPIELEN</a>
-    </div>
+  <div class="card"><h3>🧙 Alpi Elementare</h3><p>Entdecke eine magische Welt.</p><a href="alpi-elementare.html">SPIELEN</a></div>
 
-    <div class="card">
-      <h3>🎨 Alpi Draw</h3>
-      <p>Zeichne und werde kreativ.</p>
-      <a href="alpi-draw.html">SPIELEN</a>
-    </div>
+  <div class="card"><h3>🎨 Alpi Draw</h3><p>Zeichne und werde kreativ.</p><a href="alpi-draw.html">SPIELEN</a></div>
 
-    <div class="card">
-      <h3>👥 Alpi 2 Player</h3>
-      <p>Spiele gemeinsam auf einem Bildschirm.</p>
-      <a href="alpi-2player.html">SPIELEN</a>
-    </div>
+  <div class="card"><h3>👥 Alpi 2 Player</h3><p>Spiele gemeinsam auf einem Bildschirm.</p><a href="alpi-2player.html">SPIELEN</a></div>
 
-  </div>
+ </div>
 </section>
 
 <!-- PREMIUM -->
 
 <section id="premium" class="page">
-  <h2 class="section-title">⭐ Alpi Premium</h2>
+ <h2 class="section-title">⭐ Alpi Premium</h2>
 
-  <div class="premium-box">
-    <h2>✨ ALPI PREMIUM ✨</h2>
-    <p>Willkommen im Premium-Bereich von Alpi Games.</p>
-    <p>Hier findest du Premium-Inhalte und besondere Spiele.</p>
-    <p>Deine Premium-Spiele können hier verlinkt werden.</p>
-
-    <a class="main-button" href="alpi-gta6.html">Premium-Spiel öffnen</a>
-  </div>
+ <div class="premium-box">
+  <h2>✨ ALPI PREMIUM ✨</h2>
+  <p>Willkommen im Premium-Bereich von Alpi Games.</p>
+  <p>Hier findest du besondere Inhalte und Premium-Spiele.</p>
+  <p>Deine Premium-Spiele können hier verlinkt werden.</p>
+  <a class="main-button" href="alpi-gta6.html">Premium-Spiel öffnen</a>
+ </div>
 </section>
 
 <!-- KÜRSATS DÖNERBUDE -->
 
 <section id="doner" class="page">
-  <h2 class="section-title">🥙 Kürsats Dönerbude</h2>
+ <h2 class="section-title">🥙 Kürsats Dönerbude</h2>
 
-  <div class="doner-box">
-    <div class="doner-banner">
-      <h2>🥙 Kürsats Dönerbude</h2>
-      <p>Lecker essen. Frisch genießen!</p>
-    </div>
-
-    <div class="doner-content">
-      <h2>Willkommen bei Kürsats Dönerbude!</h2>
-
-      <p>
-        Entdecke die Speisekarte und informiere dich über
-        den Dönerladen auf der offiziellen Webseite.
-      </p>
-
-      <div class="menu-info">
-        <h3>📋 Speisekarte</h3>
-        <p>
-          Die Speisekarte und weitere Informationen findest du
-          direkt auf der offiziellen Webseite.
-        </p>
-
-        <a class="main-button"
-           href="https://kuershats.de"
-           target="_blank"
-           rel="noopener noreferrer">
-          Speisekarte & Webseite öffnen
-        </a>
-      </div>
-
-      <p>
-        <strong>Werbung für Kürsats Dönerbude</strong>
-      </p>
-    </div>
+ <div class="doner-box">
+  <div class="doner-banner">
+   <h2>🥙 Kürsats Dönerbude</h2>
+   <p>Lecker essen. Frisch genießen!</p>
   </div>
+
+  <div class="doner-content">
+   <h2>Willkommen bei Kürsats Dönerbude!</h2>
+
+   <p>
+    Entdecke die Speisekarte und informiere dich über
+    den Dönerladen auf der offiziellen Webseite.
+   </p>
+
+   <div class="menu-info">
+    <h3>📋 Speisekarte</h3>
+    <p>
+     Die Speisekarte und weitere Informationen findest du
+     direkt auf der offiziellen Webseite.
+    </p>
+
+    <a class="main-button"
+       href="https://kuershats.de"
+       target="_blank"
+       rel="noopener noreferrer">
+     Speisekarte & Webseite öffnen
+    </a>
+   </div>
+
+   <p><strong>Werbung für Kürsats Dönerbude</strong></p>
+  </div>
+ </div>
 </section>
 
 </main>
 
 <footer>
-  © 2026 Alpi Games
+ © 2026 Alpi Games
 </footer>
 
 <script>
-/* INTRO LOADING */
 
-let progress = 0;
+/* LOADING INTRO */
 
-const loadingFill = document.getElementById("loadingFill");
-const loadingPercent = document.getElementById("loadingPercent");
-const intro = document.getElementById("intro");
+let progress=0;
 
-const loadingTimer = setInterval(function() {
-  progress += Math.floor(Math.random() * 5) + 1;
+const fill=document.getElementById("loadingFill");
+const percent=document.getElementById("loadingPercent");
+const intro=document.getElementById("intro");
 
-  if (progress >= 100) {
-    progress = 100;
-    clearInterval(loadingTimer);
+const timer=setInterval(function(){
 
-    loadingFill.style.width = "100%";
-    loadingPercent.textContent = "100%";
+ progress+=Math.floor(Math.random()*4)+1;
 
-    setTimeout(function() {
-      intro.classList.add("hide");
-    }, 500);
-  } else {
-    loadingFill.style.width = progress + "%";
-    loadingPercent.textContent = progress + "%";
-  }
-}, 100);
+ if(progress>=100){
+  progress=100;
+  clearInterval(timer);
+ }
+
+ fill.style.width=progress+"%";
+ percent.textContent=progress+"%";
+
+ if(progress===100){
+  setTimeout(function(){
+   intro.classList.add("hide");
+  },700);
+ }
+
+},100);
 
 /* NAVIGATION */
 
-function showPage(pageId, button) {
-  document.querySelectorAll('.page').forEach(function(page) {
-    page.classList.remove('active');
-  });
+function showPage(pageId,button){
 
-  document.getElementById(pageId).classList.add('active');
+ document.querySelectorAll(".page").forEach(function(page){
+  page.classList.remove("active");
+ });
 
-  document.querySelectorAll('nav button').forEach(function(btn) {
-    btn.classList.remove('active');
-  });
+ document.getElementById(pageId).classList.add("active");
 
-  if (button) {
-    button.classList.add('active');
-  }
+ document.querySelectorAll("nav button").forEach(function(btn){
+  btn.classList.remove("active");
+ });
 
-  window.scrollTo({
-    top: 0,
-    behavior: 'smooth'
-  });
+ if(button){
+  button.classList.add("active");
+ }
+
+ window.scrollTo({
+  top:0,
+  behavior:"smooth"
+ });
+
 }
+
 </script>
 
 </body>
