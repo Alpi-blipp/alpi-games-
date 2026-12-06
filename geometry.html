@@ -2,286 +2,288 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>Alpi Geometry Dash</title>
 
 <style>
 *{box-sizing:border-box}
 body{
  margin:0;
- background:#08051c;
+ background:#070914;
  color:white;
  font-family:Arial,sans-serif;
- text-align:center;
- overflow-x:hidden
-}
-header{
- padding:15px;
- background:linear-gradient(90deg,#6a00ff,#00d9ff);
- font-size:25px;
- font-weight:bold;
- box-shadow:0 0 25px #00d9ff
-}
-#stats{
- display:flex;
- justify-content:center;
- gap:15px;
- flex-wrap:wrap;
- padding:12px
-}
-.stat{
- background:#171337;
- border:1px solid #00eaff;
- padding:10px 18px;
- border-radius:12px
+ overflow:hidden;
+ touch-action:none;
 }
 canvas{
- width:95%;
- max-width:900px;
- height:auto;
- border:3px solid #00eaff;
- border-radius:15px;
- box-shadow:0 0 25px #00eaff;
- background:#08051c;
- touch-action:manipulation
+ display:block;
+ width:100vw;
+ height:100vh;
+ background:#080b19;
 }
+#ui{
+ position:fixed;
+ inset:0;
+ pointer-events:none;
+}
+.top{
+ position:absolute;
+ top:15px;
+ left:15px;
+ right:15px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:8px;
+ flex-wrap:wrap;
+}
+.panel{
+ background:#10182bdc;
+ border:1px solid #4056a5;
+ border-radius:12px;
+ padding:10px 14px;
+ box-shadow:0 0 15px #305aff44;
+ font-weight:bold;
+}
+#progressOuter{
+ position:absolute;
+ top:68px;
+ left:10%;
+ width:80%;
+ height:9px;
+ border-radius:10px;
+ background:#252c46;
+ overflow:hidden;
+}
+#progress{
+ width:0%;
+ height:100%;
+ background:linear-gradient(90deg,#ff3157,#427bff);
+ box-shadow:0 0 12px #497cff;
+}
+#overlay{
+ position:fixed;
+ inset:0;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ background:#050715d9;
+ z-index:5;
+}
+.box{
+ width:min(440px,92vw);
+ padding:28px;
+ text-align:center;
+ border-radius:20px;
+ border:1px solid #4d67ff;
+ background:linear-gradient(145deg,#17203d,#090c19);
+ box-shadow:0 0 45px #345dff55;
+}
+h1{
+ font-size:clamp(28px,6vw,45px);
+ margin:0 0 12px;
+ background:linear-gradient(90deg,#ff3755,#5b84ff);
+ -webkit-background-clip:text;
+ color:transparent;
+}
+p{color:#c0c9e8;line-height:1.6}
 button{
- background:linear-gradient(90deg,#7b00ff,#00cfff);
+ pointer-events:auto;
  border:0;
  border-radius:12px;
- color:white;
- padding:13px 22px;
+ padding:14px 18px;
  margin:7px;
  font-size:16px;
  font-weight:bold;
- cursor:pointer
+ color:white;
+ background:linear-gradient(100deg,#ff3155,#416bff);
+ cursor:pointer;
 }
-button:active{transform:scale(.96)}
-#message{
- font-size:20px;
- font-weight:bold;
- min-height:30px;
- margin:12px
+button:hover{filter:brightness(1.2)}
+.secondary{
+ background:#222d4c;
+ border:1px solid #475b91;
 }
-#shop{
- background:#171337;
- margin:15px auto;
- padding:15px;
- border:1px solid #9c45ff;
- border-radius:15px;
- max-width:900px
+#shopItems button{width:90%}
+#touchControls{
+ position:fixed;
+ bottom:20px;
+ right:20px;
+ display:flex;
+ gap:12px;
+ pointer-events:auto;
 }
-.skin{
- display:inline-block;
- padding:12px;
- margin:6px;
- background:#292052;
- border-radius:10px;
- min-width:100px
+#touchControls button{
+ width:75px;
+ height:75px;
+ border-radius:50%;
+ background:#263c7bbb;
+ border:2px solid #668bff;
+ box-shadow:0 0 20px #3266ff66;
+ margin:0;
 }
-.small{font-size:13px;color:#bbb}
+.hidden{display:none!important}
 </style>
 </head>
 
 <body>
 
-<header>⚡ ALPI GEOMETRY DASH ⚡</header>
+<canvas id="game"></canvas>
 
-<div id="stats">
- <div class="stat">🏆 Level: <span id="level">1</span></div>
- <div class="stat">🪙 Coins: <span id="coins">0</span></div>
- <div class="stat">📈 Fortschritt: <span id="progress">0%</span></div>
+<div id="ui">
+ <div class="top">
+  <div class="panel">ALPI GEOMETRY</div>
+  <div class="panel">Level <span id="level">1</span></div>
+  <div class="panel">🪙 <span id="coins">0</span></div>
+ </div>
+ <div id="progressOuter"><div id="progress"></div></div>
 </div>
 
-<canvas id="game" width="900" height="420"></canvas>
+<div id="touchControls">
+ <button id="jumpBtn">SPRING</button>
+</div>
 
-<div id="message">Level 1 – Einfach losspielen!</div>
-
-<button onclick="startGame()">▶ START / NEUSTART</button>
-<button onclick="jump()">⬆ SPRINGEN</button>
-<button onclick="nextLevel()">➡ LEVEL WECHSELN</button>
-
-<div id="shop">
-<h2>🛒 Würfel-Shop</h2>
-<p>Wähle deinen Würfel!</p>
-<div id="skins"></div>
-<p class="small">Die gekauften Würfel und Coins werden lokal gespeichert.</p>
+<div id="overlay">
+ <div class="box" id="menu">
+  <h1>ALPI GEOMETRY</h1>
+  <p>Springe über Hindernisse, durchquere Portale und schaffe immer schwierigere Level!</p>
+  <p>600 Coins für jedes geschaffene Level.</p>
+  <button onclick="startGame()">SPIEL STARTEN</button>
+ </div>
 </div>
 
 <script>
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
 
-const floor=340;
-
-let level=1;
-let coins=0;
+let W=0,H=0;
+let ground=0;
+let player;
+let camera=0;
 let running=false;
 let dead=false;
-let won=false;
-let camera=0;
-let distance=0;
-let speed=3;
-let gravity=0.55;
-let jumpPower=-11;
+let level=1;
+let coins=Number(localStorage.getItem("alpiProfileV1"))||0;
+let speed=5;
+let levelLength=2400;
 let obstacles=[];
-let particles=[];
-let player={
- x:140,
- y:floor-36,
- w:36,
- h:36,
- vy:0,
- grounded:true,
- rotation:0
-};
+let portals=[];
+let flying=false;
+let flyEnd=0;
+let jumpPressed=false;
+let levelStart=0;
+let levelEnd=0;
+let lastFrame=0;
 
-const skins=[
- {name:"Neon Blau",color:"#00eaff",price:0},
- {name:"Lila",color:"#a855ff",price:100},
- {name:"Gold",color:"#ffd700",price:250},
- {name:"Pink",color:"#ff32b8",price:400},
- {name:"Grün",color:"#39ff14",price:600},
- {name:"Feuer",color:"#ff5722",price:900}
-];
+document.getElementById("coins").textContent=coins;
 
-let profile={coins:0,owned:[0],skin:0};
-
-try{
- const saved=JSON.parse(localStorage.getItem("alpiProfileV1"));
- if(saved){
-  profile.coins=saved.coins||0;
- }
-}catch(e){}
-
-try{
- const savedGame=JSON.parse(localStorage.getItem("alpiGeometryV1"));
- if(savedGame){
-  level=savedGame.level||1;
-  profile.owned=savedGame.owned||[0];
-  profile.skin=savedGame.skin||0;
- }
-}catch(e){}
-
-coins=profile.coins;
-
-function save(){
- profile.coins=coins;
- localStorage.setItem("alpiProfileV1",JSON.stringify(profile));
- localStorage.setItem("alpiGeometryV1",JSON.stringify({
-  level:level,
-  owned:profile.owned,
-  skin:profile.skin
- }));
+function resize(){
+ W=canvas.width=window.innerWidth*devicePixelRatio;
+ H=canvas.height=window.innerHeight*devicePixelRatio;
+ canvas.style.width=window.innerWidth+"px";
+ canvas.style.height=window.innerHeight+"px";
+ ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+ W=window.innerWidth;
+ H=window.innerHeight;
+ ground=H*.78;
 }
+window.addEventListener("resize",resize);
+resize();
 
-function updateStats(){
- document.getElementById("level").textContent=level;
- document.getElementById("coins").textContent=coins;
- document.getElementById("progress").textContent=
- Math.min(100,Math.floor(distance/levelLength()*100))+"%";
-}
-
-function levelLength(){
- return 2600+Math.min(level*100,1000);
-}
-
-/*
-Die ersten Level sind extra leicht:
-- Level 1: wenige kleine Hindernisse
-- Level 2: ein paar mehr
-- Level 3+: langsam steigende Schwierigkeit
-*/
-
-function buildLevel(){
+function makeLevel(){
  obstacles=[];
- let pos=650;
- let end=levelLength();
+ portals=[];
+ flying=false;
 
- while(pos<end){
-  let type="spike";
-  let height=30;
-  let width=30;
+ levelLength=2400;
 
-  if(level<=1){
-   type="spike";
-   height=24;
-   width=24;
-   pos+=Math.random()*180+350;
+ let x=300;
+
+ while(x<levelLength-300){
+  let choice=Math.random();
+
+  if(choice<.3){
+   // Sechser-Treppe
+   let count=6;
+   for(let i=0;i<count;i++){
+    obstacles.push({
+     x:x+i*42,
+     y:ground-(i+1)*32,
+     w:42,
+     h:(i+1)*32,
+     type:"block"
+    });
+   }
+   x+=count*42+160;
   }
-  else if(level<=3){
-   pos+=Math.random()*140+260;
-   type=Math.random()<0.8?"spike":"block";
-   height=25;
-   width=28;
-  }
-  else if(level<=5){
-   pos+=Math.random()*100+220;
-   type=Math.random()<0.7?"spike":"block";
-   height=30;
-   width=30;
+  else if(choice<.65){
+   obstacles.push({
+    x:x,
+    y:ground-45,
+    w:42,
+    h:45,
+    type:"spike"
+   });
+   obstacles.push({
+    x:x+90,
+    y:ground-45,
+    w:42,
+    h:45,
+    type:"spike"
+   });
+   x+=260;
   }
   else{
-   pos+=Math.random()*80+190;
-   let r=Math.random();
-   type=r<0.6?"spike":r<0.85?"block":"stair";
-   height=30+Math.random()*20;
-   width=30;
-  }
-
-  obstacles.push({
-   x:pos,
-   y:floor-height,
-   w:width,
-   h:height,
-   type:type
-  });
-
-  // Treppen werden nur als sichere Plattformen gezeichnet.
-  // Sie verursachen keinerlei Schaden.
-  if(type==="stair"){
    obstacles.push({
-    x:pos+30,
-    y:floor-55,
-    w:35,
-    h:55,
-    type:"stair"
+    x:x,
+    y:ground-65,
+    w:55,
+    h:65,
+    type:"block"
    });
-   obstacles.push({
-    x:pos+65,
-    y:floor-80,
-    w:35,
-    h:80,
-    type:"stair"
-   });
+   x+=220;
   }
  }
+
+ // Flugportal und zurück
+ portals.push({x:900,type:"fly"});
+ portals.push({x:1450,type:"normal"});
+ portals.push({x:levelLength,type:"end"});
 }
 
 function startGame(){
- distance=0;
- camera=0;
- speed=3;
+ level=1;
  dead=false;
- won=false;
  running=true;
- player.y=floor-player.h;
- player.vy=0;
- player.grounded=true;
- player.rotation=0;
- buildLevel();
- document.getElementById("message").textContent=
- "Level "+level+" – Du schaffst das!";
+ camera=0;
+ speed=5;
+ makeLevel();
+ resetPlayer();
+ document.getElementById("overlay").classList.add("hidden");
+}
+
+function resetPlayer(){
+ player={
+  x:80,
+  y:ground-42,
+  w:38,
+  h:38,
+  vy:0,
+  onGround:true,
+  rotation:0
+ };
+ levelStart=0;
+ levelEnd=levelLength;
+ flying=false;
 }
 
 function jump(){
- if(!running){
-  if(dead||won)startGame();
-  return;
- }
- if(player.grounded){
-  player.vy=jumpPower;
-  player.grounded=false;
+ if(!running||dead)return;
+ if(flying){
+  player.vy=-6.5;
+ }else if(player.onGround){
+  player.vy=-12.5;
+  player.onGround=false;
  }
 }
 
@@ -293,90 +295,255 @@ document.addEventListener("keydown",e=>{
 });
 
 canvas.addEventListener("pointerdown",jump);
+document.getElementById("jumpBtn").addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ jump();
+});
 
-function die(){
- running=false;
- dead=true;
- document.getElementById("message").textContent=
- "💥 Versuch es noch einmal! Du schaffst das!";
+function hitSpike(p,o){
+ // Präzise Kollision mit dem Dreieck statt einer rechteckigen Zacke
+ let px=p.x-camera;
+ let left=o.x;
+ let right=o.x+o.w;
+ let top=o.y;
+ let bottom=ground;
+
+ let cx=px+p.w/2;
+ let cy=p.y+p.h;
+
+ if(cx<left||cx>right||cy<top||p.y>bottom)return false;
+
+ let localX=Math.max(0,Math.min(o.w,cx-left));
+ let spikeY=bottom-(localX/o.w)*o.h;
+
+ // Nur Schaden, wenn der Spieler tatsächlich die Spitze berührt
+ return p.y+p.h>spikeY+3 &&
+        p.y+p.h<bottom+5 &&
+        p.x+p.w>left+8 &&
+        p.x<right-8;
 }
 
-function win(){
+function collide(){
+ for(let o of obstacles){
+  let px=player.x+camera;
+
+  if(o.type==="spike"){
+   if(hitSpike(player,o))die();
+  }else{
+   if(px+player.w>o.x &&
+      px<o.x+o.w &&
+      player.y+player.h>o.y &&
+      player.y<o.y+o.h){
+     // Von oben landen ist erlaubt
+     if(player.vy>0&&player.y+player.h-player.vy<=o.y+5){
+      player.y=o.y-player.h;
+      player.vy=0;
+      player.onGround=true;
+     }else{
+      die();
+     }
+   }
+  }
+ }
+}
+
+function die(){
+ if(dead)return;
+ dead=true;
  running=false;
- won=true;
+ showMenu("LEVEL GESCHEITERT",
+ "Versuche es erneut! Du bist fast am Ziel.",
+ '<button onclick="restart()">NOCHMAL</button>');
+}
+
+function restart(){
+ running=true;
+ dead=false;
+ camera=0;
+ makeLevel();
+ resetPlayer();
+ document.getElementById("overlay").classList.add("hidden");
+}
+
+function completeLevel(){
+ running=false;
  coins+=600;
- save();
- document.getElementById("message").textContent=
- "🎉 Level "+level+" geschafft! +600 Coins!";
- updateStats();
+ localStorage.setItem("alpiProfileV1",coins);
+ document.getElementById("coins").textContent=coins;
+ showMenu(
+  "LEVEL "+level+" GESCHAFFT!",
+  "Du hast 600 Coins verdient! Willst du weiterspielen?",
+  '<button onclick="nextLevel()">NÄCHSTES LEVEL</button>'+
+  '<button class="secondary" onclick="openShop()">SHOP</button>'+
+  '<button class="secondary" onclick="stopGame()">AUFHÖREN</button>'
+ );
 }
 
 function nextLevel(){
- if(level<20)level++;
- startGame();
+ level++;
+ speed=5+level*.55;
+ makeLevel();
+ resetPlayer();
+ running=true;
+ dead=false;
+ document.getElementById("level").textContent=level;
+ document.getElementById("overlay").classList.add("hidden");
 }
 
-function drawBackground(){
- let gradient=ctx.createLinearGradient(0,0,0,420);
- gradient.addColorStop(0,"#10062f");
- gradient.addColorStop(1,"#070019");
- ctx.fillStyle=gradient;
- ctx.fillRect(0,0,900,420);
+function showMenu(title,desc,buttons){
+ document.getElementById("overlay").classList.remove("hidden");
+ document.getElementById("menu").innerHTML=
+  "<h1>"+title+"</h1><p>"+desc+"</p>"+buttons;
+}
 
- for(let i=0;i<50;i++){
-  let x=(i*173-camera*.15)%900;
-  if(x<0)x+=900;
-  let y=(i*79)%300;
-  ctx.fillStyle="rgba(0,230,255,.5)";
-  ctx.fillRect(x,y,2,2);
+function stopGame(){
+ showMenu("ALPI GEOMETRY","Danke fürs Spielen!",
+ '<button onclick="startGame()">SPIELEN</button>'+
+ '<button class="secondary" onclick="openShop()">SHOP</button>'+
+ '<button class="secondary" onclick="location.href=\'index.html\'">ZUR STARTSEITE</button>');
+}
+
+function openShop(){
+ showMenu("ALPI SHOP","Deine Coins: "+coins,
+ '<div id="shopItems">'+
+ '<button onclick="buy(300)">Neon Trail – 300 Coins</button>'+
+ '<button onclick="buy(500)">Blauer Würfel – 500 Coins</button>'+
+ '<button onclick="buy(800)">Roter Würfel – 800 Coins</button>'+
+ '</div>'+
+ '<button class="secondary" onclick="stopGame()">ZURÜCK</button>');
+}
+
+function buy(price){
+ if(coins>=price){
+  coins-=price;
+  localStorage.setItem("alpiProfileV1",coins);
+  document.getElementById("coins").textContent=coins;
+  alert("Upgrade gekauft!");
+  openShop();
+ }else{
+  alert("Du hast nicht genug Coins!");
+ }
+}
+
+function drawGamingRoom(){
+ let g=ctx.createLinearGradient(0,0,W,H);
+ g.addColorStop(0,"#070b20");
+ g.addColorStop(.5,"#15152b");
+ g.addColorStop(1,"#170711");
+ ctx.fillStyle=g;
+ ctx.fillRect(0,0,W,H);
+
+ // RGB Licht
+ ctx.fillStyle="#174cff18";
+ ctx.fillRect(0,0,W*.45,H);
+ ctx.fillStyle="#ff174418";
+ ctx.fillRect(W*.55,0,W*.45,H);
+
+ // Gaming-Monitore
+ for(let i=0;i<3;i++){
+  let mx=W*.15+i*W*.27;
+  ctx.fillStyle="#101626";
+  ctx.fillRect(mx,H*.18,W*.22,H*.25);
+  ctx.strokeStyle=i===1?"#ff3e68":"#477bff";
+  ctx.lineWidth=4;
+  ctx.strokeRect(mx,H*.18,W*.22,H*.25);
+  ctx.fillStyle="#172d60";
+  ctx.fillRect(mx+10,H*.2,W*.22-20,H*.21);
+  ctx.fillStyle="#244cff";
+  ctx.fillRect(mx+20,H*.28,W*.12,5);
+  ctx.fillStyle="#ff3455";
+  ctx.fillRect(mx+20,H*.32,W*.08,4);
  }
 
- ctx.fillStyle="#17113c";
- ctx.fillRect(0,floor,900,80);
+ // Tisch
+ ctx.fillStyle="#090d18";
+ ctx.fillRect(0,H*.5,W,H*.16);
+ ctx.fillStyle="#30415f";
+ ctx.fillRect(0,H*.5,W,5);
 
- ctx.strokeStyle="#00eaff";
- ctx.lineWidth=4;
- ctx.shadowBlur=15;
- ctx.shadowColor="#00eaff";
+ // RGB Streifen
+ ctx.fillStyle="#315fff";
+ ctx.fillRect(0,H*.65,W*.5,3);
+ ctx.fillStyle="#ff3155";
+ ctx.fillRect(W*.5,H*.65,W*.5,3);
+
+ // Gaming-Tower
+ ctx.fillStyle="#111827";
+ ctx.fillRect(W*.83,H*.35,W*.1,H*.3);
+ ctx.strokeStyle="#ff3155";
+ ctx.lineWidth=3;
+ ctx.strokeRect(W*.83,H*.35,W*.1,H*.3);
+ ctx.fillStyle="#477bff";
  ctx.beginPath();
- ctx.moveTo(0,floor);
- ctx.lineTo(900,floor);
+ ctx.arc(W*.88,H*.45,12,0,Math.PI*2);
+ ctx.fill();
+ ctx.fillStyle="#ff3155";
+ ctx.beginPath();
+ ctx.arc(W*.88,H*.55,12,0,Math.PI*2);
+ ctx.fill();
+
+ // Boden
+ ctx.fillStyle="#090b14";
+ ctx.fillRect(0,ground,W,H-ground);
+ ctx.strokeStyle="#23345d";
+ ctx.lineWidth=2;
+ ctx.beginPath();
+ ctx.moveTo(0,ground);
+ ctx.lineTo(W,ground);
  ctx.stroke();
- ctx.shadowBlur=0;
+
+ // Boden-RGB
+ ctx.fillStyle="#315fff";
+ ctx.fillRect(0,ground+3,W*.5,3);
+ ctx.fillStyle="#ff3155";
+ ctx.fillRect(W*.5,ground+3,W*.5,3);
 }
 
 function drawObstacle(o){
  let x=o.x-camera;
-
- if(x<-100||x>1000)return;
+ if(x<-100||x>W+100)return;
 
  if(o.type==="spike"){
-  ctx.fillStyle="#ff2878";
+  ctx.fillStyle="#ff3155";
+  ctx.shadowColor="#ff3155";
   ctx.shadowBlur=15;
-  ctx.shadowColor="#ff2878";
   ctx.beginPath();
-  ctx.moveTo(x,floor);
-  ctx.lineTo(x+o.w/2,floor-o.h);
-  ctx.lineTo(x+o.w,floor);
+  ctx.moveTo(x,ground);
+  ctx.lineTo(x+o.w/2,ground-o.h);
+  ctx.lineTo(x+o.w,ground);
   ctx.closePath();
   ctx.fill();
   ctx.shadowBlur=0;
- }
- else if(o.type==="block"){
-  ctx.fillStyle="#8b35ff";
+
+  ctx.strokeStyle="#ff9bad";
+  ctx.lineWidth=2;
+  ctx.stroke();
+ }else{
+  ctx.fillStyle="#142852";
+  ctx.shadowColor="#417bff";
   ctx.shadowBlur=12;
-  ctx.shadowColor="#8b35ff";
   ctx.fillRect(x,o.y,o.w,o.h);
-  ctx.strokeStyle="#d8aaff";
-  ctx.strokeRect(x,o.y,o.w,o.h);
   ctx.shadowBlur=0;
- }
- else if(o.type==="stair"){
-  ctx.fillStyle="#00baff";
-  ctx.fillRect(x,o.y,o.w,o.h);
-  ctx.strokeStyle="#a5f4ff";
+  ctx.strokeStyle="#5085ff";
+  ctx.lineWidth=2;
   ctx.strokeRect(x,o.y,o.w,o.h);
  }
+}
+
+function drawPortal(p){
+ let x=p.x-camera;
+ if(x<-100||x>W+100)return;
+
+ ctx.save();
+ ctx.translate(x,ground-60);
+ ctx.strokeStyle=p.type==="fly"?"#4c8cff":"#ff3b64";
+ ctx.lineWidth=7;
+ ctx.shadowColor=ctx.strokeStyle;
+ ctx.shadowBlur=25;
+ ctx.beginPath();
+ ctx.ellipse(0,0,24,60,0,0,Math.PI*2);
+ ctx.stroke();
+ ctx.restore();
 }
 
 function drawPlayer(){
@@ -384,167 +551,93 @@ function drawPlayer(){
  ctx.translate(player.x+player.w/2,player.y+player.h/2);
  ctx.rotate(player.rotation);
 
- let skin=skins[profile.skin]||skins[0];
-
- ctx.fillStyle=skin.color;
+ ctx.fillStyle=flying?"#52baff":"#ff3b5f";
+ ctx.shadowColor=flying?"#52baff":"#ff3b5f";
  ctx.shadowBlur=20;
- ctx.shadowColor=skin.color;
- ctx.fillRect(-18,-18,36,36);
-
+ ctx.fillRect(-player.w/2,-player.h/2,player.w,player.h);
  ctx.shadowBlur=0;
- ctx.strokeStyle="white";
+ ctx.strokeStyle="#ffffff";
  ctx.lineWidth=3;
- ctx.strokeRect(-18,-18,36,36);
+ ctx.strokeRect(-player.w/2,-player.h/2,player.w,player.h);
 
- ctx.fillStyle="#111";
- ctx.fillRect(-10,-7,7,7);
- ctx.fillRect(5,-7,7,7);
+ ctx.fillStyle="#fff";
+ ctx.fillRect(-10,-8,8,8);
+ ctx.fillRect(5,-8,8,8);
+
  ctx.restore();
 }
 
-function update(){
+function update(dt){
  if(!running)return;
 
- distance+=speed;
- camera=distance;
+ camera+=speed*dt;
+ let worldX=player.x+camera;
 
- if(level<=1)speed=3;
- else if(level<=3)speed=3.2;
- else if(level<=5)speed=3.5;
- else speed=Math.min(5,3.5+level*.08);
-
- player.vy+=gravity;
- player.y+=player.vy;
- player.grounded=false;
-
- let previousBottom=player.y+player.h-player.vy;
-
- // Normale Boden-Kollision
- if(player.y+player.h>=floor){
-  player.y=floor-player.h;
-  player.vy=0;
-  player.grounded=true;
- }
-
- // Block- und Treppenkollision:
- // Treppen sind sichere Plattformen und lösen nie Schaden aus.
- for(let o of obstacles){
-  let ox=o.x-camera+player.x;
-
-  if(player.x+player.w>ox &&
-     player.x<ox+o.w){
-
-   let oldBottom=previousBottom;
-   let newBottom=player.y+player.h;
-
-   // Nur von oben auf Plattformen landen.
-   if((o.type==="block"||o.type==="stair") &&
-      player.vy>=0 &&
-      oldBottom<=o.y+8 &&
-      newBottom>=o.y &&
-      player.y<o.y){
-
-    player.y=o.y-player.h;
-    player.vy=0;
-    player.grounded=true;
+ // Portale aktivieren
+ for(let p of portals){
+  if(worldX>=p.x){
+   if(p.type==="fly"&&!flying){
+    flying=true;
+    flyEnd=1450;
    }
-
-   // Gefährlich sind ausschließlich echte Spikes.
-   if(o.type==="spike"){
-    let hitX=player.x+player.w-7>ox &&
-             player.x+7<ox+o.w;
-    let hitY=player.y+player.h-5>o.y;
-
-    if(hitX&&hitY){
-     die();
-     return;
-    }
+   if(p.type==="normal"&&flying){
+    flying=false;
+    player.vy=0;
+    player.y=ground-player.h;
+    player.onGround=true;
+   }
+   if(p.type==="end"){
+    completeLevel();
+    return;
    }
   }
  }
 
- if(player.grounded){
+ if(flying){
+  player.vy+=.18*dt;
+  player.vy=Math.min(player.vy,7);
+ }else{
+  player.vy+=.7*dt;
+ }
+
+ player.y+=player.vy*dt;
+ player.rotation+=speed*.025*dt;
+
+ if(player.y+player.h>=ground&&!flying){
+  player.y=ground-player.h;
+  player.vy=0;
+  player.onGround=true;
   player.rotation=Math.round(player.rotation/(Math.PI/2))*(Math.PI/2);
  }
- else{
-  player.rotation+=0.08;
- }
 
- if(distance>=levelLength()){
-  win();
- }
+ if(player.y<-30||player.y>H+30)die();
 
- updateStats();
+ collide();
+
+ document.getElementById("progress").style.width=
+  Math.min(100,camera/levelLength*100)+"%";
 }
 
 function draw(){
- drawBackground();
+ drawGamingRoom();
 
  for(let o of obstacles)drawObstacle(o);
+ for(let p of portals)drawPortal(p);
 
  drawPlayer();
-
- ctx.fillStyle="white";
- ctx.font="20px Arial";
- ctx.fillText("LEVEL "+level,25,35);
-
- ctx.fillStyle="#00eaff";
- ctx.fillRect(25,50,Math.min(850,distance/levelLength()*850),6);
 }
 
-function loop(){
- update();
+function loop(t){
+ let dt=Math.min((t-lastFrame)/16.67,2.5);
+ lastFrame=t;
+ update(dt);
  draw();
  requestAnimationFrame(loop);
 }
 
-function renderShop(){
- const container=document.getElementById("skins");
- container.innerHTML="";
-
- skins.forEach((skin,i)=>{
-  let div=document.createElement("div");
-  div.className="skin";
-
-  let owned=profile.owned.includes(i);
-  let selected=profile.skin===i;
-
-  div.innerHTML=
-   '<div style="width:35px;height:35px;background:'+skin.color+
-   ';margin:auto;border:2px solid white;border-radius:6px"></div>'+
-   '<p>'+skin.name+'</p>'+
-   '<p>'+skin.price+' Coins</p>'+
-   '<button>'+(selected?"Ausgewählt":owned?"Benutzen":"Kaufen")+'</button>';
-
-  div.querySelector("button").onclick=()=>{
-   if(owned){
-    profile.skin=i;
-    save();
-    renderShop();
-   }
-   else if(coins>=skin.price){
-    coins-=skin.price;
-    profile.owned.push(i);
-    profile.skin=i;
-    save();
-    renderShop();
-    updateStats();
-   }
-   else{
-    document.getElementById("message").textContent=
-     "Du brauchst noch mehr Coins!";
-   }
-  };
-
-  container.appendChild(div);
- });
-}
-
-renderShop();
-updateStats();
-buildLevel();
-draw();
-loop();
+makeLevel();
+resetPlayer();
+requestAnimationFrame(loop);
 </script>
 
 </body>
