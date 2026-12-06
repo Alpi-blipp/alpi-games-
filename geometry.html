@@ -2,1226 +2,545 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ALPI GEOMETRY X</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Alpi Geometry X</title>
 
 <style>
 *{box-sizing:border-box}
-html,body{
- margin:0;width:100%;height:100%;overflow:hidden;
- background:#050514;color:white;font-family:Arial,sans-serif
-}
-canvas{display:block;width:100%;height:100%;touch-action:none}
-button{
- font-weight:bold;border:1px solid #42f5ff;
- background:linear-gradient(135deg,#102c55,#25104d);
- color:white;padding:12px 18px;border-radius:12px;
- box-shadow:0 0 15px #00d9ff55;cursor:pointer
-}
+body{margin:0;background:#050515;color:white;font-family:Arial;overflow:hidden}
+canvas{width:100vw;height:100vh;display:block;touch-action:none}
+#hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.panel{background:#10152bdd;border:1px solid #00eaff;border-radius:12px;padding:10px;box-shadow:0 0 15px #00eaff55}
+button{background:linear-gradient(135deg,#102c55,#44105b);color:white;border:1px solid #00eaff;border-radius:12px;padding:12px 18px;font-weight:bold;cursor:pointer;margin:4px}
 button:active{transform:scale(.96)}
-button:disabled{opacity:.6}
-#hud{position:absolute;inset:0;pointer-events:none}
-#top{display:flex;justify-content:space-between;padding:12px;gap:8px}
-.box{
- background:#080b20cc;border:1px solid #40f3ff88;
- border-radius:12px;padding:10px 12px;
- box-shadow:0 0 15px #00eaff22
-}
-#barbg{width:100%;height:6px;background:#1a2038;border-radius:8px;margin-top:8px;overflow:hidden}
-#bar{width:0;height:100%;background:linear-gradient(90deg,#00eaff,#ff00dd,#ffff00)}
-#buttons{
- position:absolute;bottom:15px;left:0;right:0;
- display:flex;justify-content:space-between;align-items:end;
- padding:0 16px;pointer-events:auto
-}
-.touch{width:92px;height:76px;font-size:16px;touch-action:none}
-#flyBtns{display:none;gap:10px}
-#overlay{
- position:absolute;inset:0;background:radial-gradient(ellipse at center,#18264d,#03030e 75%);
- display:flex;align-items:center;justify-content:center;text-align:center;
- pointer-events:auto
-}
-#card{
- width:min(94%,560px);max-height:90vh;overflow:auto;
- background:#080b20f2;border:1px solid #40f3ff;
- border-radius:22px;padding:24px;box-shadow:0 0 50px #00eaff30
-}
-h1{font-size:clamp(28px,7vw,54px);color:#00eaff;text-shadow:0 0 18px #00eaff;margin:5px}
+#overlay{position:absolute;inset:0;background:#030311dd;display:flex;align-items:center;justify-content:center;text-align:center}
+#card{width:92%;max-width:520px;max-height:90vh;overflow:auto;background:#0b1026;border:2px solid #00eaff;border-radius:20px;padding:22px;box-shadow:0 0 40px #00eaff55}
+h1{font-size:clamp(28px,7vw,50px);color:#00eaff;text-shadow:0 0 20px #00eaff}
 h2{color:#ff00dd}
+#progress{height:7px;background:#222;margin-top:8px;border-radius:10px;overflow:hidden}
+#progressbar{height:100%;width:0;background:linear-gradient(90deg,#00eaff,#ff00dd)}
+#controls{position:absolute;bottom:15px;left:15px;right:15px;display:flex;justify-content:space-between;pointer-events:none}
+#jump,#fly{pointer-events:auto;width:110px;height:80px;font-size:17px;touch-action:none}
+#fly{display:none}
 .small{font-size:12px;color:#aab8df;line-height:1.6}
-.row{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
-#pause{pointer-events:auto}
-#notice{
- position:absolute;top:100px;left:50%;transform:translateX(-50%);
- font-weight:bold;text-shadow:0 0 15px #00eaff;font-size:22px;white-space:nowrap
-}
-.shopItem{
- background:#101a38;border:1px solid #00eaff55;
- border-radius:14px;padding:12px;margin:10px 0
-}
-.shopCube{
- width:35px;height:35px;display:inline-block;
- border:3px solid white;box-shadow:0 0 15px currentColor;
- margin-right:12px;vertical-align:middle
-}
+.item{border:1px solid #334466;background:#131a35;border-radius:12px;padding:12px;margin:10px}
 </style>
 </head>
-
 <body>
-<canvas id="c"></canvas>
+
+<canvas id="game"></canvas>
 
 <div id="hud">
- <div id="top">
-  <div class="box">
-   <b>ALPI GEOMETRY X</b><br>
-   <span id="levelname">LEVEL 1</span>
-   <div id="barbg"><div id="bar"></div></div>
-  </div>
-  <div class="box" style="text-align:right">
-   <b>🪙 <span id="coin">0</span></b><br>
-   <span id="gamemode">CUBE</span>
-  </div>
-  <button id="pause" onclick="pauseGame()">Ⅱ</button>
+ <div class="panel">
+  <b>ALPI GEOMETRY X</b><br>
+  <span id="levelText">LEVEL 1</span>
+  <div id="progress"><div id="progressbar"></div></div>
  </div>
+ <div class="panel">🪙 <span id="coins">0</span></div>
+ <button style="pointer-events:auto" onclick="pauseGame()">Ⅱ</button>
+</div>
 
- <div id="notice"></div>
-
- <div id="buttons">
-  <button class="touch" id="jump">SPRINGEN</button>
-  <div id="flyBtns">
-   <button class="touch" id="up">▲ HOCH</button>
-   <button class="touch" id="down">▼ RUNTER</button>
-  </div>
- </div>
+<div id="controls">
+ <button id="jump">SPRINGEN</button>
+ <button id="fly">▲ FLIEGEN</button>
 </div>
 
 <div id="overlay">
  <div id="card">
-  <h1>ALPI GEOMETRY</h1>
-  <h2>XTREME EDITION</h2>
-  <p>Springe. Fliege. Überlebe.</p>
-  <div class="row">
-   <button onclick="startGame()">▶ SPIELEN</button>
-   <button onclick="showLevels()">LEVELS</button>
-   <button onclick="showShop()">🛒 SHOP</button>
-  </div>
-  <p class="small">
-   Space / W / Pfeil hoch = Springen<br>
-   Im Schiff gedrückt halten zum Fliegen<br>
-   iPad: große Touch-Steuerung
-  </p>
+  <h1>ALPI GEOMETRY X</h1>
+  <h2>NEON EDITION</h2>
+  <p>Springe, fliege und meistere alle Level!</p>
+  <button onclick="startGame()">▶ SPIELEN</button>
+  <button onclick="levelMenu()">LEVELS</button>
+  <button onclick="shop()">🛒 SHOP</button>
+  <p class="small">Space / W / Pfeil hoch = Springen<br>Im Flugmodus gedrückt halten<br>iPad: Touch-Steuerung</p>
  </div>
 </div>
 
 <script>
-"use strict";
-
-/* ======================================================
- ALPI GEOMETRY X
- Cube-Gameplay, Flugmodus, Level, Shop und Coins
- ====================================================== */
-
-const canvas=document.getElementById("c");
+const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
 
-let vw=innerWidth,vh=innerHeight,dpr=1;
+let W=innerWidth,H=innerHeight,DPR=1;
 
 function resize(){
- vw=innerWidth;
- vh=innerHeight;
- dpr=Math.min(devicePixelRatio||1,2);
- canvas.width=vw*dpr;
- canvas.height=vh*dpr;
- canvas.style.width=vw+"px";
- canvas.style.height=vh+"px";
+ W=innerWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,2);
+ canvas.width=W*DPR;canvas.height=H*DPR;
 }
 resize();
-addEventListener("resize",resize);
+window.addEventListener("resize",resize);
 
-const STORE="alpiProfileV1";
-const COMPLETED="alpiGeometryCompletedV1";
+const profileKey="alpiProfileV1";
 
-function profile(){
- try{return JSON.parse(localStorage.getItem(STORE))||{coins:0}}
- catch(e){return {coins:0}}
+function getProfile(){
+ try{return JSON.parse(localStorage.getItem(profileKey))||{coins:0};}
+ catch(e){return {coins:0};}
 }
-function saveProfile(p){
- localStorage.setItem(STORE,JSON.stringify(p));
-}
-function refreshCoins(){
- document.getElementById("coin").textContent=profile().coins||0;
-}
+function saveProfile(p){localStorage.setItem(profileKey,JSON.stringify(p));}
+function coins(){document.getElementById("coins").textContent=getProfile().coins||0;}
 
-const themes=[
- {name:"NEON CITY",sky:["#05051b","#151047"],floor:"#00eaff",accent:"#ff00dd",mountain:"#16164d"},
- {name:"LAVA RUN",sky:["#190312","#421006"],floor:"#ff6a00",accent:"#ff1744",mountain:"#3c100e"},
- {name:"CYBER SPACE",sky:["#03051b","#210047"],floor:"#aa55ff",accent:"#00eaff",mountain:"#181044"},
- {name:"CRYSTAL WORLD",sky:["#00172a","#06445a"],floor:"#55ffff",accent:"#8affea",mountain:"#07334a"},
- {name:"DARK DIMENSION",sky:["#08000e","#280020"],floor:"#ff00aa",accent:"#ffdd00",mountain:"#3d0730"}
+let themes=[
+ ["#05051b","#151047","#00eaff","#ff00dd"],
+ ["#190312","#421006","#ff6a00","#ff1744"],
+ ["#03051b","#210047","#aa55ff","#00eaff"],
+ ["#00172a","#06445a","#55ffff","#8affea"],
+ ["#08000e","#280020","#ff00aa","#ffdd00"]
 ];
 
-const cubeShop=[
- {id:"cyan",name:"Neon Cube",cost:0,color:"#00eaff"},
- {id:"fire",name:"Fire Cube",cost:300,color:"#ff4400"},
- {id:"purple",name:"Galaxy Cube",cost:500,color:"#bb44ff"},
- {id:"gold",name:"Golden Cube",cost:800,color:"#ffcc00"},
- {id:"toxic",name:"Toxic Cube",cost:1000,color:"#aaff00"},
- {id:"rainbow",name:"Rainbow Cube",cost:1500,color:"#ff00dd"},
- {id:"ice",name:"Ice Cube",cost:1200,color:"#88ddff"},
- {id:"dark",name:"Dark Cube",cost:1800,color:"#7744aa"}
+let cubes=[
+ {id:"cyan",name:"Neon",cost:0,color:"#00eaff"},
+ {id:"fire",name:"Fire",cost:250,color:"#ff4400"},
+ {id:"purple",name:"Galaxy",cost:500,color:"#bb44ff"},
+ {id:"gold",name:"Gold",cost:800,color:"#ffcc00"},
+ {id:"toxic",name:"Toxic",cost:1000,color:"#aaff00"},
+ {id:"rainbow",name:"Rainbow",cost:1500,color:"#ff00dd"},
+ {id:"ice",name:"Ice",cost:1200,color:"#88ddff"}
 ];
 
-let powers={
- ghost:false,
- slow:false,
- rainbow:false,
- superjump:false
-};
+let cheats={ghost:false,superjump:false,slow:false};
 
 let game={
- running:false,paused:false,dead:false,complete:false,
- level:1,theme:0,dist:0,speed:7.1,length:5200,
- gravity:1,ship:false,player:null,
- objects:[],particles:[],camera:0,
- shake:0,attempt:0,time:0,progress:0,trail:[],
- lastFrame:0
+ running:false,paused:false,level:1,dist:0,length:0,speed:6.5,
+ objects:[],particles:[],ship:false,attempt:0,progress:0,
+ player:{x:130,y:0,w:38,h:38,vy:0,rot:0,ground:true},
+ time:0,last:0,theme:0
 };
 
-let input={jump:false,up:false,down:false};
-let messageTimer=0;
-let messageText="";
+function floor(){return H*.76}
+function ceil(){return H*.17}
+function color(){return themes[game.theme][2]}
 
-function theme(){return themes[game.theme%themes.length]}
-function ground(){return vh*.76}
-function ceil(){return vh*.18}
-
-function getShopData(){
- let p=profile();
-
- if(!p.geometryShop){
-  p.geometryShop={
-   owned:["cyan"],
-   equipped:"cyan"
-  };
- }
-
- if(!p.geometryShop.owned.includes("cyan")){
-  p.geometryShop.owned.push("cyan");
- }
-
- return p;
+function cube(){
+ let p=getProfile();
+ let id=p.equippedCube||"cyan";
+ return cubes.find(c=>c.id===id)||cubes[0];
 }
-
-function getCube(){
- let p=getShopData();
- return cubeShop.find(c=>c.id===p.geometryShop.equipped)||cubeShop[0];
-}
-
-/* ======================================================
- LEVEL SYSTEM
- ====================================================== */
 
 function add(type,x,data={}){
- game.objects.push(Object.assign({type,x,used:false},data));
+ game.objects.push(Object.assign({type,x},data));
 }
 
-function block(x,y,w=42,h=42){
- add("block",x,{y,w,h});
-}
-
-function stairs(x,count,dir=1){
- for(let i=0;i<count;i++){
-  let h=(i+1)*32;
-  let y=dir===1?ground()-h:ceil();
-  add("stair",x+i*42,{
-   y:y,
-   w:42,
-   h:32,
-   safe:true,
-   step:i,
-   direction:dir
-  });
+function spike(x,n=1){add("spike",x,{n});}
+function block(x,y,w=42,h=42){add("block",x,{y,w,h});}
+function stair(x,n){
+ for(let i=0;i<n;i++){
+  block(x+i*42,floor()-(i+1)*32,42,32);
  }
 }
+function pit(x,w){add("pit",x,{w});}
+function saw(x,y,r=25){add("saw",x,{y,r});}
+function portal(x,mode){add("portal",x,{mode});}
+function coin(x,y){add("coin",x,{y});}
+function pad(x){add("pad",x);}
+function finish(x){add("finish",x);}
 
-function spike(x,n=1,y=null){
- add("spike",x,{n,y});
-}
-function pit(x,w=100){add("pit",x,{w})}
-function saw(x,y=null,r=25){add("saw",x,{y,r})}
-function portal(x,kind){add("portal",x,{kind})}
-function pad(x){add("pad",x)}
-function ring(x,y,kind="jump"){add("ring",x,{y,kind})}
-function laser(x,y,w=100){add("laser",x,{y,w})}
-function coin(x,y){add("coin",x,{y})}
-function finish(x){add("finish",x)}
+/* Schwierigkeit:
+   Level 1-5 leicht
+   Level 6-10 normal
+   Level 11-15 schwer
+   Level 16-19 Profi
+   Level 20+ extrem
+*/
 
 function buildLevel(n){
  game.objects=[];
  game.theme=(n-1)%themes.length;
- game.speed=7.1+Math.min(n*.24,5.5);
- game.length=5200+n*550;
 
- let x=370;
+ let difficulty=n<=5?.55:n<=10?.8:n<=15?1.15:n<20?1.6:2.8+(n-20)*.25;
 
- const patterns=[
-  function(){
-   spike(x,2);x+=230;
-   block(x,ground()-48);spike(x+42);x+=230;
-   spike(x,3);x+=280;
-   stairs(x,4,1);x+=310;
-   spike(x,2);x+=240;
-  },
-  function(){
-   pit(x,120);x+=260;
-   spike(x,1);spike(x+70,2);x+=260;
-   block(x,ground()-80,42,80);
-   block(x+42,ground()-80,42,80);
-   x+=230;
-   saw(x,ground()-55,28);x+=250;
-   spike(x,3);x+=280;
-  },
-  function(){
-   portal(x,"ship");x+=240;
-   saw(x,ground()-145,27);
-   saw(x+140,ground()-225,28);
-   laser(x+260,ground()-180,120);
-   x+=450;
-   portal(x,"cube");x+=250;
-   spike(x,2);x+=220;
-  },
-  function(){
-   stairs(x,5,1);x+=330;
-   spike(x,2);x+=230;
-   stairs(x,4,-1);x+=300;
-   saw(x,ground()-70,25);x+=220;
-   pit(x,110);x+=260;
-  },
-  function(){
-   ring(x,ground()-115,"jump");
-   spike(x+110,2);x+=270;
-   pad(x);spike(x+100,3);x+=300;
-   saw(x,ground()-65,25);x+=230;
-   spike(x,1);spike(x+80,2);x+=270;
-  }
- ];
+ game.speed=6.2+Math.min(n*.12,3.8);
+ game.length=2800+Math.min(n*100,2500);
 
- for(let i=0;i<14+n*2;i++){
-  patterns[Math.floor(Math.random()*patterns.length)]();
-  if(Math.random()<.35){
-   coin(x,ground()-100);
-   x+=80;
+ let x=300;
+
+ function easy(){
+  spike(x,1);x+=260;
+  spike(x,1);x+=270;
+  block(x,floor()-42);x+=260;
+  stair(x,3);x+=350;
+  coin(x,floor()-100);x+=160;
+ }
+ function medium(){
+  spike(x,2);x+=220;
+  block(x,floor()-65,42,65);x+=230;
+  spike(x,2);x+=260;
+  saw(x,floor()-55,23);x+=280;
+ }
+ function hard(){
+  spike(x,3);x+=170;
+  saw(x,floor()-65,28);x+=190;
+  stair(x,5);x+=260;
+  pit(x,120);x+=250;
+ }
+ function extreme(){
+  spike(x,3);x+=125;
+  saw(x,floor()-65,30);x+=140;
+  pit(x,150);x+=170;
+  stair(x,6);x+=180;
+  spike(x,3);x+=140;
+  saw(x,floor()-110,30);x+=160;
+ }
+
+ let count=Math.floor(6+difficulty*4);
+
+ for(let i=0;i<count;i++){
+  if(n<=5)easy();
+  else if(n<=10)(Math.random()<.75?easy:medium)();
+  else if(n<=15)(Math.random()<.45?medium:hard)();
+  else if(n<20)(Math.random()<.25?medium:hard)();
+  else extreme();
+
+  if(Math.random()<.3){
+   coin(x,floor()-110);x+=100;
   }
  }
 
- portal(game.length-450,"cube");
- finish(game.length);
-}
+ if(n%4===0){
+  portal(x+100,"ship");x+=250;
+  saw(x,floor()-170,28);
+  saw(x+180,floor()-230,28);
+  x+=480;
+  portal(x,"cube");x+=180;
+ }
 
-function createPlayer(){
- return {
-  x:130,y:ground()-42,w:38,h:38,
-  vy:0,rot:0,ground:true,
-  alive:true
- };
+ finish(x+300);
+ game.length=x+300;
 }
 
 function startGame(){
- game.running=true;
- game.paused=false;
- game.dead=false;
- game.complete=false;
- game.dist=0;
- game.time=0;
- game.progress=0;
- game.shake=0;
- game.attempt++;
- game.ship=false;
- game.gravity=1;
- game.player=createPlayer();
+ game.running=true;game.paused=false;
+ game.dist=0;game.progress=0;game.time=0;
+ game.ship=false;game.attempt++;
+ game.player={x:130,y:floor()-38,w:38,h:38,vy:0,rot:0,ground:true};
  game.particles=[];
- game.trail=[];
  buildLevel(game.level);
-
  document.getElementById("overlay").style.display="none";
- document.getElementById("flyBtns").style.display="none";
- document.getElementById("levelname").textContent="LEVEL "+game.level;
- document.getElementById("gamemode").textContent="CUBE";
- game.lastFrame=performance.now();
-
+ document.getElementById("fly").style.display="none";
+ game.last=performance.now();
  requestAnimationFrame(loop);
 }
 
-/* ======================================================
- CONTROLS
- ====================================================== */
-
 function jump(){
- if(!game.running||game.paused||game.dead||game.complete)return;
- const p=game.player;
-
- if(game.ship){
-  p.vy=-8.5*game.gravity;
-  return;
- }
-
+ if(!game.running||game.paused)return;
+ let p=game.player;
+ if(game.ship){p.vy=-8;return;}
  if(p.ground){
-  p.vy=(powers.superjump?-16.5:-12.5)*game.gravity;
+  p.vy=cheats.superjump?-16:-12;
   p.ground=false;
-  burst(p.x+p.w/2,p.y+p.h,theme().floor,10);
  }
 }
 
+let holding=false;
 document.getElementById("jump").addEventListener("pointerdown",e=>{
- e.preventDefault();
- jump();
+ e.preventDefault();jump();
 });
-document.getElementById("jump").addEventListener("contextmenu",e=>e.preventDefault());
-
-document.getElementById("up").addEventListener("pointerdown",e=>{
- e.preventDefault();input.up=true;
+document.getElementById("fly").addEventListener("pointerdown",e=>{
+ e.preventDefault();holding=true;
 });
-document.getElementById("up").addEventListener("pointerup",()=>input.up=false);
-document.getElementById("up").addEventListener("pointercancel",()=>input.up=false);
+document.getElementById("fly").addEventListener("pointerup",()=>holding=false);
+document.getElementById("fly").addEventListener("pointercancel",()=>holding=false);
 
-document.getElementById("down").addEventListener("pointerdown",e=>{
- e.preventDefault();input.down=true;
-});
-document.getElementById("down").addEventListener("pointerup",()=>input.down=false);
-document.getElementById("down").addEventListener("pointercancel",()=>input.down=false);
-
-addEventListener("keydown",e=>{
+window.addEventListener("keydown",e=>{
  if(["Space","ArrowUp","KeyW"].includes(e.code)){
   e.preventDefault();
-  if(!input.jump){
-   jump();
-   input.jump=true;
-  }
+  if(!e.repeat)jump();
  }
- if(e.code==="ArrowDown"||e.code==="KeyS")input.down=true;
- if(e.code==="ArrowUp"||e.code==="KeyW")input.up=true;
  if(e.code==="Escape")pauseGame();
+ if(e.code==="ArrowDown")holding=false;
 });
-
-addEventListener("keyup",e=>{
- if(["Space","ArrowUp","KeyW"].includes(e.code))input.jump=false;
- if(e.code==="ArrowDown"||e.code==="KeyS")input.down=false;
- if(e.code==="ArrowUp"||e.code==="KeyW")input.up=false;
+window.addEventListener("keyup",e=>{
+ if(["Space","ArrowUp","KeyW"].includes(e.code))holding=false;
 });
-
-/* ======================================================
- COLLISION
- ====================================================== */
 
 function hit(a,b){
  return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 }
 
+function burst(x,y,c){
+ for(let i=0;i<20;i++){
+  game.particles.push({x,y,vx:(Math.random()-.5)*8,vy:(Math.random()-.5)*8,life:30,c});
+ }
+}
+
 function crash(){
- if(powers.ghost)return;
- game.dead=true;
+ if(cheats.ghost)return;
  game.running=false;
- game.shake=20;
-
- burst(
-  game.player.x+game.player.w/2,
-  game.player.y+game.player.h/2,
-  theme().accent,65
- );
-
- showResult(false);
+ burst(game.player.x,game.player.y,color());
+ result(false);
 }
 
-function completeLevel(){
- if(game.complete)return;
-
- game.complete=true;
+function complete(){
  game.running=false;
-
- let p=profile();
- let completed=[];
-
- try{
-  completed=JSON.parse(localStorage.getItem(COMPLETED))||[];
- }catch(e){}
-
- if(!powers.ghost&&!completed.includes(game.level)){
-  p.coins=(p.coins||0)+400;
-  saveProfile(p);
-  completed.push(game.level);
-  localStorage.setItem(COMPLETED,JSON.stringify(completed));
- }
-
- refreshCoins();
- showResult(true);
+ let p=getProfile();
+ p.coins=(p.coins||0)+100;
+ saveProfile(p);coins();
+ result(true);
 }
 
-function showResult(success){
+function result(win){
  document.getElementById("overlay").style.display="flex";
- let card=document.getElementById("card");
-
- if(success){
-  card.innerHTML=`
-   <h1>LEVEL ${game.level}</h1>
-   <h2>GESCHAFFT!</h2>
-   <p>Du hast die Strecke gemeistert!</p>
-   <h2>🏆 ${powers.ghost?"Ghost-Modus: keine Coins":"+400 ALPI COINS"}</h2>
-   <div class="row">
-    <button onclick="nextLevel()">NÄCHSTES LEVEL</button>
-    <button onclick="startGame()">NOCHMAL</button>
-    <button onclick="mainMenu()">MENÜ</button>
-   </div>`;
- }else{
-  card.innerHTML=`
-   <h1>CRASH!</h1>
-   <h2>VERSUCH ${game.attempt}</h2>
-   <p>Ein Fehler ist nur ein weiterer Versuch.</p>
-   <div class="row">
-    <button onclick="startGame()">NOCHMAL</button>
-    <button onclick="mainMenu()">MENÜ</button>
-   </div>`;
- }
+ document.getElementById("card").innerHTML=win?
+ `<h1>LEVEL ${game.level}</h1><h2>GESCHAFFT!</h2><p>Du bekommst 100 Alpi Coins!</p><button onclick="nextLevel()">NÄCHSTES LEVEL</button><button onclick="startGame()">NOCHMAL</button><button onclick="mainMenu()">MENÜ</button>`:
+ `<h1>CRASH!</h1><h2>VERSUCH ${game.attempt}</h2><button onclick="startGame()">NOCHMAL</button><button onclick="mainMenu()">MENÜ</button>`;
 }
 
-function nextLevel(){
- game.level++;
- startGame();
-}
+function nextLevel(){game.level++;startGame();}
 
 function mainMenu(){
- game.running=false;
- game.paused=false;
-
+ game.running=false;game.paused=false;
  document.getElementById("overlay").style.display="flex";
-
- document.getElementById("card").innerHTML=`
- <h1>ALPI GEOMETRY</h1>
- <h2>XTREME EDITION</h2>
- <p>Springe. Fliege. Überlebe.</p>
- <div class="row">
- <button onclick="startGame()">SPIELEN</button>
- <button onclick="showLevels()">LEVELS</button>
- <button onclick="showShop()">SHOP</button>
- </div>`;
+ document.getElementById("card").innerHTML=`<h1>ALPI GEOMETRY X</h1><h2>NEON EDITION</h2><button onclick="startGame()">SPIELEN</button><button onclick="levelMenu()">LEVELS</button><button onclick="shop()">SHOP</button>`;
 }
 
 function pauseGame(){
  if(!game.running)return;
-
  game.paused=true;
-
  document.getElementById("overlay").style.display="flex";
-
- document.getElementById("card").innerHTML=`
-  <h1>PAUSE</h1>
-  <div class="row">
-  <button onclick="resumeGame()">WEITER</button>
-  <button onclick="startGame()">NEUSTART</button>
-  <button onclick="mainMenu()">MENÜ</button>
-  <button onclick="showShop()">SHOP</button>
-  </div>`;
+ document.getElementById("card").innerHTML=`<h1>PAUSE</h1><button onclick="resume()">WEITER</button><button onclick="startGame()">NEUSTART</button><button onclick="mainMenu()">MENÜ</button>`;
 }
-
-function resumeGame(){
+function resume(){
  game.paused=false;
  document.getElementById("overlay").style.display="none";
- game.lastFrame=performance.now();
+ game.last=performance.now();
  requestAnimationFrame(loop);
 }
 
-/* ======================================================
- SHOP
- ====================================================== */
-
-function showShop(){
- game.paused=true;
-
+function levelMenu(){
  document.getElementById("overlay").style.display="flex";
-
- let p=getShopData();
- let s=p.geometryShop;
-
- let html=`
- <h1>ALPI CUBE SHOP</h1>
- <h2>🪙 ${p.coins||0} Coins</h2>
- <p>Neue Cubes für dein Abenteuer!</p>`;
-
- for(let c of cubeShop){
-  let owned=s.owned.includes(c.id);
-  let equipped=s.equipped===c.id;
-
-  html+=`
-  <div class="shopItem">
-   <span class="shopCube" style="background:${c.color};color:${c.color}"></span>
-   <b>${c.name}</b><br>
-   <small>${c.cost} Coins</small><br>
-   ${
-    equipped
-    ?"<button disabled>AKTIV</button>"
-    :owned
-    ?`<button onclick="equipCube('${c.id}')">AUSRÜSTEN</button>`
-    :`<button onclick="buyCube('${c.id}')">KAUFEN</button>`
-   }
-  </div>`;
- }
-
- html+=`
- <h2>CHEATS</h2>
- <button onclick="buyCheat('ghost',500)">👻 Ghost – 500</button>
- <button onclick="buyCheat('superjump',350)">🚀 Superjump – 350</button>
- <button onclick="buyCheat('slow',250)">🐢 Slow Motion – 250</button>
- <button onclick="buyCheat('rainbow',300)">🌈 Rainbow – 300</button>
- <p><button onclick="closeShop()">ZURÜCK</button></p>`;
-
- document.getElementById("card").innerHTML=html;
- refreshCoins();
+ let h="<h1>LEVEL AUSWAHL</h1>";
+ for(let i=1;i<=30;i++)h+=`<button onclick="game.level=${i};startGame()">LEVEL ${i}</button>`;
+ h+="<p><button onclick='mainMenu()'>ZURÜCK</button></p>";
+ document.getElementById("card").innerHTML=h;
 }
 
-function buyCube(id){
- let p=getShopData();
- let s=p.geometryShop;
- let c=cubeShop.find(x=>x.id===id);
+function shop(){
+ document.getElementById("overlay").style.display="flex";
+ let p=getProfile();
+ let h=`<h1>CUBE SHOP</h1><h2>🪙 ${p.coins||0}</h2>`;
 
- if(!c)return;
-
- if(s.owned.includes(id)){
-  equipCube(id);
-  return;
+ for(let c of cubes){
+  let owned=(p.ownedCubes||["cyan"]).includes(c.id);
+  let equipped=(p.equippedCube||"cyan")===c.id;
+  h+=`<div class="item"><h2 style="color:${c.color}">■ ${c.name}</h2><p>${c.cost} Coins</p>`;
+  if(equipped)h+="<button disabled>AKTIV</button>";
+  else if(owned)h+=`<button onclick="equip('${c.id}')">AUSRÜSTEN</button>`;
+  else h+=`<button onclick="buy('${c.id}')">KAUFEN</button>`;
+  h+="</div>";
  }
 
- if((p.coins||0)<c.cost){
-  alert("Du hast nicht genug Alpi Coins!");
-  return;
- }
+ h+=`<h2>CHEATS</h2>
+ <button onclick="buyCheat('ghost',500)">Ghost 500</button>
+ <button onclick="buyCheat('superjump',350)">Superjump 350</button>
+ <button onclick="buyCheat('slow',250)">Slow Motion 250</button>
+ <button onclick="mainMenu()">ZURÜCK</button>`;
 
- p.coins-=c.cost;
- s.owned.push(id);
- s.equipped=id;
-
- saveProfile(p);
- refreshCoins();
- showShop();
+ document.getElementById("card").innerHTML=h;
 }
 
-function equipCube(id){
- let p=getShopData();
-
- if(!p.geometryShop.owned.includes(id)){
-  alert("Dieser Cube ist noch nicht gekauft!");
-  return;
- }
-
- p.geometryShop.equipped=id;
- saveProfile(p);
- showShop();
+function buy(id){
+ let p=getProfile(),c=cubes.find(x=>x.id===id);
+ p.ownedCubes=p.ownedCubes||["cyan"];
+ if(p.coins<c.cost){alert("Nicht genug Coins!");return;}
+ p.coins-=c.cost;p.ownedCubes.push(id);p.equippedCube=id;
+ saveProfile(p);coins();shop();
 }
-
+function equip(id){
+ let p=getProfile();
+ p.ownedCubes=p.ownedCubes||["cyan"];
+ if(!p.ownedCubes.includes(id))return;
+ p.equippedCube=id;saveProfile(p);shop();
+}
 function buyCheat(id,cost){
- let p=getShopData();
-
- if((p.coins||0)<cost){
-  alert("Nicht genug Coins!");
-  return;
- }
-
- if(powers[id]){
-  alert("Dieser Cheat ist bereits aktiviert!");
-  return;
- }
-
- p.coins-=cost;
- saveProfile(p);
-
- powers[id]=true;
-
- refreshCoins();
- showShop();
+ let p=getProfile();
+ if(p.coins<cost){alert("Nicht genug Coins!");return;}
+ p.coins-=cost;saveProfile(p);cheats[id]=true;coins();shop();
 }
-
-function closeShop(){
- game.paused=false;
- document.getElementById("overlay").style.display="none";
- if(game.running){
-  game.lastFrame=performance.now();
-  requestAnimationFrame(loop);
- }else mainMenu();
-}
-
-function showLevels(){
- game.paused=true;
- document.getElementById("overlay").style.display="flex";
-
- let html="<h1>LEVEL SELECT</h1><p>Wähle deine Herausforderung</p>";
-
- for(let i=1;i<=12;i++){
-  html+=`<button onclick="game.level=${i};startGame()">LEVEL ${i}</button>`;
- }
-
- html+="<p><button onclick='mainMenu()'>ZURÜCK</button></p>";
-
- document.getElementById("card").innerHTML=html;
-}
-
-/* ======================================================
- PARTICLES
- ====================================================== */
-
-function burst(x,y,c,n){
- for(let i=0;i<n;i++){
-  game.particles.push({
-   x,y,
-   vx:(Math.random()-.5)*8,
-   vy:(Math.random()-.5)*8,
-   life:25+Math.random()*40,
-   size:2+Math.random()*6,
-   color:c
-  });
- }
-}
-
-function updateParticles(dt){
- for(let p of game.particles){
-  p.x+=p.vx*dt;
-  p.y+=p.vy*dt;
-  p.vy+=.12*dt;
-  p.life-=dt;
- }
- game.particles=game.particles.filter(p=>p.life>0);
-}
-
-/* ======================================================
- UPDATE
- ====================================================== */
 
 function update(dt){
  if(!game.running||game.paused)return;
-
- const d=dt/16.67;
- const p=game.player;
- const G=ground();
-
- let speed=game.speed*(powers.slow?.65:1);
+ let p=game.player;
+ let d=dt/16.67;
+ let speed=game.speed*(cheats.slow?.65:1);
  game.dist+=speed*d;
  game.time+=dt;
  game.progress=Math.min(1,game.dist/game.length);
 
  if(game.ship){
-  if(input.up)p.vy-=.7*d*game.gravity;
-  if(input.down)p.vy+=.7*d*game.gravity;
-
+  if(holding)p.vy-=.7*d;
+  else p.vy+=.45*d;
   p.vy*=.96;
   p.y+=p.vy*d;
-  p.y=Math.max(ceil()+10,Math.min(G-55,p.y));
+  p.y=Math.max(ceil(),Math.min(floor()-50,p.y));
  }else{
-  p.vy+=.66*game.gravity*d;
+  p.vy+=.65*d;
   p.y+=p.vy*d;
-
-  if(game.gravity===1&&p.y+p.h>=G){
-   p.y=G-p.h;
-   p.vy=0;
-   p.ground=true;
-  }
-
-  if(game.gravity===-1&&p.y<=ceil()){
-   p.y=ceil();
-   p.vy=0;
-   p.ground=true;
+  if(p.y+p.h>=floor()){
+   p.y=floor()-p.h;p.vy=0;p.ground=true;
   }
  }
 
- if(!game.ship&&p.ground)p.rot=0;
- else p.rot+=.11*d;
+ p.rot=p.ground?0:p.rot+.12*d;
 
  for(let o of game.objects){
   let x=o.x-game.dist+130;
+  if(x<-200||x>W+100)continue;
 
-  if(x<-250||x>vw+200)continue;
-
-  if(o.type==="portal"&&Math.abs(x-p.x)<35&&!o.used){
+  if(o.type==="portal"&&Math.abs(x-p.x)<30&&!o.used){
    o.used=true;
-
-   if(o.kind==="ship"){
-    game.ship=true;
-    p.vy=0;
-    document.getElementById("flyBtns").style.display="flex";
-    showMessage("SHIP MODE");
-   }else if(o.kind==="cube"){
-    game.ship=false;
-    p.vy=0;
-    document.getElementById("flyBtns").style.display="none";
-    showMessage("CUBE MODE");
-   }else if(o.kind==="gravity"){
-    game.gravity*=-1;
-    p.vy=0;
-    showMessage("GRAVITY SHIFT");
-   }
-
-   burst(p.x,p.y,theme().accent,25);
+   game.ship=o.mode==="ship";
+   document.getElementById("fly").style.display=game.ship?"block":"none";
   }
 
-  if(o.type==="pad"&&Math.abs(x-p.x)<40&&p.ground&&!o.used){
+  if(o.type==="coin"&&!o.used&&Math.abs(x-p.x)<35&&Math.abs(o.y-p.y)<50){
    o.used=true;
-   p.vy=-17;
-   p.ground=false;
-   burst(p.x,p.y,theme().floor,20);
+   let prof=getProfile();prof.coins=(prof.coins||0)+10;saveProfile(prof);coins();
+   burst(x,o.y,"#ffff00");
   }
 
-  if(o.type==="ring"&&Math.abs(x-p.x)<35&&Math.abs(o.y-p.y)<75&&!o.used){
-   if(input.jump){
-    o.used=true;
-    p.vy=-16;
-    burst(x,o.y,theme().accent,20);
-   }
-  }
-
-  if(o.type==="coin"&&Math.abs(x-p.x)<40&&Math.abs(o.y-p.y)<50&&!o.used){
-   o.used=true;
-
-   let prof=profile();
-   prof.coins=(prof.coins||0)+10;
-   saveProfile(prof);
-
-   refreshCoins();
-   burst(x,o.y,"#ffff00",12);
-  }
-
-  if(powers.ghost)continue;
+  if(cheats.ghost)continue;
 
   if(o.type==="spike"){
-   let n=o.n||1;
-   let top=o.y??G;
-   let danger={x,y:top-32,w:n*30,h:35};
-
-   if(hit(p,danger))crash();
-  }
-
-  if(o.type==="block"||o.type==="stair"){
-   let b={x,y:o.y,w:o.w,h:o.h};
-
-   if(hit(p,b)){
-    const previousBottom=p.y+p.h-p.vy*d;
-    const previousTop=p.y-p.vy*d;
-
-    // Sicher landen von oben, auch bei langsamem Frame.
-    if(game.gravity===1&&p.vy>=0&&previousBottom<=b.y+14){
-     p.y=b.y-p.h;
-     p.vy=0;
-     p.ground=true;
-    }
-    // Bei umgedrehter Schwerkraft sicher an der Unterseite landen.
-    else if(game.gravity===-1&&p.vy<=0&&previousTop>=b.y+b.h-14){
-     p.y=b.y+b.h;
-     p.vy=0;
-     p.ground=true;
-    }
-    // Treppen sind sichere Plattformen und lösen seitlich keinen Crash aus.
-    else if(o.type==="stair"){
-     // Seitlicher Kontakt bleibt ungefährlich.
-    }
-    else{
-     crash();
-    }
-   }
-  }
-
-  if(o.type==="saw"){
-   let sy=o.y===null?G-60:o.y;
-   let dx=(p.x+p.w/2)-x;
-   let dy=(p.y+p.h/2)-sy;
-
-   if(Math.sqrt(dx*dx+dy*dy)<o.r+p.w*.4)crash();
-  }
-
-  if(o.type==="laser"){
-   let b={x,y:o.y,w:o.w,h:8};
+   let b={x,y:floor()-35,w:o.n*30,h:35};
    if(hit(p,b))crash();
   }
 
-  if(o.type==="pit"&&x<p.x+p.w&&x+o.w>p.x){
-   if(!game.ship&&p.y+p.h>=G-5)crash();
+  if(o.type==="block"){
+   let b={x,y:o.y,w:o.w,h:o.h};
+   if(hit(p,b)){
+    let previous=p.y+p.h-p.vy*d;
+    if(p.vy>=0&&previous<=b.y+12){
+     p.y=b.y-p.h;p.vy=0;p.ground=true;
+    }else crash();
+   }
+  }
+
+  if(o.type==="pit"&&x<p.x+p.w&&x+o.w>p.x&&!game.ship&&p.y+p.h>=floor()-5)crash();
+
+  if(o.type==="saw"){
+   let dx=p.x+p.w/2-x,dy=p.y+p.h/2-o.y;
+   if(Math.hypot(dx,dy)<o.r+18)crash();
+  }
+
+  if(o.type==="pad"&&Math.abs(x-p.x)<35&&p.ground&&!o.used){
+   o.used=true;p.vy=-16;p.ground=false;
   }
  }
 
- if(p.y>vh+100||p.y<-100)crash();
+ if(p.y>H+100)crash();
+ if(game.dist>=game.length)complete();
 
- if(game.dist>=game.length)completeLevel();
+ document.getElementById("progressbar").style.width=(game.progress*100)+"%";
+ document.getElementById("levelText").textContent="LEVEL "+game.level+" · "+Math.floor(game.progress*100)+"%";
 
- document.getElementById("bar").style.width=(game.progress*100)+"%";
- document.getElementById("levelname").textContent="LEVEL "+game.level+" · "+Math.floor(game.progress*100)+"%";
- document.getElementById("gamemode").textContent=game.ship?"SHIP":game.gravity===-1?"INVERTED":"CUBE";
-
- updateParticles(d);
+ for(let q of game.particles){
+  q.x+=q.vx*d;q.y+=q.vy*d;q.life-=d;
+ }
+ game.particles=game.particles.filter(q=>q.life>0);
 }
 
-/* ======================================================
- GRAPHICS
- ====================================================== */
+function draw(){
+ ctx.setTransform(DPR,0,0,DPR,0,0);
 
-function background(){
- let t=theme();
+ let t=themes[game.theme];
+ let bg=ctx.createLinearGradient(0,0,0,H);
+ bg.addColorStop(0,t[0]);bg.addColorStop(1,t[1]);
+ ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
 
- let g=ctx.createLinearGradient(0,0,0,vh);
- g.addColorStop(0,t.sky[0]);
- g.addColorStop(1,t.sky[1]);
-
- ctx.fillStyle=g;
- ctx.fillRect(0,0,vw,vh);
-
- for(let i=0;i<100;i++){
-  let x=(i*173-game.dist*.12)%vw;
-  if(x<0)x+=vw;
-
-  let y=(i*83)%vh;
-  ctx.fillStyle=i%4===0?"#ffffffaa":"#ffffff55";
-  ctx.fillRect(x,y,1.5,1.5);
+ for(let i=0;i<90;i++){
+  let x=(i*173-game.dist*.12)%W;if(x<0)x+=W;
+  let y=(i*83)%H;
+  ctx.fillStyle="#ffffff66";ctx.fillRect(x,y,2,2);
  }
 
- for(let layer=0;layer<4;layer++){
-  ctx.beginPath();
-  ctx.moveTo(0,vh*.55+layer*25);
-
-  for(let x=0;x<=vw;x+=45){
-   let y=vh*.52+layer*24+
-    Math.sin((x+game.dist*.18+layer*100)/95)*28+
-    Math.cos((x+game.dist*.12)/160)*18;
-
-   ctx.lineTo(x,y);
-  }
-
-  ctx.lineTo(vw,vh);
-  ctx.lineTo(0,vh);
-  ctx.closePath();
-
-  ctx.fillStyle=t.mountain;
-  ctx.globalAlpha=.35+layer*.13;
-  ctx.fill();
- }
-
- ctx.globalAlpha=1;
-
- ctx.strokeStyle=t.floor+"22";
- ctx.lineWidth=1;
-
- for(let y=vh*.5;y<vh;y+=35){
-  ctx.beginPath();
-  ctx.moveTo(0,y);
-  ctx.lineTo(vw,y);
-  ctx.stroke();
- }
-}
-
-function floorDraw(){
- const G=ground(),t=theme();
-
- ctx.fillStyle="#080b22";
- ctx.fillRect(0,G,vw,vh-G);
-
- ctx.shadowColor=t.floor;
- ctx.shadowBlur=22;
- ctx.strokeStyle=t.floor;
- ctx.lineWidth=4;
-
- ctx.beginPath();
- ctx.moveTo(0,G);
- ctx.lineTo(vw,G);
- ctx.stroke();
-
- ctx.shadowBlur=0;
-
- for(let x=-(game.dist%60);x<vw;x+=60){
-  ctx.strokeStyle=t.floor+"33";
-  ctx.beginPath();
-  ctx.moveTo(x,G);
-  ctx.lineTo(x+35,vh);
-  ctx.stroke();
- }
-}
-
-function drawObjects(){
- const G=ground(),t=theme();
+ ctx.fillStyle="#090b24";ctx.fillRect(0,floor(),W,H-floor());
+ ctx.strokeStyle=t[2];ctx.lineWidth=4;
+ ctx.beginPath();ctx.moveTo(0,floor());ctx.lineTo(W,floor());ctx.stroke();
 
  for(let o of game.objects){
   let x=o.x-game.dist+130;
+  if(x<-200||x>W+100)continue;
 
-  if(x<-250||x>vw+200)continue;
-
-  ctx.save();
-  ctx.shadowBlur=18;
-  ctx.shadowColor=t.floor;
+  ctx.save();ctx.shadowBlur=15;ctx.shadowColor=t[2];
 
   if(o.type==="spike"){
-   ctx.fillStyle=t.floor;
-
+   ctx.fillStyle=t[2];
    for(let i=0;i<o.n;i++){
-    let top=o.y??G;
-
-    ctx.beginPath();
-    ctx.moveTo(x+i*30,top);
-    ctx.lineTo(x+i*30+15,top-34);
-    ctx.lineTo(x+i*30+30,top);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle="#ffffffaa";
-    ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x+i*30,floor());ctx.lineTo(x+i*30+15,floor()-35);ctx.lineTo(x+i*30+30,floor());ctx.closePath();ctx.fill();
    }
   }
 
   if(o.type==="block"){
-   ctx.fillStyle="#151c45";
-   ctx.fillRect(x,o.y,o.w,o.h);
-
-   ctx.strokeStyle=t.floor;
-   ctx.lineWidth=3;
-   ctx.strokeRect(x,o.y,o.w,o.h);
-
-   ctx.fillStyle=t.floor+"33";
-   ctx.fillRect(x+4,o.y+4,o.w-8,5);
-  }
-
-  if(o.type==="stair"){
-   ctx.fillStyle="#151c45";
-   ctx.fillRect(x,o.y,o.w,o.h);
-
-   ctx.strokeStyle=t.floor;
-   ctx.lineWidth=3;
-   ctx.strokeRect(x,o.y,o.w,o.h);
-
-   ctx.fillStyle=t.floor+"33";
-   ctx.fillRect(x+4,o.y+4,o.w-8,5);
+   ctx.fillStyle="#151c45";ctx.fillRect(x,o.y,o.w,o.h);
+   ctx.strokeStyle=t[2];ctx.lineWidth=3;ctx.strokeRect(x,o.y,o.w,o.h);
   }
 
   if(o.type==="pit"){
-   ctx.fillStyle="#000";
-   ctx.fillRect(x,G,o.w,100);
-
-   ctx.fillStyle="#ff2200";
-   ctx.fillRect(x,G,o.w,5);
-
-   ctx.fillStyle="#ff5500";
-   ctx.fillRect(x+10,G+50,o.w-20,5);
+   ctx.fillStyle="#000";ctx.fillRect(x,floor(),o.w,100);
+   ctx.fillStyle="#ff3300";ctx.fillRect(x,floor(),o.w,4);
   }
 
   if(o.type==="saw"){
-   let sy=o.y===null?G-60:o.y;
-
-   ctx.translate(x,sy);
-   ctx.rotate(game.time*.004);
-
-   ctx.fillStyle="#ff3355";
-   ctx.beginPath();
-
-   for(let i=0;i<16;i++){
-    let a=i*Math.PI/8;
-    let r=i%2?o.r*.65:o.r;
-    ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);
-   }
-
-   ctx.closePath();
-   ctx.fill();
-
-   ctx.fillStyle="#15152a";
-   ctx.beginPath();
-   ctx.arc(0,0,o.r*.4,0,Math.PI*2);
-   ctx.fill();
-
-   ctx.strokeStyle="#ffffff";
-   ctx.stroke();
-  }
-
-  if(o.type==="pad"){
-   ctx.fillStyle="#aaff00";
-   ctx.fillRect(x,G-12,45,12);
-
-   ctx.fillStyle="#fff";
-   ctx.fillRect(x+8,G-22,29,5);
+   ctx.translate(x,o.y);ctx.rotate(game.time*.004);
+   ctx.fillStyle="#ff3355";ctx.beginPath();
+   for(let i=0;i<16;i++){let a=i*Math.PI/8,r=i%2?o.r*.65:o.r;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);}
+   ctx.closePath();ctx.fill();
+   ctx.fillStyle="#111";ctx.beginPath();ctx.arc(0,0,o.r*.4,0,Math.PI*2);ctx.fill();
   }
 
   if(o.type==="portal"){
-   let col=o.kind==="ship"?"#00eaff":o.kind==="cube"?"#ff00dd":"#ffff00";
-
-   ctx.strokeStyle=col;
-   ctx.lineWidth=7;
-   ctx.shadowColor=col;
-
-   ctx.beginPath();
-   ctx.ellipse(x,G-75,25,55,0,0,Math.PI*2);
-   ctx.stroke();
-
-   ctx.fillStyle=col+"44";
-   ctx.fill();
-
-   ctx.fillStyle="#fff";
-   ctx.font="bold 12px Arial";
-   ctx.fillText(o.kind.toUpperCase(),x-25,G-145);
-  }
-
-  if(o.type==="laser"){
-   ctx.fillStyle="#ff0033";
-   ctx.fillRect(x,o.y,o.w,8);
-
-   ctx.fillStyle="#ffaaaa";
-   ctx.fillRect(x,o.y+2,o.w,3);
-  }
-
-  if(o.type==="ring"){
-   ctx.strokeStyle="#ffff00";
-   ctx.lineWidth=6;
-
-   ctx.beginPath();
-   ctx.arc(x,o.y,18,0,Math.PI*2);
-   ctx.stroke();
+   ctx.strokeStyle=o.mode==="ship"?"#00eaff":"#ff00dd";ctx.lineWidth=7;
+   ctx.beginPath();ctx.ellipse(x,floor()-70,25,55,0,0,Math.PI*2);ctx.stroke();
   }
 
   if(o.type==="coin"){
-   ctx.fillStyle="#ffff00";
-   ctx.beginPath();
-   ctx.arc(x,o.y,12,0,Math.PI*2);
-   ctx.fill();
+   ctx.fillStyle="#ffff00";ctx.beginPath();ctx.arc(x,o.y,12,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle="#aa6600";ctx.font="bold 14px Arial";ctx.fillText("C",x-5,o.y+5);
+  }
 
-   ctx.fillStyle="#aa6600";
-   ctx.font="bold 15px Arial";
-   ctx.fillText("C",x-5,o.y+5);
+  if(o.type==="pad"){
+   ctx.fillStyle="#aaff00";ctx.fillRect(x,floor()-12,45,12);
   }
 
   if(o.type==="finish"){
-   ctx.fillStyle="#fff";
-   ctx.fillRect(x,G-180,8,180);
-
-   for(let i=0;i<8;i++){
-    ctx.fillStyle=i%2?"#000":"#fff";
-    ctx.fillRect(x+8,G-180+i*12,60,12);
-   }
-
-   ctx.fillStyle="#00ff99";
-   ctx.font="bold 22px Arial";
-   ctx.fillText("FINISH",x,G-200);
+   ctx.fillStyle="#fff";ctx.fillRect(x,floor()-180,8,180);
+   for(let i=0;i<8;i++){ctx.fillStyle=i%2?"#000":"#fff";ctx.fillRect(x+8,floor()-180+i*12,60,12);}
+   ctx.fillStyle="#00ff99";ctx.font="bold 22px Arial";ctx.fillText("FINISH",x,floor()-200);
   }
 
   ctx.restore();
  }
-}
 
-function drawPlayer(){
- const p=game.player,t=theme();
-
- ctx.save();
- ctx.translate(p.x+p.w/2,p.y+p.h/2);
- ctx.rotate(p.rot);
-
- ctx.shadowBlur=25;
+ let p=game.player;
+ ctx.save();ctx.translate(p.x+p.w/2,p.y+p.h/2);ctx.rotate(p.rot);
 
  if(game.ship){
-  ctx.shadowColor=t.floor;
-  ctx.fillStyle=t.floor;
-
-  ctx.beginPath();
-  ctx.moveTo(-26,0);
-  ctx.lineTo(-8,-15);
-  ctx.lineTo(8,-11);
-  ctx.lineTo(28,0);
-  ctx.lineTo(8,11);
-  ctx.lineTo(-8,15);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle="#fff";
-  ctx.fillRect(-6,-5,13,10);
-
-  ctx.fillStyle="#ff8800";
-  ctx.beginPath();
-  ctx.moveTo(-20,0);
-  ctx.lineTo(-34,-6);
-  ctx.lineTo(-34,6);
-  ctx.fill();
+  ctx.fillStyle=t[2];ctx.shadowColor=t[2];ctx.shadowBlur=20;
+  ctx.beginPath();ctx.moveTo(-25,0);ctx.lineTo(-8,-15);ctx.lineTo(25,0);ctx.lineTo(-8,15);ctx.closePath();ctx.fill();
  }else{
-  let c=getCube().color;
-
-  if(powers.rainbow){
-   c=themes[Math.floor(game.time/150)%themes.length].floor;
-  }
-
-  ctx.shadowColor=c;
-  ctx.fillStyle=c;
+  let c=cube().color;
+  if(cube().id==="rainbow")c=themes[Math.floor(game.time/150)%themes.length][2];
+  ctx.fillStyle=c;ctx.shadowColor=c;ctx.shadowBlur=20;
   ctx.fillRect(-19,-19,38,38);
-
-  ctx.strokeStyle="#fff";
-  ctx.lineWidth=3;
-  ctx.strokeRect(-19,-19,38,38);
-
-  ctx.fillStyle="#fff";
-  ctx.fillRect(-11,-9,8,8);
-  ctx.fillRect(5,-9,8,8);
-
-  ctx.fillStyle="#111";
-  ctx.fillRect(-8,-7,4,4);
-  ctx.fillRect(8,-7,4,4);
-
-  ctx.fillStyle="#fff";
-  ctx.fillRect(-8,7,16,4);
-
-  ctx.fillStyle=c;
-  ctx.fillRect(-24,-24,8,8);
-  ctx.fillRect(16,16,8,8);
+  ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.strokeRect(-19,-19,38,38);
+  ctx.fillStyle="#fff";ctx.fillRect(-10,-8,7,7);ctx.fillRect(5,-8,7,7);
  }
-
  ctx.restore();
 
- for(let i=0;i<game.trail.length;i++){
-  let tr=game.trail[i];
-
-  ctx.globalAlpha=(i/game.trail.length)*.4;
-  ctx.fillStyle=theme().floor;
-  ctx.fillRect(tr.x,tr.y,p.w*.5,p.h*.5);
+ for(let q of game.particles){
+  ctx.globalAlpha=Math.max(0,q.life/30);ctx.fillStyle=q.c;ctx.fillRect(q.x,q.y,5,5);
  }
-
  ctx.globalAlpha=1;
-
- game.trail.push({x:p.x,y:p.y});
-
- if(game.trail.length>12)game.trail.shift();
 }
 
-function drawParticles(){
- for(let p of game.particles){
-  ctx.globalAlpha=Math.max(0,p.life/65);
-  ctx.fillStyle=p.color;
-  ctx.shadowColor=p.color;
-  ctx.shadowBlur=10;
-  ctx.fillRect(p.x,p.y,p.size,p.size);
- }
-
- ctx.globalAlpha=1;
- ctx.shadowBlur=0;
-}
-
-function draw(){
- ctx.setTransform(dpr,0,0,dpr,0,0);
-
- background();
- floorDraw();
- drawObjects();
- drawPlayer();
- drawParticles();
-}
-
-/* ======================================================
- MAIN LOOP
- ====================================================== */
-
-function loop(time){
+function loop(now){
  if(!game.running||game.paused)return;
-
- let dt=Math.min(35,time-game.lastFrame||16.67);
- game.lastFrame=time;
-
- update(dt);
- draw();
-
+ let dt=Math.min(35,now-game.last||16.67);
+ game.last=now;
+ update(dt);draw();
  if(game.running)requestAnimationFrame(loop);
 }
 
-refreshCoins();
+coins();
 </script>
 </body>
 </html>
