@@ -2,540 +2,430 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Alpi Geometry Dash</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Alpi Dash</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#050816;color:white;
- font-family:Arial,sans-serif;overflow:hidden;
-}
-#game{
- width:100vw;height:100vh;display:block;
- background:linear-gradient(#07142e,#10102c 65%,#070817);
-}
-#hud{
- position:absolute;top:12px;left:0;width:100%;
- display:flex;justify-content:space-between;
- padding:0 16px;pointer-events:none;
- font-weight:bold;text-shadow:0 0 10px #00eaff;
- font-size:17px;
-}
-#levelBar{
- position:absolute;top:48px;left:10%;width:80%;
- height:9px;background:#252943;border-radius:20px;overflow:hidden;
-}
-#progress{
- height:100%;width:0%;
- background:linear-gradient(90deg,#00eaff,#ff00d4);
- box-shadow:0 0 12px #00eaff;
-}
-#menu{
- position:absolute;inset:0;background:#050816dd;
- display:flex;align-items:center;justify-content:center;
- text-align:center;padding:20px;
-}
-.panel{
- width:min(440px,95vw);padding:28px 20px;
- border:2px solid #00eaff;border-radius:22px;
- background:linear-gradient(145deg,#111a3d,#160d30);
- box-shadow:0 0 30px #00bfff55;
-}
-h1{
- color:#00eaff;text-shadow:0 0 20px #00eaff;
- font-size:32px;margin:8px;
-}
-button{
- background:linear-gradient(90deg,#00d9ff,#7c3dff);
- border:0;border-radius:12px;color:white;
- font-size:18px;font-weight:bold;padding:13px 22px;
- margin:7px;cursor:pointer;
- box-shadow:0 0 15px #00cfff55;
-}
+body{margin:0;background:#080b20;color:white;font-family:Arial;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh}
+#hud{position:absolute;top:12px;width:100%;display:flex;justify-content:space-between;padding:0 15px;font-weight:bold;text-shadow:0 0 12px #00eaff;pointer-events:none}
+#bar{position:absolute;top:45px;left:10%;width:80%;height:8px;background:#252943;border-radius:20px;overflow:hidden}
+#fill{height:100%;width:0;background:linear-gradient(90deg,#00eaff,#ff00db)}
+#overlay{position:absolute;inset:0;background:#06091bdd;display:flex;align-items:center;justify-content:center;padding:15px}
+.panel{width:min(440px,95vw);max-height:90vh;overflow:auto;text-align:center;padding:25px;border:2px solid #00eaff;border-radius:20px;background:linear-gradient(145deg,#101d43,#180d35);box-shadow:0 0 35px #00eaff44}
+h1{font-size:32px;color:#00eaff;text-shadow:0 0 20px #00eaff}
+button{border:0;border-radius:12px;padding:13px 20px;margin:6px;color:white;font-size:17px;font-weight:bold;background:linear-gradient(90deg,#00bfff,#853cff);cursor:pointer}
 button:active{transform:scale(.96)}
-.small{font-size:14px;color:#b9c9ff;line-height:1.6}
-#touch{
- position:absolute;bottom:18px;left:0;width:100%;
- display:flex;justify-content:space-between;
- padding:0 20px;pointer-events:none;
-}
-.touchbtn{
- pointer-events:auto;width:85px;height:70px;
- border-radius:20px;background:#00bfff44;
- border:2px solid #00eaff99;font-size:26px;
-}
-#shop{display:none}
+.small{font-size:14px;color:#c5d5ff;line-height:1.6}
+#touch{position:absolute;bottom:15px;left:0;width:100%;display:flex;justify-content:space-between;padding:0 20px;pointer-events:none}
+.touch{pointer-events:auto;width:80px;height:65px;background:#00eaff33;border:2px solid #00eaff99;border-radius:18px}
+#levels{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:12px 0}
+#levels button{padding:10px 0;font-size:14px;margin:0}
 </style>
 </head>
-
 <body>
+
 <canvas id="game"></canvas>
 
 <div id="hud">
- <div>ALPI DASH</div>
- <div id="levelText">Level 1 / 20</div>
- <div id="coins">🪙 0</div>
+ <span>ALPI DASH</span>
+ <span id="lv">LEVEL 1</span>
+ <span id="percent">0%</span>
 </div>
-
-<div id="levelBar"><div id="progress"></div></div>
+<div id="bar"><div id="fill"></div></div>
 
 <div id="touch">
- <button class="touchbtn" id="jumpBtn">⬆</button>
- <button class="touchbtn" id="flyBtn">▲ FLUG</button>
+ <button class="touch" id="jump">⬆</button>
+ <button class="touch" id="fly">✈</button>
 </div>
 
-<div id="menu">
+<div id="overlay">
  <div class="panel">
-  <h1>ALPI GEOMETRY DASH</h1>
-  <p id="message">Springe über Hindernisse und meistere 20 Level!</p>
-  <p class="small">
-   Level 1–5: Easy<br>
-   Level 6–10: Machbar<br>
-   Level 11–15: Schwer<br>
-   Level 16–20: Sehr schwer
-  </p>
-  <button id="startBtn">SPIELEN</button>
-  <button id="nextBtn" style="display:none">NÄCHSTES LEVEL</button>
-  <button id="shopBtn" style="display:none">SHOP</button>
-  <button id="backBtn" style="display:none">WEITER</button>
-  <p class="small">Leertaste / Pfeil hoch / Tippen = Springen</p>
-  <p class="small">Im Flugportal: Leertaste halten = steigen</p>
+  <h1>ALPI DASH</h1>
+  <div id="info">20 Level voller Action!</div>
+  <div id="levels"></div>
+  <button id="play">SPIELEN</button>
+  <button id="retry" style="display:none">NOCH EINMAL</button>
+  <button id="next" style="display:none">NÄCHSTES LEVEL</button>
+  <p class="small">Leertaste / Pfeil hoch / Bildschirm antippen = Springen</p>
+  <p class="small">Flugmodus: gedrückt halten = steigen, loslassen = sinken</p>
  </div>
 </div>
 
 <script>
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
+const overlay=document.getElementById("overlay");
+const info=document.getElementById("info");
+const playBtn=document.getElementById("play");
+const retryBtn=document.getElementById("retry");
+const nextBtn=document.getElementById("next");
+const levelButtons=document.getElementById("levels");
 
+let W=0,H=0,ground=0;
 function resize(){
- canvas.width=innerWidth;
- canvas.height=innerHeight;
+ W=canvas.width=innerWidth;
+ H=canvas.height=innerHeight;
+ ground=H-110;
 }
 resize();
 addEventListener("resize",resize);
 
-const menu=document.getElementById("menu");
-const message=document.getElementById("message");
-const startBtn=document.getElementById("startBtn");
-const nextBtn=document.getElementById("nextBtn");
-const shopBtn=document.getElementById("shopBtn");
-const backBtn=document.getElementById("backBtn");
-
 let level=1;
+let unlocked=1;
 let running=false;
 let dead=false;
-let completed=false;
+let won=false;
 let camera=0;
-let speed=5;
-let levelLength=4200;
-let jumpPower=-13;
-let gravity=.65;
-let hold=false;
-let flight=false;
-let coins=0;
-let lastTime=0;
+let speed=6;
+let length=3500;
+let mode="cube";
+let held=false;
+let last=0;
+let blocks=[];
+let spikes=[];
+let portals=[];
 let particles=[];
+let stars=[];
 
-let profile={coins:0};
-try{
- profile=JSON.parse(localStorage.getItem("alpiProfileV1"))||{coins:0};
-}catch(e){}
-coins=profile.coins||0;
+const p={x:150,y:0,w:36,h:36,vy:0,ground:false,rot:0};
 
-const player={
- x:140,y:0,w:34,h:34,
- vy:0,ground:false,rotation:0
-};
-
-let objects=[];
-
-function difficulty(){
- if(level<=5)return "Easy";
- if(level<=10)return "Machbar";
- if(level<=15)return "Schwer";
- return "Sehr schwer";
+function difficulty(n){
+ if(n<=5)return "EASY";
+ if(n<=10)return "MACHBAR";
+ if(n<=15)return "SCHWER";
+ return "SEHR SCHWER";
+}
+function levelSpeed(n){
+ if(n<=5)return 5.3+n*.12;
+ if(n<=10)return 6+n*.18;
+ if(n<=15)return 7+n*.25;
+ return 8.3+n*.32;
 }
 
-function getSpeed(){
- if(level<=5)return 5.2+level*.12;
- if(level<=10)return 6+level*.22;
- if(level<=15)return 7.2+level*.32;
- return 8.5+level*.42;
+// Levelmuster sind reproduzierbar und werden mit jedem Level schwieriger.
+function randomForLevel(n){
+ let seed=n*7919+12345;
+ return ()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
 }
 
-function makeLevel(){
- objects=[];
- camera=0;
- speed=getSpeed();
- flight=false;
- player.vy=0;
- player.rotation=0;
- player.ground=false;
+function createLevel(n){
+ blocks=[];spikes=[];portals=[];particles=[];
+ camera=0;speed=levelSpeed(n);mode="cube";
+ length=3500;
+ let rnd=randomForLevel(n);
+ let x=550;
 
- let x=600;
- const ground=canvas.height-120;
-
- while(x<levelLength-450){
-  let r=Math.random();
-  let gap=150+Math.random()*110;
-  x+=gap;
-
-  // Auf höheren Levels werden Hindernisse dichter.
+ while(x<length-400){
+  let r=rnd();
   let count=1;
-  if(level>5&&r>.55)count=2;
-  if(level>10&&r>.45)count=3;
-  if(level>15&&r>.35)count=4;
+  if(n>5&&r>.62)count=2;
+  if(n>10&&r>.5)count=3;
+  if(n>15&&r>.4)count=4;
 
-  // Treppen und Bodenblöcke sind sichere Plattformen.
-  if(r<.27){
-   let height=70+Math.random()*100;
-   let width=90+Math.random()*110;
-   objects.push({
-    type:"block",x:x,y:ground-height,
-    w:width,h:height
-   });
-   x+=width;
+  // Sichere Plattformen / Treppen
+  if(r<.22){
+   let h=45+Math.floor(rnd()*3)*25;
+   let w=100+Math.floor(rnd()*2)*50;
+   blocks.push({x,y:ground-h,w,h});
+   x+=w+70;
   }else{
    for(let i=0;i<count;i++){
-    objects.push({
-     type:"spike",x:x+i*42,y:ground-40,
-     w:40,h:40
-    });
+    spikes.push({x:x+i*38,y:ground-38,w:38,h:38});
    }
-   x+=count*42;
+   x+=count*38+100;
   }
 
-  // Ab und zu eine kleine Treppe.
-  if(Math.random()>.7){
-   let step=45;
-   for(let i=0;i<6;i++){
-    objects.push({
-     type:"block",
-     x:x+i*step,
-     y:ground-(i+1)*step,
-     w:step+2,
-     h:(i+1)*step
-    });
+  // Ab Level 6 kommen kleine Treppen vor.
+  if(n>=6&&rnd()>.72){
+   let step=38;
+   for(let i=0;i<5;i++){
+    blocks.push({x:x+i*step,y:ground-(i+1)*step,w:step+2,h:(i+1)*step});
    }
-   x+=6*step;
+   x+=5*step+60;
+  }
+
+  // Ab Level 11 zusätzliche Zacken auf Plattformen.
+  if(n>=11&&rnd()>.7){
+   spikes.push({x:x,y:ground-85,w:38,h:38});
+   x+=90;
   }
  }
 
- objects.push({type:"flyportal",x:1200,y:ground-150,w:65,h:150});
- objects.push({type:"normalportal",x:2200,y:ground-150,w:65,h:150});
- objects.push({type:"flyportal",x:3000,y:ground-150,w:65,h:150});
- objects.push({type:"normalportal",x:3500,y:ground-150,w:65,h:150});
- objects.push({type:"end",x:levelLength-150,y:ground-160,w:70,h:160});
+ // Flugabschnitt mit Portal hinein und hinaus
+ if(n>=3){
+  portals.push({x:1150,type:"ship"});
+  portals.push({x:1900,type:"cube"});
+ }
+ if(n>=8){
+  portals.push({x:2450,type:"ship"});
+  portals.push({x:2950,type:"cube"});
+ }
 
- objects.sort((a,b)=>a.x-b.x);
- player.y=ground-player.h;
+ // Zielportal
+ portals.push({x:length-120,type:"end"});
+ p.y=ground-p.h;p.vy=0;p.ground=true;p.rot=0;
 }
 
-function saveCoins(){
- profile.coins=coins;
- localStorage.setItem("alpiProfileV1",JSON.stringify(profile));
- document.getElementById("coins").textContent="🪙 "+coins;
-}
-
-function startLevel(){
- menu.style.display="none";
- running=true;
- dead=false;
- completed=false;
- makeLevel();
- lastTime=performance.now();
+function start(){
+ overlay.style.display="none";
+ running=true;dead=false;won=false;
+ createLevel(level);
+ last=performance.now();
  requestAnimationFrame(loop);
 }
 
-function showMenu(text,finished=false){
+function show(text){
  running=false;
- menu.style.display="flex";
- message.innerHTML=text;
- startBtn.style.display=finished?"none":"inline-block";
- nextBtn.style.display=finished&&level<20?"inline-block":"none";
- shopBtn.style.display=finished?"inline-block":"none";
- backBtn.style.display=finished?"inline-block":"none";
+ overlay.style.display="flex";
+ info.innerHTML=text;
+ playBtn.style.display="none";
+ retryBtn.style.display=dead?"inline-block":"none";
+ nextBtn.style.display=won&&level<20?"inline-block":"none";
+ buildLevelButtons();
 }
 
-function restart(){
- startLevel();
-}
-
-function jump(){
- if(!running)return;
- if(flight){
-  hold=true;
- }else if(player.ground){
-  player.vy=jumpPower;
-  player.ground=false;
+function buildLevelButtons(){
+ levelButtons.innerHTML="";
+ for(let i=1;i<=20;i++){
+  let b=document.createElement("button");
+  b.textContent=i;
+  b.style.background=i<=unlocked?"linear-gradient(90deg,#00bfff,#853cff)":"#34364c";
+  b.onclick=()=>{
+   if(i<=unlocked){
+    level=i;
+    start();
+   }
+  };
+  levelButtons.appendChild(b);
  }
 }
 
-function release(){
- hold=false;
+function die(){
+ if(!running)return;
+ dead=true;
+ show("💥 Versuch fehlgeschlagen!<br>Level "+level+" – "+difficulty(level));
 }
+
+function win(){
+ if(!running)return;
+ won=true;
+ unlocked=Math.max(unlocked,level+1);
+ if(level===20){
+  show("🏆 DU HAST ALLE 20 LEVEL GESCHAFFT!");
+ }else{
+  show("🎉 LEVEL "+level+" GESCHAFFT!<br>Weiter zu Level "+(level+1));
+ }
+}
+
+function inputDown(){
+ if(!running)return;
+ held=true;
+ if(mode==="cube"&&p.ground){
+  p.vy=-13.5;
+  p.ground=false;
+ }
+}
+function inputUp(){held=false}
 
 addEventListener("keydown",e=>{
  if(e.code==="Space"||e.code==="ArrowUp"){
   e.preventDefault();
-  jump();
+  if(!held)inputDown();
  }
 });
 addEventListener("keyup",e=>{
- if(e.code==="Space"||e.code==="ArrowUp")release();
+ if(e.code==="Space"||e.code==="ArrowUp")inputUp();
 });
+canvas.addEventListener("pointerdown",inputDown);
+canvas.addEventListener("pointerup",inputUp);
+canvas.addEventListener("pointerleave",inputUp);
+document.getElementById("jump").addEventListener("pointerdown",e=>{e.preventDefault();inputDown()});
+document.getElementById("jump").addEventListener("pointerup",inputUp);
+document.getElementById("fly").addEventListener("pointerdown",e=>{e.preventDefault();inputDown()});
+document.getElementById("fly").addEventListener("pointerup",inputUp);
+document.getElementById("fly").addEventListener("pointerleave",inputUp);
 
-canvas.addEventListener("pointerdown",jump);
-canvas.addEventListener("pointerup",release);
-canvas.addEventListener("pointerleave",release);
-
-document.getElementById("jumpBtn").addEventListener("pointerdown",e=>{
- e.preventDefault();jump();
-});
-document.getElementById("jumpBtn").addEventListener("pointerup",release);
-document.getElementById("flyBtn").addEventListener("pointerdown",e=>{
- e.preventDefault();hold=true;
-});
-document.getElementById("flyBtn").addEventListener("pointerup",release);
-document.getElementById("flyBtn").addEventListener("pointerleave",release);
-
-startBtn.onclick=startLevel;
+playBtn.onclick=start;
+retryBtn.onclick=start;
 nextBtn.onclick=()=>{
  if(level<20)level++;
- startLevel();
-};
-backBtn.onclick=()=>showMenu("Level "+level+" geschafft! Du kannst weiterspielen.");
-shopBtn.onclick=()=>{
- message.innerHTML=
- "ALPI SHOP<br><br>"+
- "Neon-Würfel: 300 Coins<br>"+
- "Flugzeug-Skin: 600 Coins<br>"+
- "Regenbogen-Trail: 900 Coins<br><br>"+
- "Deine Coins: "+coins;
- startBtn.style.display="none";
- nextBtn.style.display=level<20?"inline-block":"none";
- shopBtn.style.display="none";
- backBtn.style.display="inline-block";
+ start();
 };
 
-function spikeCollision(p,o){
- const px=p.x+camera;
- const py=p.y;
- if(px+p.w<o.x+5||px>o.x+o.w-5)return false;
- if(py+p.h<o.y+7||py>o.y+o.h)return false;
-
- // Nur die Zacken-Spitze und ihre schräge Fläche sind gefährlich.
- let left=Math.max(px,o.x+4);
- let right=Math.min(px+p.w,o.x+o.w-4);
- let mid=(left+right)/2;
- let ratio=(mid-o.x)/o.w;
- let spikeSurface=o.y+o.h*(1-ratio);
- return py+p.h>spikeSurface-7;
+function overlaps(a,b){
+ return a.x+a.w>b.x&&a.x<b.x+b.w&&a.y+a.h>b.y&&a.y<b.y+b.h;
 }
 
 function update(dt){
- let ground=canvas.height-120;
-
  camera+=speed*dt;
- player.ground=false;
+ p.ground=false;
 
- if(flight){
-  player.vy+=hold?-0.55:0.48;
-  player.vy=Math.max(-7,Math.min(7,player.vy));
+ if(mode==="ship"){
+  p.vy+=held?-.55:.55;
+  p.vy=Math.max(-7,Math.min(7,p.vy));
  }else{
-  player.vy+=gravity;
+  p.vy+=.72;
  }
 
- player.y+=player.vy;
+ p.y+=p.vy;
 
  // Boden
- if(player.y+player.h>=ground){
-  player.y=ground-player.h;
-  player.vy=0;
-  player.ground=true;
+ if(p.y+p.h>=ground){
+  p.y=ground-p.h;
+  p.vy=0;
+  p.ground=true;
  }
 
- // Plattformen und Treppen sind sicher.
- // Der Würfel kann auf ihnen landen und weiter springen.
- for(let o of objects){
-  if(o.type!=="block")continue;
-
-  let px=player.x+camera;
-  let previousY=player.y-player.vy;
-
-  if(px+player.w>o.x&&px<o.x+o.w){
-   if(previousY+player.h<=o.y+8&&player.y+player.h>=o.y&&player.vy>=0){
-    player.y=o.y-player.h;
-    player.vy=0;
-    player.ground=true;
+ // Plattformen: Landen auf der Oberseite ist sicher.
+ let playerWorld={x:p.x+camera,y:p.y,w:p.w,h:p.h};
+ for(let b of blocks){
+  let oldY=p.y-p.vy;
+  if(playerWorld.x+p.w>b.x&&playerWorld.x<b.x+b.w){
+   if(oldY+p.h<=b.y+8&&p.y+p.h>=b.y&&p.vy>=0){
+    p.y=b.y-p.h;
+    p.vy=0;
+    p.ground=true;
    }
   }
  }
 
- // Portale wechseln den Spielmodus.
- for(let o of objects){
-  if(o.x<camera+player.x-50||o.x>camera+player.x+100)continue;
-
-  if(o.type==="flyportal"){
-   flight=true;
-  }
-  if(o.type==="normalportal"){
-   flight=false;
-   player.vy=0;
-  }
-  if(o.type==="end"&&!completed){
-   completed=true;
-   coins+=600;
-   saveCoins();
-   if(level===20){
-    showMenu("🏆 ALLE 20 LEVEL GESCHAFFT!<br><br>Du hast 12.000 Coins verdient!",true);
-   }else{
-    showMenu("🎉 Level "+level+" geschafft!<br><br>+600 Coins<br><br>Nächste Schwierigkeit: "+(level+1<=5?"Easy":level+1<=10?"Machbar":level+1<=15?"Schwer":"Sehr schwer"),true);
-   }
-   return;
+ // Zacken treffen = Neustart
+ for(let s of spikes){
+  let sx=s.x-camera;
+  let px=p.x;
+  if(px+p.w>sx+5&&px<sx+s.w-5&&p.y+p.h>s.y+7&&p.y<s.y+s.h){
+   // Prüfe die schräge Spitze statt nur die Rechteckbox.
+   let center=px+p.w/2;
+   let local=center-sx;
+   let surface=s.y+s.h*(1-local/s.w);
+   if(p.y+p.h>surface-5)die();
   }
  }
 
- // Ausschließlich Zacken verursachen Schaden.
- for(let o of objects){
-  if(o.type==="spike"&&spikeCollision(player,o)){
-   dead=true;
-   showMenu("💥 ZACKEN GETROFFEN!<br><br>Level "+level+" noch einmal versuchen?");
-   return;
+ // Portale wechseln Spielform
+ for(let q of portals){
+  if(q.x-camera<p.x+40&&q.x-camera>p.x-15){
+   if(q.type==="ship")mode="ship";
+   if(q.type==="cube"){mode="cube";p.vy=0;}
+   if(q.type==="end")win();
   }
  }
 
- if(player.y<-100||player.y>canvas.height+100){
-  dead=true;
-  showMenu("Versuche es noch einmal!");
-  return;
- }
+ if(mode==="cube"&&p.ground)p.rot=Math.round(p.rot/(Math.PI/2))*(Math.PI/2);
+ else p.rot+=.12*dt;
 
- player.rotation+=player.ground?0:speed*.015;
- document.getElementById("levelText").textContent="Level "+level+" / 20";
- document.getElementById("progress").style.width=Math.min(100,camera/levelLength*100)+"%";
+ document.getElementById("lv").textContent="LEVEL "+level;
+ let pct=Math.min(100,Math.floor(camera/length*100));
+ document.getElementById("percent").textContent=pct+"%";
+ document.getElementById("fill").style.width=pct+"%";
+
+ if(p.y>H+100||p.y<-100)die();
 }
 
-function drawBackground(){
- let w=canvas.width,h=canvas.height;
- let ground=h-120;
+function background(){
+ let g=ctx.createLinearGradient(0,0,0,H);
+ g.addColorStop(0,"#07132c");
+ g.addColorStop(.55,"#15103a");
+ g.addColorStop(1,"#070817");
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
 
- let g=ctx.createLinearGradient(0,0,0,h);
- g.addColorStop(0,"#07152f");
- g.addColorStop(.65,"#151036");
- g.addColorStop(1,"#050817");
- ctx.fillStyle=g;
- ctx.fillRect(0,0,w,h);
-
- // Gaming-room-Optik
- for(let i=0;i<10;i++){
-  let x=(i*180-camera*.2)%w;
-  if(x<0)x+=w;
-  ctx.fillStyle="#101d40";
-  ctx.fillRect(x,80,130,100);
-  ctx.strokeStyle="#00eaff";
-  ctx.lineWidth=2;
-  ctx.strokeRect(x,80,130,100);
-  ctx.fillStyle="#163d6d";
-  ctx.fillRect(x+10,90,110,80);
-  ctx.fillStyle="#00eaff";
-  ctx.fillRect(x+20,150,90,3);
+ // Sterne / Parallax
+ for(let i=0;i<70;i++){
+  let x=(i*173-camera*.15)%W;
+  if(x<0)x+=W;
+  let y=(i*97)%Math.max(1,ground);
+  ctx.fillStyle=i%3===0?"#00eaff88":"#ffffff55";
+  ctx.fillRect(x,y,2,2);
  }
 
- // Neon-Boden
- ctx.fillStyle="#080b1b";
- ctx.fillRect(0,ground,w,h-ground);
+ // Neon-Gaming-Hintergrund
+ for(let i=0;i<8;i++){
+  let x=(i*210-camera*.25)%W;
+  if(x<0)x+=W;
+  ctx.fillStyle="#101d40";
+  ctx.fillRect(x,80,150,90);
+  ctx.strokeStyle="#00eaff55";
+  ctx.strokeRect(x,80,150,90);
+  ctx.fillStyle="#193c70";
+  ctx.fillRect(x+8,88,134,74);
+ }
+
+ ctx.fillStyle="#090d21";
+ ctx.fillRect(0,ground,W,H-ground);
  ctx.strokeStyle="#00eaff";
  ctx.lineWidth=3;
- ctx.beginPath();
- ctx.moveTo(0,ground);
- ctx.lineTo(w,ground);
- ctx.stroke();
+ ctx.beginPath();ctx.moveTo(0,ground);ctx.lineTo(W,ground);ctx.stroke();
 
- ctx.strokeStyle="#253c72";
+ // Bodenraster
+ ctx.strokeStyle="#23396b";
  ctx.lineWidth=1;
- for(let i=0;i<20;i++){
-  let x=(i*100-camera*.6)%w;
-  if(x<0)x+=w;
-  ctx.beginPath();
-  ctx.moveTo(x,ground);
-  ctx.lineTo(x-100, h);
-  ctx.stroke();
+ for(let i=0;i<30;i++){
+  let x=(i*80-camera*.7)%W;
+  if(x<0)x+=W;
+  ctx.beginPath();ctx.moveTo(x,ground);ctx.lineTo(x-120,H);ctx.stroke();
  }
 }
 
-function drawBlock(o){
- let x=o.x-camera;
- if(x+o.w<-20||x>w+20)return;
-
- let grad=ctx.createLinearGradient(x,o.y,x+o.w,o.y+o.h);
+function drawBlock(b){
+ let x=b.x-camera;
+ if(x+b.w<-10||x>W+10)return;
+ let grad=ctx.createLinearGradient(x,b.y,x+b.w,b.y+b.h);
  grad.addColorStop(0,"#00dfff");
- grad.addColorStop(1,"#6a36ff");
-
+ grad.addColorStop(1,"#7138ff");
  ctx.fillStyle=grad;
- ctx.fillRect(x,o.y,o.w,o.h);
-
- ctx.strokeStyle="#b7faff";
+ ctx.fillRect(x,b.y,b.w,b.h);
+ ctx.strokeStyle="#a9faff";
  ctx.lineWidth=2;
- ctx.strokeRect(x,o.y,o.w,o.h);
-
- ctx.fillStyle="#172052";
- ctx.fillRect(x+5,o.y+5,o.w-10,Math.min(12,o.h-10));
+ ctx.strokeRect(x,b.y,b.w,b.h);
+ ctx.fillStyle="#14234d";
+ ctx.fillRect(x+4,b.y+5,b.w-8,8);
 }
 
-function drawSpike(o){
- let x=o.x-camera;
- if(x+o.w<-20||x>w+20)return;
-
+function drawSpike(s){
+ let x=s.x-camera;
+ if(x+s.w<-10||x>W+10)return;
  ctx.shadowColor="#ff174d";
  ctx.shadowBlur=15;
  ctx.fillStyle="#ff174d";
  ctx.beginPath();
- ctx.moveTo(x,o.y+o.h);
- ctx.lineTo(x+o.w/2,o.y);
- ctx.lineTo(x+o.w,o.y+o.h);
+ ctx.moveTo(x,s.y+s.h);
+ ctx.lineTo(x+s.w/2,s.y);
+ ctx.lineTo(x+s.w,s.y+s.h);
  ctx.closePath();
  ctx.fill();
-
- ctx.strokeStyle="#ffb5d0";
+ ctx.strokeStyle="#ffc0d8";
  ctx.lineWidth=2;
  ctx.stroke();
  ctx.shadowBlur=0;
 }
 
-function drawPortal(o){
- let x=o.x-camera;
- if(x+o.w<-20||x>w+20)return;
-
- let color=o.type==="flyportal"?"#00eaff":"#ff00db";
- ctx.shadowColor=color;
- ctx.shadowBlur=22;
- ctx.strokeStyle=color;
- ctx.lineWidth=7;
+function drawPortal(q){
+ let x=q.x-camera;
+ if(x<-50||x>W+50)return;
+ let color=q.type==="ship"?"#00eaff":q.type==="cube"?"#ff00db":"#ffe500";
+ ctx.shadowColor=color;ctx.shadowBlur=20;
+ ctx.strokeStyle=color;ctx.lineWidth=7;
  ctx.beginPath();
- ctx.ellipse(x+o.w/2,o.y+o.h/2,o.w/2,o.h/2,0,0,Math.PI*2);
+ ctx.ellipse(x,ground-75,24,75,0,0,Math.PI*2);
  ctx.stroke();
  ctx.shadowBlur=0;
-
  ctx.fillStyle=color;
  ctx.font="bold 20px Arial";
- ctx.fillText(o.type==="flyportal"?"✈":"◆",x+18,o.y+o.h/2+7);
+ ctx.fillText(q.type==="ship"?"✈":q.type==="cube"?"◆":"★",x-12,ground-70);
 }
 
 function drawPlayer(){
  ctx.save();
- ctx.translate(player.x+player.w/2,player.y+player.h/2);
- ctx.rotate(player.rotation);
+ ctx.translate(p.x+p.w/2,p.y+p.h/2);
+ ctx.rotate(p.rot);
 
- if(flight){
-  // Flugzeugform
-  ctx.shadowColor="#00eaff";
-  ctx.shadowBlur=18;
+ if(mode==="ship"){
+  ctx.shadowColor="#00eaff";ctx.shadowBlur=18;
   ctx.fillStyle="#00eaff";
   ctx.beginPath();
   ctx.moveTo(22,0);
-  ctx.lineTo(-8,-8);
+  ctx.lineTo(-8,-9);
   ctx.lineTo(-5,-2);
   ctx.lineTo(-20,-2);
   ctx.lineTo(-20,5);
@@ -549,62 +439,41 @@ function drawPlayer(){
   grad.addColorStop(0,"#00eaff");
   grad.addColorStop(1,"#ff00db");
   ctx.fillStyle=grad;
-  ctx.shadowColor="#00eaff";
-  ctx.shadowBlur=20;
-  ctx.fillRect(-17,-17,34,34);
-
+  ctx.shadowColor="#00eaff";ctx.shadowBlur=20;
+  ctx.fillRect(-18,-18,36,36);
   ctx.shadowBlur=0;
-  ctx.strokeStyle="#ffffff";
-  ctx.lineWidth=3;
-  ctx.strokeRect(-17,-17,34,34);
-
-  ctx.fillStyle="#061326";
-  ctx.fillRect(-9,-7,6,6);
-  ctx.fillRect(4,-7,6,6);
-  ctx.fillRect(-7,7,15,4);
+  ctx.strokeStyle="#fff";ctx.lineWidth=3;
+  ctx.strokeRect(-18,-18,36,36);
+  ctx.fillStyle="#081326";
+  ctx.fillRect(-10,-7,7,7);
+  ctx.fillRect(4,-7,7,7);
+  ctx.fillRect(-8,7,17,4);
  }
  ctx.restore();
 }
 
 function draw(){
- drawBackground();
-
- for(let o of objects){
-  if(o.type==="block")drawBlock(o);
-  if(o.type==="spike")drawSpike(o);
-  if(o.type==="flyportal"||o.type==="normalportal")drawPortal(o);
-  if(o.type==="end"){
-   let x=o.x-camera;
-   ctx.fillStyle="#ffd700";
-   ctx.shadowColor="#ffd700";
-   ctx.shadowBlur=25;
-   ctx.fillRect(x,o.y,o.w,o.h);
-   ctx.shadowBlur=0;
-   ctx.fillStyle="#fff";
-   ctx.font="bold 25px Arial";
-   ctx.fillText("★",x+20,o.y+80);
-  }
- }
-
+ background();
+ for(let b of blocks)drawBlock(b);
+ for(let s of spikes)drawSpike(s);
+ for(let q of portals)drawPortal(q);
  drawPlayer();
-
  ctx.fillStyle="#ffffffaa";
  ctx.font="bold 15px Arial";
- ctx.fillText(difficulty(),20,canvas.height-25);
+ ctx.fillText(difficulty(level),20,H-25);
 }
 
 function loop(now){
  if(!running)return;
- let dt=Math.min((now-lastTime)/16.67,2);
- lastTime=now;
-
+ let dt=Math.min((now-last)/16.67,2);
+ last=now;
  update(dt);
  draw();
-
  if(running)requestAnimationFrame(loop);
 }
 
-saveCoins();
+buildLevelButtons();
+info.innerHTML="20 Level voller Action!<br>Level 1–5 Easy | 6–10 Machbar | 11–15 Schwer | 16–20 Sehr schwer";
 </script>
 </body>
 </html>
