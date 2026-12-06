@@ -2,52 +2,57 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Alpi Minecraft</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Alpi Minecraft 3D</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial;color:white;touch-action:none}
-#game{position:fixed;inset:0}
+body{margin:0;overflow:hidden;font-family:Arial;background:#82c9f5;touch-action:none}
 canvas{display:block}
-#top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
-.panel{background:#111b;color:white;padding:10px 14px;border:2px solid #ffffff55;border-radius:8px;font-weight:bold}
-button{border:2px solid #ffffff55;background:#253d2a;color:white;padding:12px;border-radius:8px;font-weight:bold;font-size:15px;touch-action:manipulation}
-#menu{position:absolute;inset:0;background:#0009;display:flex;align-items:center;justify-content:center}
-#box{background:#19251c;border:3px solid #91c36b;border-radius:14px;padding:24px;width:min(90%,400px);text-align:center}
-#box h1{font-size:35px;color:#8ee36c}
-#box p{line-height:1.5}
-#controls{position:absolute;bottom:15px;left:15px;right:15px;display:flex;justify-content:space-between;align-items:end}
+#ui{position:fixed;inset:0;pointer-events:none;color:white;text-shadow:2px 2px 3px #000}
+#top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center}
+.panel{background:#222b;padding:10px;border:2px solid #ffffff55;border-radius:6px;font-weight:bold}
+button{color:white;background:#333c;border:2px solid #aaa;border-radius:5px;font-weight:bold;font-size:15px;padding:12px;touch-action:none}
+#cross{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:30px}
+#bar{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);display:flex;gap:4px}
+.slot{width:48px;height:48px;background:#222b;border:3px solid #aaa;text-align:center;padding:8px;font-size:22px}
+.slot.active{border-color:#ffff00;background:#4b613d}
+#controls{position:absolute;bottom:80px;left:15px;right:15px;display:flex;justify-content:space-between;align-items:end}
 #move{display:grid;grid-template-columns:55px 55px 55px;grid-template-rows:55px 55px;gap:5px}
-#move button{font-size:22px;padding:0;background:#17251dcc}
-#up{grid-column:2;grid-row:1}
+#move button{padding:0;font-size:22px}
+#up{grid-column:2}
 #left{grid-column:1;grid-row:2}
 #down{grid-column:2;grid-row:2}
 #right{grid-column:3;grid-row:2}
-#actions{display:flex;gap:8px;align-items:end}
-#actions button{background:#17251dcc}
-#jump{border-radius:50%;width:70px;height:70px;background:#396d2b}
-#break{background:#774c29}
-#place{background:#315c89}
-#hotbar{position:absolute;bottom:95px;left:50%;transform:translateX(-50%);display:flex;gap:5px}
-.slot{width:42px;height:42px;background:#111b;border:2px solid #aaa;text-align:center;padding:8px;font-size:19px;border-radius:5px}
-.slot.active{border:3px solid yellow;background:#354d32}
-@media(min-width:800px){#controls{opacity:.8}}
+#actions{display:flex;gap:5px;flex-direction:column}
+#jump{background:#4b852d}
+#mine{background:#76552a}
+#put{background:#315c89}
+#menu{position:fixed;inset:0;background:#0009;display:flex;justify-content:center;align-items:center;z-index:5}
+#box{width:min(92%,430px);background:#263c25;border:4px solid #8eaf60;border-radius:12px;padding:25px;text-align:center;color:white;box-shadow:0 10px 40px #0008}
+#box h1{font-size:34px;color:#a6e66e;text-shadow:3px 3px #344c23}
+#box button{background:#568d31;font-size:20px;padding:16px 25px}
+#box p{line-height:1.6}
+#hint{position:absolute;top:75px;left:10px;font-size:13px;background:#2228;padding:8px;border-radius:5px}
+@media(min-width:800px){#controls{bottom:20px}#bar{bottom:10px}}
 </style>
 </head>
 <body>
-<div id="game"></div>
+
+<div id="ui">
 <div id="top">
 <div class="panel">⛏ ALPI MINECRAFT</div>
-<div class="panel" id="coords">Welt wird geladen...</div>
-<button onclick="toggleMenu()">☰</button>
+<div class="panel" id="coords">3D WELT</div>
+<button onclick="menu()">☰</button>
 </div>
+<div id="hint">WASD bewegen · Leertaste springen · F abbauen · G setzen</div>
+<div id="cross">+</div>
 
-<div id="hotbar">
-<div class="slot active" onclick="selectBlock(0)">🟩</div>
-<div class="slot" onclick="selectBlock(1)">🟫</div>
-<div class="slot" onclick="selectBlock(2)">🪨</div>
-<div class="slot" onclick="selectBlock(3)">🪵</div>
-<div class="slot" onclick="selectBlock(4)">🟨</div>
+<div id="bar">
+<div class="slot active" onclick="select(0)">🟩</div>
+<div class="slot" onclick="select(1)">🟫</div>
+<div class="slot" onclick="select(2)">🪨</div>
+<div class="slot" onclick="select(3)">🪵</div>
+<div class="slot" onclick="select(4)">🟨</div>
 </div>
 
 <div id="controls">
@@ -58,19 +63,20 @@ button{border:2px solid #ffffff55;background:#253d2a;color:white;padding:12px;bo
 <button id="right">▶</button>
 </div>
 <div id="actions">
-<button id="break">⛏ ABBauen</button>
-<button id="place">🧱 Setzen</button>
-<button id="jump">⬆</button>
+<button id="mine">⛏ ABBauen (F)</button>
+<button id="put">🧱 Setzen (G)</button>
+<button id="jump">⬆ SPRINGEN</button>
+</div>
 </div>
 </div>
 
 <div id="menu">
 <div id="box">
 <h1>ALPI MINECRAFT</h1>
-<p>Erkunde deine eigene 3D-Welt!<br>
-Baue Blöcke ab, setze neue Blöcke und entdecke die Landschaft.</p>
-<button onclick="startGame()">SPIEL STARTEN</button>
-<p id="msg">Touch-Steuerung und Tastatur</p>
+<p>Eine eigene Blockwelt entdecken, bauen und abbauen.</p>
+<p>WASD bewegen · F abbauen · G platzieren · Leertaste springen</p>
+<button onclick="start()">SPIEL STARTEN</button>
+<p id="status">3D-Welt wird vorbereitet...</p>
 </div>
 </div>
 
@@ -79,203 +85,295 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.m
 
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x87ceeb);
-scene.fog=new THREE.Fog(0x87ceeb,20,65);
+scene.fog=new THREE.Fog(0x87ceeb,35,100);
 
-const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,1000);
+const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,300);
+camera.rotation.order='YXZ';
+
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-document.getElementById('game').appendChild(renderer.domElement);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x557744,2));
-const sun=new THREE.DirectionalLight(0xffffff,2);
-sun.position.set(30,50,20);
+scene.add(new THREE.HemisphereLight(0xc9e7ff,0x59613a,2.1));
+
+const sun=new THREE.DirectionalLight(0xfff4d6,2.6);
+sun.position.set(35,60,25);
 sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left=-35;
+sun.shadow.camera.right=35;
+sun.shadow.camera.top=35;
+sun.shadow.camera.bottom=-35;
 scene.add(sun);
 
-const geo=new THREE.BoxGeometry(1,1,1);
+function texture(base,details){
+const c=document.createElement('canvas');
+c.width=c.height=64;
+const ctx=c.getContext('2d');
+ctx.fillStyle=base;
+ctx.fillRect(0,0,64,64);
+for(let i=0;i<450;i++){
+ctx.fillStyle=details[Math.floor(Math.random()*details.length)];
+let s=1+Math.random()*5;
+ctx.fillRect(Math.random()*64,Math.random()*64,s,s);
+}
+const t=new THREE.CanvasTexture(c);
+t.magFilter=THREE.NearestFilter;
+t.minFilter=THREE.NearestFilter;
+t.colorSpace=THREE.SRGBColorSpace;
+return t;
+}
+
+const dirt=texture('#795331',['#684426','#956b42','#5c3c22','#a17a4f']);
+const grassTop=texture('#4c9a31',['#438a28','#67ae40','#377725','#78bd49']);
+const grassSide=texture('#77512c',['#674222','#8c6338','#5c3b20','#a17a4b']);
+const stone=texture('#858585',['#777777','#999999','#696969','#aaaaaa']);
+const sand=texture('#d7c27c',['#c7b06b','#e5d394','#b8a15f']);
+const wood=texture('#855529',['#70421d','#9c6a37','#b18149']);
+const leaves=texture('#277b29',['#1d6a20','#348c2d','#419b38','#195c1b']);
+const water=texture('#287fc1',['#3d95d4','#1f6eaa','#4aabdf']);
+
 const mats=[
-new THREE.MeshStandardMaterial({color:0x55aa33}),
-new THREE.MeshStandardMaterial({color:0x8b5a2b}),
-new THREE.MeshStandardMaterial({color:0x888888}),
-new THREE.MeshStandardMaterial({color:0x754523}),
-new THREE.MeshStandardMaterial({color:0xddcc44})
+new THREE.MeshStandardMaterial({map:grassSide}),
+new THREE.MeshStandardMaterial({map:dirt}),
+new THREE.MeshStandardMaterial({map:stone}),
+new THREE.MeshStandardMaterial({map:wood}),
+new THREE.MeshStandardMaterial({map:sand}),
+new THREE.MeshStandardMaterial({map:leaves}),
+new THREE.MeshStandardMaterial({map:water,transparent:true,opacity:.8}),
+new THREE.MeshStandardMaterial({map:grassTop}),
+new THREE.MeshStandardMaterial({map:grassSide})
 ];
 
+const boxGeo=new THREE.BoxGeometry(1,1,1);
 const blocks=new Map();
-const key=(x,y,z)=>`${x},${y},${z}`;
+const k=(x,y,z)=>`${x},${y},${z}`;
+
 function addBlock(x,y,z,type=0){
-const k=key(x,y,z);
-if(blocks.has(k))return;
-const m=new THREE.Mesh(geo,mats[type]);
-m.position.set(x,y,z);
-m.castShadow=true;
-m.receiveShadow=true;
-scene.add(m);
-blocks.set(k,{mesh:m,type});
+x=Math.round(x);y=Math.round(y);z=Math.round(z);
+let key=k(x,y,z);
+if(blocks.has(key))return;
+let material=mats[type];
+if(type===0){
+material=[
+mats[0],mats[0],mats[7],mats[1],mats[0],mats[0]
+];
+}
+let mesh=new THREE.Mesh(boxGeo,material);
+mesh.position.set(x,y,z);
+mesh.castShadow=type!==6;
+mesh.receiveShadow=true;
+scene.add(mesh);
+blocks.set(key,{mesh,type});
 }
 function removeBlock(x,y,z){
-const k=key(x,y,z);
-if(!blocks.has(k))return;
-scene.remove(blocks.get(k).mesh);
-blocks.delete(k);
+let key=k(x,y,z);
+let b=blocks.get(key);
+if(!b)return;
+scene.remove(b.mesh);
+blocks.delete(key);
 }
+
 function heightAt(x,z){
-return Math.floor(Math.sin(x*.17)*1.5+Math.cos(z*.2)*1.3);
+return Math.floor(
+Math.sin(x*.12)*2+
+Math.cos(z*.13)*2+
+Math.sin((x+z)*.08)*1.5
+);
 }
-for(let x=-35;x<36;x++){
-for(let z=-35;z<36;z++){
+
+for(let x=-32;x<33;x++){
+for(let z=-32;z<33;z++){
 let h=heightAt(x,z);
-for(let y=-3;y<=h;y++){
-addBlock(x,y,z,y===h?0:y>-2?1:2);
+let beach=Math.abs(h)<1&&Math.random()<.3;
+for(let y=-4;y<=h;y++){
+let type=y===h?(beach?4:0):y>=h-3?1:2;
+addBlock(x,y,z,type);
 }
 if(Math.random()<.025&&Math.abs(x)>4&&Math.abs(z)>4){
-for(let y=h+1;y<h+5;y++)addBlock(x,y,z,3);
-for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)
-for(let dy=2;dy<=5;dy++)
-if(Math.abs(dx)+Math.abs(dz)+Math.abs(dy-3)<5)
-addBlock(x+dx,h+dy,z+dz,0);
+let treeH=4+Math.floor(Math.random()*2);
+for(let y=1;y<=treeH;y++)addBlock(x,h+y,z,3);
+for(let dx=-2;dx<=2;dx++){
+for(let dz=-2;dz<=2;dz++){
+for(let dy=treeH-1;dy<=treeH+2;dy++){
+if(Math.abs(dx)+Math.abs(dz)+Math.abs(dy-treeH)<5)
+addBlock(x+dx,h+dy,z+dz,5);
+}
+}
+}
 }
 }
 }
 
-const player=new THREE.Group();
-const body=new THREE.Mesh(new THREE.BoxGeometry(.65,1.2,.45),new THREE.MeshStandardMaterial({color:0x2266cc}));
-body.position.y=.9;
-player.add(body);
-const head=new THREE.Mesh(new THREE.BoxGeometry(.55,.55,.55),new THREE.MeshStandardMaterial({color:0xe0b28a}));
-head.position.y=1.65;
-player.add(head);
-scene.add(player);
+for(let x=-10;x<10;x++){
+for(let z=-10;z<10;z++){
+if(Math.abs(x)<4&&Math.abs(z)<4)continue;
+if(Math.random()<.02){
+let h=heightAt(x,z);
+for(let y=h-2;y<h;y++)addBlock(x,y,z,6);
+}
+}
+}
 
-player.position.set(0,heightAt(0,0)+1,0);
-camera.position.set(0,player.position.y+2,6);
+const player={
+x:0,y:heightAt(0,0)+1.8,z:0,
+yaw:0,pitch:0,vy:0,ground:false
+};
 
-let started=false,selected=0,vy=0,onGround=false;
-let yaw=0,pitch=0;
+camera.position.set(player.x,player.y,player.z);
+
+let running=false;
+let selected=0;
 const keys={};
-const move={forward:false,back:false,left:false,right:false};
+const moving={forward:false,back:false,left:false,right:false};
 
-function startGame(){
-started=true;
+function start(){
+running=true;
 document.getElementById('menu').style.display='none';
 }
-function toggleMenu(){
+function menu(){
+running=false;
 document.getElementById('menu').style.display='flex';
-started=false;
 }
-window.startGame=startGame;
-window.toggleMenu=toggleMenu;
-window.selectBlock=(n)=>{
+window.start=start;
+window.menu=menu;
+window.select=n=>{
 selected=n;
-document.querySelectorAll('.slot').forEach((e,i)=>e.classList.toggle('active',i===n));
+document.querySelectorAll('.slot').forEach((el,i)=>{
+el.classList.toggle('active',i===n);
+});
 };
 
 document.addEventListener('keydown',e=>{
 keys[e.key.toLowerCase()]=true;
-if(e.key===' ')jump();
-if(e.key==='1')selectBlock(0);
-if(e.key==='2')selectBlock(1);
-if(e.key==='3')selectBlock(2);
-if(e.key==='4')selectBlock(3);
-if(e.key==='5')selectBlock(4);
+if(e.code==='Space'){e.preventDefault();jump();}
+if(e.key.toLowerCase()==='f')mine();
+if(e.key.toLowerCase()==='g')place();
+if('12345'.includes(e.key))select(Number(e.key)-1);
 });
 document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 
 function bind(id,name){
-const el=document.getElementById(id);
-el.addEventListener('pointerdown',e=>{e.preventDefault();move[name]=true;});
-['pointerup','pointercancel','pointerleave'].forEach(t=>el.addEventListener(t,()=>move[name]=false));
+let el=document.getElementById(id);
+el.addEventListener('pointerdown',e=>{
+e.preventDefault();
+moving[name]=true;
+});
+['pointerup','pointercancel','pointerleave'].forEach(type=>{
+el.addEventListener(type,()=>moving[name]=false);
+});
 }
 bind('up','forward');
 bind('down','back');
 bind('left','left');
 bind('right','right');
 
-function jump(){
-if(onGround){vy=.19;onGround=false;}
-}
 document.getElementById('jump').addEventListener('pointerdown',jump);
+document.getElementById('mine').addEventListener('pointerdown',mine);
+document.getElementById('put').addEventListener('pointerdown',place);
+
+function jump(){
+if(player.ground){
+player.vy=.23;
+player.ground=false;
+}
+}
 
 const ray=new THREE.Raycaster();
-function targetBlock(){
-camera.getWorldDirection(ray.ray.direction);
-ray.ray.origin.copy(camera.position);
-const arr=[...blocks.values()].map(b=>b.mesh);
-const hits=ray.intersectObjects(arr);
+function target(){
+ray.setFromCamera(new THREE.Vector2(0,0),camera);
+let hits=ray.intersectObjects([...blocks.values()].map(b=>b.mesh));
 return hits.length&&hits[0].distance<6?hits[0]:null;
 }
-document.getElementById('break').onclick=()=>{
-if(!started)return;
-let hit=targetBlock();
+function mine(){
+if(!running)return;
+let hit=target();
 if(hit){
 let p=hit.object.position;
-removeBlock(Math.round(p.x),Math.round(p.y),Math.round(p.z));
+removeBlock(p.x,p.y,p.z);
 }
-};
-document.getElementById('place').onclick=()=>{
-if(!started)return;
-let hit=targetBlock();
+}
+function place(){
+if(!running)return;
+let hit=target();
 if(hit){
 let p=hit.object.position;
 let n=hit.face.normal;
-addBlock(Math.round(p.x+n.x),Math.round(p.y+n.y),Math.round(p.z+n.z),selected);
+let x=Math.round(p.x+n.x);
+let y=Math.round(p.y+n.y);
+let z=Math.round(p.z+n.z);
+if(Math.abs(x-player.x)>1||Math.abs(z-player.z)>1)
+addBlock(x,y,z,selected===0?0:selected===1?1:selected===2?2:selected===3?3:4);
 }
-};
+}
 
-let dragging=false,lastX=0,lastY=0;
+let touchLook=false,lastX=0,lastY=0;
 renderer.domElement.addEventListener('pointerdown',e=>{
-dragging=true;lastX=e.clientX;lastY=e.clientY;
+if(e.pointerType==='touch'){
+touchLook=true;
+lastX=e.clientX;
+lastY=e.clientY;
+}
 });
 renderer.domElement.addEventListener('pointermove',e=>{
-if(!dragging||!started)return;
-yaw-=(e.clientX-lastX)*.004;
-pitch-=(e.clientY-lastY)*.003;
-pitch=Math.max(-.8,Math.min(.8,pitch));
-lastX=e.clientX;lastY=e.clientY;
+if(!touchLook||!running)return;
+player.yaw-=(e.clientX-lastX)*.004;
+player.pitch-=(e.clientY-lastY)*.004;
+player.pitch=Math.max(-1.4,Math.min(1.4,player.pitch));
+lastX=e.clientX;
+lastY=e.clientY;
 });
-renderer.domElement.addEventListener('pointerup',()=>dragging=false);
-renderer.domElement.addEventListener('pointercancel',()=>dragging=false);
+renderer.domElement.addEventListener('pointerup',()=>touchLook=false);
+renderer.domElement.addEventListener('pointercancel',()=>touchLook=false);
 
-function solidAt(x,y,z){
-return blocks.has(key(Math.floor(x),Math.floor(y),Math.floor(z)));
+function solid(x,y,z){
+return blocks.has(k(Math.floor(x),Math.floor(y),Math.floor(z)));
 }
-function updatePlayer(){
-let speed=.10;
-let f=(move.forward||keys.w||keys.arrowup)?1:0;
-let b=(move.back||keys.s||keys.arrowdown)?1:0;
-let l=(move.left||keys.a||keys.arrowleft)?1:0;
-let r=(move.right||keys.d||keys.arrowright)?1:0;
-let dx=(r-l)*Math.cos(yaw)+(f-b)*Math.sin(yaw);
-let dz=(f-b)*Math.cos(yaw)-(r-l)*Math.sin(yaw);
-let nx=player.position.x+dx*speed;
-let nz=player.position.z+dz*speed;
-if(!solidAt(nx,player.position.y+.1,nz)&&!solidAt(nx,player.position.y+1,nz))player.position.x=nx;
-if(!solidAt(player.position.x,player.position.y+.1,nz)&&!solidAt(player.position.x,player.position.y+1,nz))player.position.z=nz;
+function update(){
+let f=(moving.forward||keys.w||keys.arrowup)?1:0;
+let b=(moving.back||keys.s||keys.arrowdown)?1:0;
+let l=(moving.left||keys.a||keys.arrowleft)?1:0;
+let r=(moving.right||keys.d||keys.arrowright)?1:0;
+let speed=.105;
+let dx=(r-l)*Math.cos(player.yaw)+(f-b)*Math.sin(player.yaw);
+let dz=(f-b)*Math.cos(player.yaw)-(r-l)*Math.sin(player.yaw);
 
-vy-=.009;
-let ny=player.position.y+vy;
-if(vy<0&&solidAt(player.position.x,ny,player.position.z)){
-ny=Math.floor(ny)+1;
-vy=0;
-onGround=true;
-}else onGround=false;
-player.position.y=ny;
-if(player.position.y<-20){
-player.position.set(0,heightAt(0,0)+1,0);
-vy=0;
+let nx=player.x+dx*speed;
+let nz=player.z+dz*speed;
+
+if(!solid(nx,player.y-.7,player.z)&&!solid(nx,player.y+.2,player.z))player.x=nx;
+if(!solid(player.x,player.y-.7,nz)&&!solid(player.x,player.y+.2,nz))player.z=nz;
+
+player.vy-=.012;
+let ny=player.y+player.vy;
+if(player.vy<0&&solid(player.x,ny-.8,player.z)){
+player.y=Math.floor(ny-.8)+1.8;
+player.vy=0;
+player.ground=true;
+}else{
+player.y=ny;
+player.ground=false;
 }
+if(player.y<-20){
+player.x=0;player.z=0;
+player.y=heightAt(0,0)+2;
+player.vy=0;
 }
+camera.position.set(player.x,player.y,player.z);
+camera.rotation.set(player.pitch,player.yaw,0,'YXZ');
+}
+
 function animate(){
 requestAnimationFrame(animate);
-if(started)updatePlayer();
-const dir=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
-camera.position.set(player.position.x,player.position.y+2,player.position.z);
-camera.position.addScaledVector(dir,-5);
-camera.lookAt(player.position.x+dir.x*5,player.position.y+2+dir.y*5,player.position.z+dir.z*5);
-document.getElementById('coords').textContent=`X ${Math.floor(player.position.x)} Y ${Math.floor(player.position.y)} Z ${Math.floor(player.position.z)}`;
+if(running)update();
+document.getElementById('coords').textContent=
+`X ${Math.floor(player.x)} Y ${Math.floor(player.y)} Z ${Math.floor(player.z)}`;
 renderer.render(scene,camera);
 }
 animate();
@@ -285,6 +383,7 @@ camera.aspect=innerWidth/innerHeight;
 camera.updateProjectionMatrix();
 renderer.setSize(innerWidth,innerHeight);
 });
+document.getElementById('status').textContent='Bereit zum Spielen!';
 </script>
 </body>
 </html>
