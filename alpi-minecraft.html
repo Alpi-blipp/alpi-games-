@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Alpi Minecraft – Alpi Games</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#101b2c;color:white;font-family:Arial,sans-serif;touch-action:none}
+canvas{display:block}
+#menu{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#173c65aa,#09121ddd),radial-gradient(circle,#68b5ff,#10233b);text-align:center}
+.logo{font-size:clamp(42px,8vw,90px);font-weight:1000;color:#e8f4ff;text-shadow:4px 5px #263344,0 0 25px #40baff;letter-spacing:2px}
+.logo span{color:#ffc928}
+.subtitle{font-size:20px;margin:10px 0 30px;color:#d9ecff}
+button{border:2px solid #53677d;background:linear-gradient(#606e7d,#333e4c);color:white;padding:13px 22px;font-size:18px;font-weight:bold;border-radius:7px;box-shadow:0 4px #182330;cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 1px #182330}
+.menuBtn{width:260px;margin:7px}
+#hud{position:fixed;inset:0;pointer-events:none;display:none}
+#top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center}
+.panel{background:#101820bb;border:1px solid #8da3b7;border-radius:8px;padding:8px 12px;text-shadow:1px 2px #000}
+#crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:26px;text-shadow:0 0 4px black}
+#hotbar{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);display:flex;gap:4px;pointer-events:auto}
+.slot{width:53px;height:53px;border:2px solid #8b969e;background:#111b26bb;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;text-align:center;position:relative}
+.slot.active{border:3px solid white;background:#516a7cdd}
+.slot .num{position:absolute;top:2px;left:4px;color:#ddd}
+#actions{position:absolute;bottom:95px;right:20px;display:flex;gap:12px;pointer-events:auto}
+.action{width:64px;height:64px;border-radius:50%;background:#162535bb;border:2px solid #c8d8e8;font-size:13px;padding:0}
+#move{position:absolute;bottom:22px;left:20px;display:grid;grid-template-columns:55px 55px 55px;grid-template-rows:55px 55px;gap:4px;pointer-events:auto}
+.moveBtn{width:55px;height:55px;padding:0;background:#162535bb;border:2px solid #b5c8dc;font-size:22px}
+#up{grid-column:2}
+#left{grid-column:1;grid-row:2}
+#down{grid-column:2;grid-row:2}
+#right{grid-column:3;grid-row:2}
+#jump{position:absolute;bottom:30px;right:20px;pointer-events:auto}
+#mobileLook{position:absolute;inset:0;pointer-events:none}
+#help{position:absolute;top:60px;left:10px;font-size:12px;color:#d8e6f4}
+#settings{display:none;position:fixed;z-index:20;inset:0;background:#07111dee;align-items:center;justify-content:center}
+.settingsBox{background:#1b2c3c;padding:25px;border:2px solid #6b9bc4;border-radius:12px;text-align:center}
+#toast{position:absolute;top:22%;left:50%;transform:translateX(-50%);background:#0009;padding:12px;border-radius:8px;display:none}
+@media(min-width:900px){#move,#jump{display:none}}
+</style>
+</head>
+<body>
+
+<div id="menu">
+ <div class="logo">ALPI<span>CRAFT</span></div>
+ <div class="subtitle">Deine Spiele. Deine Welt.</div>
+ <button class="menuBtn" onclick="startGame()">▶ Spielen</button>
+ <button class="menuBtn" onclick="showSettings()">⚙ Einstellungen</button>
+ <button class="menuBtn" onclick="alert('Weitere Skins kommen später!')">👕 Skins</button>
+ <div style="margin-top:25px;color:#b9d8f6">Ein Block-Abenteuer von Alpi Games</div>
+</div>
+
+<div id="settings">
+ <div class="settingsBox">
+  <h2>Einstellungen</h2>
+  <p>Grafikqualität</p>
+  <button onclick="quality=0.6;closeSettings()">Niedrig</button>
+  <button onclick="quality=1;closeSettings()">Hoch</button>
+  <p><button onclick="closeSettings()">Zurück</button></p>
+ </div>
+</div>
+
+<div id="hud">
+ <div id="top">
+  <div class="panel">🌍 AlpiCraft <span id="coords"></span></div>
+  <button onclick="pauseGame()" style="pointer-events:auto">Ⅱ Menü</button>
+ </div>
+ <div id="crosshair">+</div>
+ <div id="help">PC: WASD · Maus · Leertaste · Linksklick abbauen · Rechtsklick bauen</div>
+ <div id="hotbar"></div>
+ <div id="actions">
+  <button class="action" id="breakBtn">⛏<br>Abbauen</button>
+  <button class="action" id="placeBtn">🧱<br>Bauen</button>
+ </div>
+ <div id="move">
+  <button class="moveBtn" id="up">▲</button>
+  <button class="moveBtn" id="left">◀</button>
+  <button class="moveBtn" id="down">▼</button>
+  <button class="moveBtn" id="right">▶</button>
+ </div>
+ <button class="action" id="jump" style="pointer-events:auto">⬆<br>Springen</button>
+ <div id="toast"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
+<script>
+let scene,camera,renderer,clock;
+let world={},meshes=[],blockMeshes=[];
+let player={x:0,z:0,y:0,vy:0,angle:0,pitch:0};
+let keys={},touchMove={};
+let selected=0,quality=1,started=false,paused=false;
+let inventory=["Gras","Erde","Stein","Holz","Blätter","Sand","Glas","Ziegel"];
+let colors={
+ Gras:0x63ae45,Erde:0x79502f,Stein:0x888d96,
+ Holz:0x95602f,Blätter:0x347d38,Sand:0xe1cf83,
+ Glas:0x9bdff3,Ziegel:0xa94e3d
+};
+const W=42;
+const key=(x,y,z)=>`${x},${y},${z}`;
+function setBlock(x,y,z,type){world[key(x,y,z)]=type}
+function getBlock(x,y,z){return world[key(x,y,z)]}
+function removeBlock(x,y,z){delete world[key(x,y,z)]}
+
+function terrainHeight(x,z){
+ return Math.floor(3+Math.sin(x*.22)*2+Math.cos(z*.18)*2+
+ Math.sin((x+z)*.12)*2);
+}
+
+function generateWorld(){
+ world={};
+ for(let x=-W/2;x<W/2;x++){
+  for(let z=-W/2;z<W/2;z++){
+   let h=terrainHeight(x,z);
+   for(let y=0;y<=h;y++){
+    let type=y===h?"Gras":y>h-3?"Erde":"Stein";
+    setBlock(x,y,z,type);
+   }
+   if(Math.random()<.035&&Math.abs(x)>3&&Math.abs(z)>3){
+    let th=3+Math.floor(Math.random()*2);
+    for(let y=1;y<=th;y++)setBlock(x,h+y,z,"Holz");
+    for(let dx=-2;dx<=2;dx++)
+     for(let dz=-2;dz<=2;dz++)
+      for(let dy=th-1;dy<=th+2;dy++)
+       if(Math.abs(dx)+Math.abs(dz)<4&&Math.random()>.15)
+        setBlock(x+dx,h+dy,z+dz,"Blätter");
+   }
+  }
+ }
+ // Wasserflächen und Sandstrände
+ for(let x=-W/2;x<W/2;x++)for(let z=-W/2;z<W/2;z++){
+  let h=terrainHeight(x,z);
+  if(h<3){
+   setBlock(x,3,z,"Glas");
+   if(h>=2)setBlock(x,h,z,"Sand");
+  }
+ }
+}
+
+function makeTexture(color){
+ let c=document.createElement("canvas");c.width=64;c.height=64;
+ let ctx=c.getContext("2d");
+ ctx.fillStyle="#"+color.toString(16).padStart(6,"0");ctx.fillRect(0,0,64,64);
+ for(let i=0;i<220;i++){
+  let v=Math.random()>.5?25:-25;
+  ctx.fillStyle=`rgba(${v>0?255:0},${v>0?255:0},${v>0?255:0},${Math.random()*.15})`;
+  ctx.fillRect(Math.random()*64,Math.random()*64,2+Math.random()*5,2+Math.random()*5);
+ }
+ let t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter;return t;
+}
+
+function rebuildWorld(){
+ meshes.forEach(m=>scene.remove(m));meshes=[];
+ let groups={};
+ for(let k in world){
+  let [x,y,z]=k.split(",").map(Number),type=world[k];
+  if(!groups[type])groups[type]=[];
+  groups[type].push(new THREE.Vector3(x,y,z));
+ }
+ for(let type in groups){
+  let geo=new THREE.BoxGeometry(1,1,1);
+  let mat=new THREE.MeshLambertMaterial({
+   map:makeTexture(colors[type]||0xffffff),
+   transparent:type==="Glas",opacity:type==="Glas"?.65:1
+  });
+  let inst=new THREE.InstancedMesh(geo,mat,groups[type].length);
+  let dummy=new THREE.Object3D();
+  groups[type].forEach((p,i)=>{
+   dummy.position.copy(p);dummy.updateMatrix();inst.setMatrixAt(i,dummy.matrix);
+  });
+  inst.instanceMatrix.needsUpdate=true;
+  inst.userData.positions=groups[type];
+  inst.userData.type=type;
+  scene.add(inst);meshes.push(inst);
+ }
+}
+
+function init(){
+ scene=new THREE.Scene();
+ scene.background=new THREE.Color(0x86c8f4);
+ scene.fog=new THREE.Fog(0x86c8f4,22,quality*65);
+ camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,150);
+ camera.rotation.order="YXZ";
+ renderer=new THREE.WebGLRenderer({antialias:true});
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,quality===1?1.5:1));
+ renderer.shadowMap.enabled=true;
+ document.body.appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xc9e7ff,0x4c6035,2));
+ let sun=new THREE.DirectionalLight(0xffedca,2.2);
+ sun.position.set(30,60,20);sun.castShadow=true;scene.add(sun);
+ let water=new THREE.Mesh(new THREE.PlaneGeometry(200,200),
+ new THREE.MeshPhongMaterial({color:0x338bc4,transparent:true,opacity:.65,shininess:80}));
+ water.rotation.x=-Math.PI/2;water.position.y=2.7;scene.add(water);
+ generateWorld();rebuildWorld();
+ player.x=0;player.z=0;player.y=terrainHeight(0,0)+2;
+ clock=new THREE.Clock();
+ window.addEventListener("resize",resize);
+ renderer.domElement.addEventListener("click",()=>{if(started&&innerWidth>900)renderer.domElement.requestPointerLock?.()});
+ document.addEventListener("mousemove",e=>{
+  if(document.pointerLockElement===renderer.domElement){
+   player.angle-=e.movementX*.002;
+   player.pitch-=e.movementY*.002;
+   player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch));
+  }
+ });
+ document.addEventListener("keydown",e=>{keys[e.code]=true;if(e.code.startsWith("Digit"))selected=+e.code.slice(5)-1;updateHotbar()});
+ document.addEventListener("keyup",e=>keys[e.code]=false);
+ renderer.domElement.addEventListener("contextmenu",e=>e.preventDefault());
+ renderer.domElement.addEventListener("mousedown",e=>{if(e.button===0)breakBlock();if(e.button===2)placeBlock()});
+ document.getElementById("breakBtn").onclick=breakBlock;
+ document.getElementById("placeBtn").onclick=placeBlock;
+ document.getElementById("jump").onclick=()=>{player.vy=7};
+ bindMove("up","KeyW");bindMove("down","KeyS");bindMove("left","KeyA");bindMove("right","KeyD");
+ bindMove("up","ArrowUp");bindMove("down","ArrowDown");bindMove("left","ArrowLeft");bindMove("right","ArrowRight");
+ let lookX=0,lookY=0;
+ renderer.domElement.addEventListener("touchstart",e=>{if(e.touches.length){lookX=e.touches[0].clientX;lookY=e.touches[0].clientY}});
+ renderer.domElement.addEventListener("touchmove",e=>{
+  if(!started||e.touches.length===0)return;
+  let t=e.touches[0],dx=t.clientX-lookX,dy=t.clientY-lookY;
+  if(t.clientX>innerWidth*.35){player.angle-=dx*.006;player.pitch-=dy*.006;player.pitch=Math.max(-1.4,Math.min(1.4,player.pitch))}
+  lookX=t.clientX;lookY=t.clientY;
+ },{passive:true});
+ updateHotbar();animate();
+}
+
+function bindMove(id,code){
+ let el=document.getElementById(id);
+ el.addEventListener("pointerdown",e=>{e.preventDefault();touchMove[code]=true});
+ ["pointerup","pointercancel","pointerleave"].forEach(ev=>el.addEventListener(ev,()=>touchMove[code]=false));
+}
+
+function startGame(){
+ document.getElementById("menu").style.display="none";
+ document.getElementById("hud").style.display="block";
+ started=true;paused=false;
+ if(!scene)init();
+}
+function showSettings(){document.getElementById("settings").style.display="flex"}
+function closeSettings(){document.getElementById("settings").style.display="none"}
+function pauseGame(){
+ started=false;paused=true;
+ document.getElementById("hud").style.display="none";
+ document.getElementById("menu").style.display="flex";
+ document.exitPointerLock?.();
+}
+
+function updateHotbar(){
+ let bar=document.getElementById("hotbar");bar.innerHTML="";
+ inventory.forEach((b,i)=>{
+  let s=document.createElement("div");s.className="slot"+(i===selected?" active":"");
+  s.innerHTML=`<span class="num">${i+1}</span><span>${b}</span>`;
+  s.onclick=()=>{selected=i;updateHotbar()};bar.appendChild(s);
+ });
+}
+
+function raycastBlock(){
+ let ray=new THREE.Raycaster();
+ ray.setFromCamera(new THREE.Vector2(0,0),camera);
+ let hits=ray.intersectObjects(meshes);
+ if(!hits.length||hits[0].distance>6)return null;
+ let hit=hits[0],inst=hit.object;
+ let idx=hit.instanceId;
+ let pos=inst.userData.positions[idx];
+ let normal=hit.face.normal.clone().transformDirection(inst.matrixWorld);
+ return {pos,normal,type:inst.userData.type};
+}
+function breakBlock(){
+ if(!started)return;
+ let h=raycastBlock();if(!h)return;
+ if(h.pos.y<=0)return;
+ removeBlock(h.pos.x,h.pos.y,h.pos.z);
+ rebuildWorld();showToast("Block abgebaut!");
+}
+function placeBlock(){
+ if(!started)return;
+ let h=raycastBlock();if(!h)return;
+ let p=h.pos.clone().add(h.normal);
+ if(Math.abs(p.x-player.x)<.7&&Math.abs(p.z-player.z)<.7&&p.y<player.y+1.5)return;
+ setBlock(Math.round(p.x),Math.round(p.y),Math.round(p.z),inventory[selected]);
+ rebuildWorld();showToast("Block platziert!");
+}
+function showToast(t){
+ let el=document.getElementById("toast");el.textContent=t;el.style.display="block";
+ setTimeout(()=>el.style.display="none",900);
+}
+function resize(){
+ if(!camera||!renderer)return;
+ camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
+}
+function animate(){
+ requestAnimationFrame(animate);
+ if(!renderer)return;
+ let dt=Math.min(clock.getDelta(),.05);
+ if(started){
+  let speed=5*dt;
+  let f=(keys.KeyW||touchMove.KeyW||keys.ArrowUp||touchMove.ArrowUp?1:0)-(keys.KeyS||touchMove.KeyS||keys.ArrowDown||touchMove.ArrowDown?1:0);
+  let s=(keys.KeyD||touchMove.KeyD||keys.ArrowRight||touchMove.ArrowRight?1:0)-(keys.KeyA||touchMove.KeyA||keys.ArrowLeft||touchMove.ArrowLeft?1:0);
+  player.x+=Math.sin(player.angle)*f*speed+Math.cos(player.angle)*s*speed;
+  player.z-=Math.cos(player.angle)*f*speed-Math.sin(player.angle)*s*speed;
+  let floor=terrainHeight(Math.round(player.x),Math.round(player.z))+1.7;
+  player.vy-=18*dt;player.y+=player.vy*dt;
+  if(player.y<floor){player.y=floor;player.vy=0}
+  if(keys.Space&&player.vy===0)player.vy=7;
+  camera.position.set(player.x,player.y,player.z);
+  camera.rotation.set(player.pitch,player.angle,0,"YXZ");
+  document.getElementById("coords").textContent=` X:${Math.floor(player.x)} Z:${Math.floor(player.z)}`;
+ }
+ renderer.render(scene,camera);
+}
+init();
+</script>
+</body>
+</html>
