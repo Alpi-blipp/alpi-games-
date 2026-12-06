@@ -5,578 +5,434 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Alpi Games</title>
 
-<link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
-
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;
- background:#070914;
- color:white;
- font-family:Arial,sans-serif;
-}
-button{
- cursor:pointer;
- border:1px solid #347cff;
- border-radius:12px;
- padding:13px 20px;
- font-size:15px;
- font-weight:bold;
- color:white;
- background:linear-gradient(100deg,#e00030,#073dff);
- box-shadow:0 0 12px #153dff66;
-}
-button:hover{filter:brightness(1.3);transform:scale(1.02)}
-header{
- padding:25px;
- text-align:center;
- background:linear-gradient(100deg,#16050c,#07152d,#090914);
- border-bottom:2px solid #174bff;
- box-shadow:0 0 20px #123bff;
-}
-header h1{
- margin:0;
- font-family:'Kaushan Script',cursive;
- font-size:52px;
- background:linear-gradient(90deg,#ff183d,#fff,#167aff);
- -webkit-background-clip:text;
- color:transparent;
-}
-header p{color:#bfcaff}
-#stats{
- display:flex;
- justify-content:center;
- gap:12px;
- flex-wrap:wrap;
- padding:15px;
-}
-.stat{
- background:#11162a;
- border:1px solid #284eff;
- border-radius:12px;
- padding:12px 20px;
-}
-nav{
- display:flex;
- justify-content:center;
- gap:10px;
- flex-wrap:wrap;
- padding:10px;
-}
-section{
- padding:20px;
- max-width:1200px;
- margin:auto;
-}
-h2{
- text-align:center;
- color:#5b8dff;
- font-family:'Orbitron',sans-serif;
-}
-.intro{
- text-align:center;
- padding:35px 20px;
- background:linear-gradient(135deg,#170812,#080d25,#07162a);
- border:1px solid #244dff;
- border-radius:20px;
- box-shadow:0 0 25px #122d7c;
- margin:20px auto;
- overflow:hidden;
-}
-.intro h2{font-size:30px}
-.notes{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
- gap:15px;
- margin-top:25px;
-}
-.note{
- background:#11162a;
- border:1px solid #293d82;
- border-radius:14px;
- padding:18px;
- text-align:left;
-}
-.note h3{color:#ff4669;margin-top:0}
-.note p{color:#c6cce0;line-height:1.5}
-.games{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
- gap:20px;
-}
-.card{
- background:linear-gradient(145deg,#14172b,#090d1d);
- border:1px solid #283b77;
- border-radius:18px;
- padding:20px;
- text-align:center;
- box-shadow:0 0 12px #111c4b;
- transition:.2s;
-}
-.card:hover{
- transform:translateY(-5px);
- border-color:#368aff;
- box-shadow:0 0 20px #124cff;
-}
-.card .emoji{font-size:48px}
-.card h3{font-size:22px}
-.card p{color:#ccc;min-height:45px}
-.card button{width:100%}
-.premium{
- border:2px solid #d5a900;
- box-shadow:0 0 18px #7d570055;
-}
-.premium h3{color:#ffd700}
-.battle{
- border:1px solid #ff284f;
- box-shadow:0 0 18px #ff153333;
-}
-.battle h3{color:#ff4263}
-#premiumPanel{
- display:none;
- max-width:500px;
- margin:20px auto;
- padding:25px;
- background:#11162a;
- border:2px solid #ffd700;
- border-radius:18px;
- text-align:center;
-}
-#premiumPanel input{
- padding:13px;
- border-radius:10px;
- border:1px solid #ffd700;
- background:#080519;
- color:white;
- font-size:18px;
- width:100%;
- margin:10px 0;
-}
-#premiumStatus{min-height:25px;margin:10px}
-#premiumGames{
- display:none;
- margin-top:20px;
-}
-footer{
- text-align:center;
- padding:30px;
- color:#aaa;
- border-top:1px solid #1b2c57;
+* {
+  box-sizing: border-box;
 }
 
-/* CINEMATIC GAMING INTRO */
-#introScreen{
- position:fixed;
- inset:0;
- z-index:9999;
- display:flex;
- flex-direction:column;
- align-items:center;
- justify-content:center;
- text-align:center;
- overflow:hidden;
- background:
- radial-gradient(ellipse at 20% 50%,#6e071b88,transparent 45%),
- radial-gradient(ellipse at 80% 50%,#073c9b99,transparent 45%),
- #03050b;
- animation:introFade 1s forwards;
- animation-delay:5s;
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  color: white;
+  background: #080b18;
 }
-#introScreen:before{
- content:"";
- position:absolute;
- inset:-50%;
- background:repeating-linear-gradient(
-  120deg,
-  transparent 0 90px,
-  #ff174422 92px 95px,
-  transparent 98px 180px,
-  #075dff33 182px 185px
- );
- animation:linesMove 5s linear infinite;
+
+header {
+  background: linear-gradient(120deg, #101c55, #6b20bb, #0077ff);
+  padding: 28px 15px;
+  text-align: center;
 }
-.introLogo{
- position:relative;
- z-index:2;
- font-family:'Kaushan Script',cursive;
- font-size:clamp(55px,12vw,120px);
- line-height:1.1;
- margin:10px;
- background:linear-gradient(120deg,#ff153e 10%,#ff657d 40%,#4b85ff 65%,#0875ff);
- -webkit-background-clip:text;
- color:transparent;
- filter:drop-shadow(0 0 20px #123cff);
- animation:logoZoom 1.5s ease-out;
+
+header h1 {
+  font-size: 38px;
+  margin: 0;
+  text-shadow: 0 0 15px #00eaff;
 }
-.introTag{
- position:relative;
- z-index:2;
- letter-spacing:5px;
- font-family:'Orbitron',sans-serif;
- font-size:clamp(10px,2vw,17px);
- color:#d5ddff;
+
+header p {
+  margin-bottom: 0;
+  color: #dceaff;
 }
-.accessories{
- position:relative;
- z-index:2;
- display:flex;
- gap:25px;
- justify-content:center;
- flex-wrap:wrap;
- font-size:clamp(30px,6vw,65px);
- margin:20px;
- filter:drop-shadow(0 0 15px #1e5dff);
- animation:accessoryPulse 2s infinite alternate;
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px;
+  background: #101528;
+  border-bottom: 1px solid #26365e;
+  position: sticky;
+  top: 0;
+  z-index: 10;
 }
-.introCrown{
- position:relative;
- z-index:2;
- font-size:45px;
- filter:drop-shadow(0 0 12px #ff204c);
+
+nav button {
+  background: #202b49;
+  color: white;
+  border: 1px solid #455b8d;
+  border-radius: 12px;
+  padding: 12px 18px;
+  cursor: pointer;
+  font-weight: bold;
 }
-.loading{
- position:relative;
- z-index:2;
- margin-top:35px;
- width:min(320px,75vw);
- height:8px;
- border-radius:10px;
- background:#12182a;
- overflow:hidden;
- border:1px solid #315dff;
+
+nav button:hover,
+nav button.active {
+  background: linear-gradient(120deg, #0077ff, #8b28e8);
+  box-shadow: 0 0 12px #385dff;
 }
-.loadingBar{
- height:100%;
- background:linear-gradient(90deg,#ff153e,#ff416a,#086bff);
- box-shadow:0 0 20px #2874ff;
- animation:loading 4.5s linear forwards;
+
+main {
+  max-width: 1150px;
+  margin: auto;
+  padding: 25px 16px;
 }
-.loadingText{
- position:relative;
- z-index:2;
- color:#aabfff;
- letter-spacing:5px;
- margin-top:12px;
- font-family:'Orbitron',sans-serif;
- font-size:12px;
+
+.page {
+  display: none;
 }
-@keyframes loading{
- from{width:0}
- to{width:100%}
+
+.page.active {
+  display: block;
 }
-@keyframes logoZoom{
- from{opacity:0;transform:scale(.5)}
- to{opacity:1;transform:scale(1)}
+
+.section-title {
+  text-align: center;
+  font-size: 30px;
+  margin: 10px 0 25px;
 }
-@keyframes accessoryPulse{
- from{transform:translateY(0);filter:drop-shadow(0 0 8px #ff1744)}
- to{transform:translateY(-8px);filter:drop-shadow(0 0 20px #166dff)}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 20px;
 }
-@keyframes linesMove{
- from{transform:translateX(-80px)}
- to{transform:translateX(80px)}
+
+.card {
+  background: linear-gradient(145deg, #151d35, #202746);
+  border: 1px solid #34466d;
+  border-radius: 18px;
+  padding: 22px;
+  text-align: center;
+  box-shadow: 0 5px 20px #0005;
+  transition: transform 0.2s, box-shadow 0.2s;
 }
-@keyframes introFade{
- to{opacity:0;visibility:hidden;pointer-events:none}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 0 18px #3b5cff77;
 }
-@media(max-width:600px){
- header h1{font-size:38px}
- section{padding:12px}
- .intro{padding:20px 12px}
+
+.card h3 {
+  font-size: 23px;
+  margin-top: 5px;
+}
+
+.card p {
+  color: #c4cee8;
+  min-height: 45px;
+}
+
+.card a,
+.main-button {
+  display: inline-block;
+  background: linear-gradient(120deg, #0077ff, #8c27e8);
+  color: white;
+  padding: 12px 22px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+}
+
+.card a:hover,
+.main-button:hover {
+  filter: brightness(1.2);
+}
+
+.premium-box {
+  max-width: 700px;
+  margin: auto;
+  text-align: center;
+  background: linear-gradient(145deg, #30204c, #111b38);
+  border: 1px solid #b77aff;
+  border-radius: 22px;
+  padding: 30px 20px;
+  box-shadow: 0 0 25px #9b42ff44;
+}
+
+.doner-box {
+  max-width: 850px;
+  margin: auto;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid #ffad43;
+  background: linear-gradient(145deg, #39200d, #171b28);
+  box-shadow: 0 0 25px #ff8a2633;
+}
+
+.doner-banner {
+  text-align: center;
+  padding: 35px 20px;
+  background: linear-gradient(120deg, #8b3d0c, #ed8a24, #5c2607);
+}
+
+.doner-banner h2 {
+  font-size: 34px;
+  margin: 0 0 12px;
+}
+
+.doner-content {
+  padding: 25px;
+  text-align: center;
+}
+
+.doner-content p {
+  color: #ffe5c5;
+  line-height: 1.7;
+}
+
+.menu-info {
+  background: #2a1b13;
+  border: 1px solid #7d4a27;
+  border-radius: 14px;
+  padding: 18px;
+  margin: 20px 0;
+}
+
+.menu-info h3 {
+  color: #ffbf66;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #8895b5;
+  border-top: 1px solid #26304a;
+  margin-top: 30px;
+}
+
+@media (max-width: 600px) {
+  header h1 {
+    font-size: 30px;
+  }
+
+  nav button {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .section-title {
+    font-size: 25px;
+  }
 }
 </style>
 </head>
 
 <body>
 
-<!-- ALPI GAMES GAMING INTRO -->
-<div id="introScreen">
- <div class="introCrown">♛</div>
-
- <div class="accessories">
-  <span>🎮</span>
-  <span>🎧</span>
-  <span>⌨️</span>
-  <span>🖱️</span>
- </div>
-
- <div class="introLogo">Alpi Games</div>
-
- <div class="introTag">
-  DEINE WELT. DEINE SPIELE. DEIN ABENTEUER.
- </div>
-
- <div class="loading">
-  <div class="loadingBar"></div>
- </div>
-
- <div class="loadingText">LOADING YOUR GAME WORLD...</div>
-</div>
-
 <header>
- <h1>Alpi Games</h1>
- <p>Deine eigene Gaming-Welt</p>
+  <h1>🎮 ALPI GAMES</h1>
+  <p>Deine Spiele. Deine Welt.</p>
 </header>
 
-<div id="stats">
- <div class="stat">🪙 Coins: <span id="coins">0</span></div>
- <div class="stat">⭐ Edition: <span id="edition">Standard</span></div>
-</div>
-
 <nav>
- <button onclick="scrollToSection('home')">🏠 Startseite</button>
- <button onclick="scrollToSection('games')">🎮 Spiele</button>
- <button onclick="scrollToSection('premium')">⭐ Premium</button>
+  <button class="active" onclick="showPage('start', this)">🏠 Startseite</button>
+  <button onclick="showPage('spiele', this)">🎮 Spiele</button>
+  <button onclick="showPage('premium', this)">⭐ Premium</button>
+  <button onclick="showPage('doner', this)">🥙 Kürsats Dönerbude</button>
 </nav>
 
-<section id="home">
-<div class="intro">
- <h2>Willkommen bei Alpi Games!</h2>
- <p>
- Alpi Games ist deine eigene Gaming-Webseite mit verschiedenen
- Browser-Spielen, spannenden Missionen und neuen Abenteuern.
- </p>
+<main>
 
- <div class="notes">
-  <div class="note">
-   <h3>🎮 Viele Spiele</h3>
-   <p>Entdecke verschiedene Spiele und starte deine Abenteuer direkt im Browser.</p>
-  </div>
+<!-- STARTSEITE -->
+<section id="start" class="page active">
+  <h2 class="section-title">Willkommen bei Alpi Games!</h2>
 
-  <div class="note">
-   <h3>🪙 Coins sammeln</h3>
-   <p>Verdiene Coins in unterstützten Spielen und nutze sie für Extras und Würfel.</p>
-  </div>
+  <div class="cards">
+    <div class="card">
+      <h3>🎮 Meine Spiele</h3>
+      <p>Entdecke die Spielewelt von Alpi Games.</p>
+      <a href="#" onclick="showPage('spiele', document.querySelectorAll('nav button')[1]); return false;">Spiele entdecken</a>
+    </div>
 
-  <div class="note">
-   <h3>⭐ Premium</h3>
-   <p>Aktiviere die Premium-Edition und entdecke besondere Premium-Spiele.</p>
-  </div>
+    <div class="card">
+      <h3>⭐ Premium</h3>
+      <p>Entdecke den Premium-Bereich von Alpi Games.</p>
+      <a href="#" onclick="showPage('premium', document.querySelectorAll('nav button')[2]); return false;">Premium öffnen</a>
+    </div>
 
-  <div class="note">
-   <h3>🚀 Neue Abenteuer</h3>
-   <p>Alpi Games wird immer weiter ausgebaut und bekommt neue Spiele und Funktionen.</p>
+    <div class="card">
+      <h3>🥙 Kürsats Dönerbude</h3>
+      <p>Entdecke den Dönerladen und seine Speisekarte.</p>
+      <a href="#" onclick="showPage('doner', document.querySelectorAll('nav button')[3]); return false;">Zur Dönerbude</a>
+    </div>
   </div>
- </div>
-</div>
 </section>
 
-<section id="games">
-<h2>🎮 Spiele-Kategorie</h2>
+<!-- SPIELE -->
+<section id="spiele" class="page">
+  <h2 class="section-title">🎮 Alle Spiele</h2>
 
-<div class="games">
+  <div class="cards">
 
-<div class="card">
- <div class="emoji">🟪</div>
- <h3>Geometry Dash</h3>
- <p>Springe über Hindernisse und schaffe neue Rekorde!</p>
- <button onclick="openGame('geometry.html')">SPIELEN</button>
-</div>
+    <div class="card">
+      <h3>Geometry Dash</h3>
+      <p>Springe über Hindernisse und schaffe neue Rekorde!</p>
+      <a href="geometry.html">SPIELEN</a>
+    </div>
 
-<div class="card">
- <div class="emoji">⚽</div>
- <h3>Alpi Football</h3>
- <p>Dein eigenes Fußball-Abenteuer.</p>
- <button onclick="openGame('football.html')">SPIELEN</button>
-</div>
+    <div class="card">
+      <h3>⚽ Alpi Football</h3>
+      <p>Dein eigenes Fußball-Abenteuer.</p>
+      <a href="football.html">SPIELEN</a>
+    </div>
 
-<div class="card">
- <div class="emoji">🏎️</div>
- <h3>Alpi Racing</h3>
- <p>Rase durch spannende Strecken.</p>
- <button onclick="openGame('racing.html')">SPIELEN</button>
-</div>
+    <div class="card">
+      <h3>🏎️ Alpi Racing</h3>
+      <p>Rase durch spannende Strecken.</p>
+      <a href="racing.html">SPIELEN</a>
+    </div>
 
-<div class="card">
- <div class="emoji">🌍</div>
- <h3>Alpi World</h3>
- <p>Entdecke eine eigene Spielwelt.</p>
- <button onclick="openGame('world.html')">SPIELEN</button>
-</div>
+    <div class="card">
+      <h3>🌍 Alpi World</h3>
+      <p>Entdecke eine eigene Spielwelt.</p>
+      <a href="world.html">SPIELEN</a>
+    </div>
 
-<div class="card">
- <div class="emoji">🏓</div>
- <h3>Alpi Pingpong</h3>
- <p>Spiele gegen den Computer und gewinne Punkte.</p>
- <button onclick="openGame('pingpong.html')">SPIELEN</button>
-</div>
+    <div class="card">
+      <h3>🏓 Alpi Pingpong</h3>
+      <p>Spiele gegen den Roboter.</p>
+      <a href="pingpong.html">SPIELEN</a>
+    </div>
 
-<div class="card battle">
- <div class="emoji">🪂</div>
- <h3>Alpi Battle Royale</h3>
- <p>Springe in die Arena, erkunde die Welt und kämpfe ums Überleben.</p>
- <button onclick="openGame('alpi-fortnite.html')">BATTLE STARTEN</button>
-</div>
+    <div class="card">
+      <h3>🏁 Alpi Kart</h3>
+      <p>Starte dein eigenes Kart-Rennen.</p>
+      <a href="alpi-kart.html">SPIELEN</a>
+    </div>
 
-<div class="card">
- <div class="emoji">🏁</div>
- <h3>Alpi Kart</h3>
- <p>Ein spannendes Kart-Rennspiel.</p>
- <button onclick="openGame('alpi-kart.html')">SPIELEN</button>
-</div>
+    <div class="card">
+      <h3>🏍️ Alpi Rider</h3>
+      <p>Fahre und springe durch die Strecke.</p>
+      <a href="alpi-rider.html">SPIELEN</a>
+    </div>
 
-<div class="card">
- <div class="emoji">🏍️</div>
- <h3>Alpi Rider</h3>
- <p>Fahre über Hindernisse und schaffe neue Rekorde.</p>
- <button onclick="openGame('alpi-rider.html')">SPIELEN</button>
-</div>
+    <div class="card">
+      <h3>🏃 Alpi Subway</h3>
+      <p>Renne, weiche Hindernissen aus und sammle Punkte.</p>
+      <a href="alpi-subway.html">SPIELEN</a>
+    </div>
 
-<div class="card">
- <div class="emoji">🏃</div>
- <h3>Alpi Subway</h3>
- <p>Renne, springe und weiche Hindernissen aus.</p>
- <button onclick="openGame('alpi-subway.html')">SPIELEN</button>
-</div>
+    <div class="card">
+      <h3>🐍 Alpi Snake</h3>
+      <p>Werde immer länger und sammle Punkte.</p>
+      <a href="alpi-snake.html">SPIELEN</a>
+    </div>
 
-<div class="card">
- <div class="emoji">🐍</div>
- <h3>Alpi Snake</h3>
- <p>Sammle Punkte und werde immer länger.</p>
- <button onclick="openGame('alpi-snake.html')">SPIELEN</button>
-</div>
+    <div class="card">
+      <h3>🧱 Alpi Block Blast</h3>
+      <p>Platziere Blöcke und räume Reihen ab.</p>
+      <a href="alpi-blockblast.html">SPIELEN</a>
+    </div>
 
-<div class="card">
- <div class="emoji">🧱</div>
- <h3>Alpi Block Blast</h3>
- <p>Setze Blöcke und räume Reihen ab.</p>
- <button onclick="openGame('alpi-blockblast.html')">SPIELEN</button>
-</div>
+    <div class="card">
+      <h3>🃏 Alpi Draft</h3>
+      <p>Ersteigere Fußballspieler und stelle dein Team zusammen.</p>
+      <a href="alpi-draft.html">SPIELEN</a>
+    </div>
 
-<div class="card">
- <div class="emoji">🎨</div>
- <h3>Alpi Draw</h3>
- <p>Zeichne und gestalte deine eigenen Ideen.</p>
- <button onclick="openGame('alpi-draw.html')">SPIELEN</button>
-</div>
+    <div class="card">
+      <h3>🚗 Alpi GTA Missionen</h3>
+      <p>Fahre durch die Stadt und erledige Missionen.</p>
+      <a href="alpi-gta6.html">SPIELEN</a>
+    </div>
 
-<div class="card">
- <div class="emoji">👥</div>
- <h3>Alpi 2 Player</h3>
- <p>Spiele gemeinsam auf einem Bildschirm.</p>
- <button onclick="openGame('alpi-2player.html')">SPIELEN</button>
-</div>
+    <div class="card">
+      <h3>🧙 Alpi Elementare</h3>
+      <p>Entdecke eine magische Welt.</p>
+      <a href="alpi-elementare.html">SPIELEN</a>
+    </div>
 
-<div class="card">
- <div class="emoji">🃏</div>
- <h3>Alpi Draft</h3>
- <p>Stelle dein eigenes Team zusammen.</p>
- <button onclick="openGame('alpi-draft.html')">SPIELEN</button>
-</div>
+    <div class="card">
+      <h3>🎨 Alpi Draw</h3>
+      <p>Zeichne und werde kreativ.</p>
+      <a href="alpi-draw.html">SPIELEN</a>
+    </div>
 
-</div>
+    <div class="card">
+      <h3>👥 Alpi 2 Player</h3>
+      <p>Spiele gemeinsam auf einem Bildschirm.</p>
+      <a href="alpi-2player.html">SPIELEN</a>
+    </div>
+
+  </div>
 </section>
 
-<section id="premium">
-<h2>⭐ Premium-Kategorie</h2>
+<!-- PREMIUM -->
+<section id="premium" class="page">
+  <h2 class="section-title">⭐ Alpi Premium</h2>
 
-<div class="card premium">
- <div class="emoji">👑</div>
- <h3>Alpi Premium</h3>
- <p>Gib deinen Premium-Code ein, um die Premium-Edition zu aktivieren.</p>
- <button onclick="showPremium()">PREMIUM ÖFFNEN</button>
-</div>
+  <div class="premium-box">
+    <h2>✨ ALPI PREMIUM ✨</h2>
+    <p>Willkommen im Premium-Bereich von Alpi Games.</p>
+    <p>Hier findest du Premium-Inhalte und besondere Spiele.</p>
+    <p>Deine Premium-Spiele können hier verlinkt werden.</p>
 
-<div id="premiumPanel">
- <h2>👑 Premium freischalten</h2>
- <p>Gib deinen Premium-Code ein:</p>
-
- <input id="premiumCode" type="password" placeholder="Premium-Code">
-
- <button onclick="activatePremium()">AKTIVIEREN</button>
- <button onclick="hidePremium()">SCHLIESSEN</button>
-
- <div id="premiumStatus"></div>
-</div>
-
-<div class="games" id="premiumGames">
-
- <div class="card premium">
-  <div class="emoji">🚘</div>
-  <h3>Alpi GTA Mission</h3>
-  <p>Fahre durch die Stadt und erfülle spannende Fahrmissionen.</p>
-  <button onclick="openGame('alpi-gta6.html')">PREMIUM SPIELEN</button>
- </div>
-
- <div class="card premium">
-  <div class="emoji">🧙</div>
-  <h3>Alpi Elementare</h3>
-  <p>Erkunde eine Fantasy-Welt und entdecke magische Abenteuer.</p>
-  <button onclick="openGame('alpi-elementare.html')">PREMIUM SPIELEN</button>
- </div>
-
-</div>
+    <a class="main-button" href="alpi-gta6.html">Premium-Spiel öffnen</a>
+  </div>
 </section>
+
+<!-- KÜRSATS DÖNERBUDE -->
+<section id="doner" class="page">
+  <h2 class="section-title">🥙 Kürsats Dönerbude</h2>
+
+  <div class="doner-box">
+    <div class="doner-banner">
+      <h2>🥙 Kürsats Dönerbude</h2>
+      <p>Lecker essen. Frisch genießen!</p>
+    </div>
+
+    <div class="doner-content">
+      <h2>Willkommen bei Kürsats Dönerbude!</h2>
+
+      <p>
+        Entdecke die Speisekarte und informiere dich über
+        den Dönerladen auf der offiziellen Webseite.
+      </p>
+
+      <div class="menu-info">
+        <h3>📋 Speisekarte</h3>
+        <p>
+          Die Speisekarte und weitere Informationen findest du
+          direkt auf der offiziellen Webseite.
+        </p>
+
+        <a class="main-button"
+           href="https://kuershats.de"
+           target="_blank"
+           rel="noopener noreferrer">
+          Speisekarte & Webseite öffnen
+        </a>
+      </div>
+
+      <p>
+        <strong>Werbung für Kürsats Dönerbude</strong>
+      </p>
+    </div>
+  </div>
+</section>
+
+</main>
 
 <footer>
- <h3>Alpi Games</h3>
- <p>Deine Welt. Deine Spiele. Dein Abenteuer.</p>
- <p>© Alpi Games</p>
+  © 2026 Alpi Games
 </footer>
 
 <script>
-const PROFILE_KEY="alpiProfileV1";
+function showPage(pageId, button) {
+  document.querySelectorAll('.page').forEach(function(page) {
+    page.classList.remove('active');
+  });
 
-let profile={coins:0};
+  document.getElementById(pageId).classList.add('active');
 
-try{
- const saved=JSON.parse(localStorage.getItem(PROFILE_KEY));
- if(saved){
-  profile.coins=saved.coins||0;
- }
-}catch(e){}
+  document.querySelectorAll('nav button').forEach(function(btn) {
+    btn.classList.remove('active');
+  });
 
-document.getElementById("coins").textContent=profile.coins;
+  if (button) {
+    button.classList.add('active');
+  }
 
-function scrollToSection(id){
- document.getElementById(id).scrollIntoView({
-  behavior:"smooth"
- });
-}
-
-function openGame(file){
- window.location.href=file;
-}
-
-function showPremium(){
- document.getElementById("premiumPanel").style.display="block";
- document.getElementById("premiumStatus").textContent="";
- scrollToSection("premium");
-}
-
-function hidePremium(){
- document.getElementById("premiumPanel").style.display="none";
-}
-
-function activatePremium(){
- let code=document.getElementById("premiumCode").value.trim();
- let status=document.getElementById("premiumStatus");
-
- if(code==="AK9"){
-  sessionStorage.setItem("alpiEditionV1","premium");
-
-  document.getElementById("edition").textContent="PREMIUM";
-  document.getElementById("premiumGames").style.display="grid";
-
-  status.style.color="#00ff99";
-  status.textContent="✅ Premium erfolgreich aktiviert!";
-  document.getElementById("premiumCode").value="";
- }
- else{
-  status.style.color="#ff4444";
-  status.textContent="❌ Falscher Code. Bitte erneut versuchen.";
- }
-}
-
-if(sessionStorage.getItem("alpiEditionV1")==="premium"){
- document.getElementById("edition").textContent="PREMIUM";
- document.getElementById("premiumGames").style.display="grid";
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
 }
 </script>
 
 </body>
 </html>
-
-
-
-Wichtig
