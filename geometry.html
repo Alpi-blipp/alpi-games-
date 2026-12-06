@@ -2,539 +2,550 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ALPI GEOMETRY X NEON</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpi Geometry Dash</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#050514;color:white;font-family:Arial}
-canvas{display:block;width:100vw;height:100vh;touch-action:none}
-button{background:linear-gradient(135deg,#102c55,#501060);color:white;border:1px solid #00eaff;border-radius:12px;padding:12px 18px;font-weight:bold;margin:4px;cursor:pointer;box-shadow:0 0 12px #00eaff44}
+body{
+ margin:0;
+ background:#08051c;
+ color:white;
+ font-family:Arial,sans-serif;
+ text-align:center;
+ overflow-x:hidden
+}
+header{
+ padding:15px;
+ background:linear-gradient(90deg,#6a00ff,#00d9ff);
+ font-size:25px;
+ font-weight:bold;
+ box-shadow:0 0 25px #00d9ff
+}
+#stats{
+ display:flex;
+ justify-content:center;
+ gap:15px;
+ flex-wrap:wrap;
+ padding:12px
+}
+.stat{
+ background:#171337;
+ border:1px solid #00eaff;
+ padding:10px 18px;
+ border-radius:12px
+}
+canvas{
+ width:95%;
+ max-width:900px;
+ height:auto;
+ border:3px solid #00eaff;
+ border-radius:15px;
+ box-shadow:0 0 25px #00eaff;
+ background:#08051c;
+ touch-action:manipulation
+}
+button{
+ background:linear-gradient(90deg,#7b00ff,#00cfff);
+ border:0;
+ border-radius:12px;
+ color:white;
+ padding:13px 22px;
+ margin:7px;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer
+}
 button:active{transform:scale(.96)}
-#hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
-.panel{background:#10152ddd;border:1px solid #00eaff;border-radius:12px;padding:10px;box-shadow:0 0 18px #00eaff55}
-#barbg{height:6px;background:#222;margin-top:8px;border-radius:10px;overflow:hidden}
-#bar{height:100%;width:0;background:linear-gradient(90deg,#00eaff,#ff00dd,#ffff00)}
-#overlay{position:absolute;inset:0;background:#030311dd;display:flex;align-items:center;justify-content:center;text-align:center}
-#card{width:94%;max-width:550px;max-height:90vh;overflow:auto;background:#0b1026;border:2px solid #00eaff;border-radius:20px;padding:22px;box-shadow:0 0 45px #00eaff55}
-h1{font-size:clamp(28px,7vw,50px);color:#00eaff;text-shadow:0 0 20px #00eaff}
-h2{color:#ff00dd}
-#controls{position:absolute;bottom:15px;left:15px;right:15px;display:flex;justify-content:space-between;pointer-events:none}
-#jump,#fly{pointer-events:auto;width:110px;height:80px;font-size:17px;touch-action:none}
-#fly{display:none}
-.small{font-size:12px;color:#aab8df;line-height:1.6}
-.item{border:1px solid #334466;background:#131a35;border-radius:12px;padding:12px;margin:10px}
+#message{
+ font-size:20px;
+ font-weight:bold;
+ min-height:30px;
+ margin:12px
+}
+#shop{
+ background:#171337;
+ margin:15px auto;
+ padding:15px;
+ border:1px solid #9c45ff;
+ border-radius:15px;
+ max-width:900px
+}
+.skin{
+ display:inline-block;
+ padding:12px;
+ margin:6px;
+ background:#292052;
+ border-radius:10px;
+ min-width:100px
+}
+.small{font-size:13px;color:#bbb}
 </style>
 </head>
+
 <body>
 
-<canvas id="game"></canvas>
+<header>⚡ ALPI GEOMETRY DASH ⚡</header>
 
-<div id="hud">
- <div class="panel">
-  <b>ALPI GEOMETRY X</b><br>
-  <span id="levelText">LEVEL 1</span>
-  <div id="barbg"><div id="bar"></div></div>
- </div>
- <div class="panel">🪙 <span id="coins">0</span></div>
- <button style="pointer-events:auto" onclick="pauseGame()">Ⅱ</button>
+<div id="stats">
+ <div class="stat">🏆 Level: <span id="level">1</span></div>
+ <div class="stat">🪙 Coins: <span id="coins">0</span></div>
+ <div class="stat">📈 Fortschritt: <span id="progress">0%</span></div>
 </div>
 
-<div id="controls">
- <button id="jump">SPRINGEN</button>
- <button id="fly">▲ FLIEGEN</button>
-</div>
+<canvas id="game" width="900" height="420"></canvas>
 
-<div id="overlay">
- <div id="card">
-  <h1>ALPI GEOMETRY X</h1>
-  <h2>RAINBOW NEON</h2>
-  <p>Springe, fliege und meistere immer schwierigere Level!</p>
-  <button onclick="startGame()">▶ SPIELEN</button>
-  <button onclick="levelMenu()">LEVELS</button>
-  <button onclick="shop()">🛒 SHOP</button>
-  <p class="small">Space / W / Pfeil hoch = Springen<br>Im Flugmodus gedrückt halten<br>iPad: Touch-Steuerung</p>
- </div>
+<div id="message">Level 1 – Einfach losspielen!</div>
+
+<button onclick="startGame()">▶ START / NEUSTART</button>
+<button onclick="jump()">⬆ SPRINGEN</button>
+<button onclick="nextLevel()">➡ LEVEL WECHSELN</button>
+
+<div id="shop">
+<h2>🛒 Würfel-Shop</h2>
+<p>Wähle deinen Würfel!</p>
+<div id="skins"></div>
+<p class="small">Die gekauften Würfel und Coins werden lokal gespeichert.</p>
 </div>
 
 <script>
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
-let W=innerWidth,H=innerHeight,DPR=1;
 
-function resize(){
- W=innerWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,2);
- canvas.width=W*DPR;canvas.height=H*DPR;
-}
-resize();addEventListener("resize",resize);
+const floor=340;
 
-const profileKey="alpiProfileV1";
-
-function getProfile(){
- try{return JSON.parse(localStorage.getItem(profileKey))||{coins:0};}
- catch(e){return {coins:0};}
-}
-function saveProfile(p){localStorage.setItem(profileKey,JSON.stringify(p));}
-function coins(){document.getElementById("coins").textContent=getProfile().coins||0;}
-
-const neon=[
- "#00eaff","#ff00dd","#aaff00","#ffff00",
- "#ff5500","#00ff99","#aa55ff","#ff3366"
-];
-
-let cubes=[
- {id:"cyan",name:"Neon",cost:0,color:"#00eaff"},
- {id:"fire",name:"Fire",cost:250,color:"#ff4400"},
- {id:"purple",name:"Galaxy",cost:500,color:"#bb44ff"},
- {id:"gold",name:"Gold",cost:800,color:"#ffcc00"},
- {id:"toxic",name:"Toxic",cost:1000,color:"#aaff00"},
- {id:"rainbow",name:"Rainbow",cost:1500,color:"#ff00dd"},
- {id:"ice",name:"Ice",cost:1200,color:"#88ddff"}
-];
-
-let cheats={ghost:false,superjump:false,slow:false};
-
-let game={
- running:false,paused:false,level:1,dist:0,length:0,speed:6.5,
- objects:[],particles:[],ship:false,attempt:0,progress:0,
- player:{x:130,y:0,w:38,h:38,vy:0,rot:0,ground:true},
- time:0,last:0,theme:0
+let level=1;
+let coins=0;
+let running=false;
+let dead=false;
+let won=false;
+let camera=0;
+let distance=0;
+let speed=3;
+let gravity=0.55;
+let jumpPower=-11;
+let obstacles=[];
+let particles=[];
+let player={
+ x:140,
+ y:floor-36,
+ w:36,
+ h:36,
+ vy:0,
+ grounded:true,
+ rotation:0
 };
 
-function floor(){return H*.76}
-function ceil(){return H*.17}
+const skins=[
+ {name:"Neon Blau",color:"#00eaff",price:0},
+ {name:"Lila",color:"#a855ff",price:100},
+ {name:"Gold",color:"#ffd700",price:250},
+ {name:"Pink",color:"#ff32b8",price:400},
+ {name:"Grün",color:"#39ff14",price:600},
+ {name:"Feuer",color:"#ff5722",price:900}
+];
 
-function cube(){
- let p=getProfile();
- let id=p.equippedCube||"cyan";
- return cubes.find(c=>c.id===id)||cubes[0];
-}
+let profile={coins:0,owned:[0],skin:0};
 
-function add(type,x,data={}){
- game.objects.push(Object.assign({type,x,used:false},data));
-}
-function spike(x,n=1){add("spike",x,{n});}
-function block(x,y,w=42,h=42){add("block",x,{y,w,h});}
-function stair(x,n,height=35){
- for(let i=0;i<n;i++){
-  block(x+i*42,floor()-(i+1)*height,42,height);
-  add("stair",x+i*42,{y:floor()-(i+1)*height,w:42,h:height});
+try{
+ const saved=JSON.parse(localStorage.getItem("alpiProfileV1"));
+ if(saved){
+  profile.coins=saved.coins||0;
  }
-}
-function pit(x,w){add("pit",x,{w});}
-function saw(x,y,r=25){add("saw",x,{y,r});}
-function portal(x,mode){add("portal",x,{mode});}
-function coin(x,y){add("coin",x,{y});}
-function pad(x){add("pad",x);}
-function ring(x,y){add("ring",x,{y});}
-function laser(x,y,w){add("laser",x,{y,w});}
+}catch(e){}
 
-/* Schwierigkeitskurve:
-   1-5 leicht
-   6-10 normal
-   11-15 schwer
-   16-19 Profi
-   20+ extrem
+try{
+ const savedGame=JSON.parse(localStorage.getItem("alpiGeometryV1"));
+ if(savedGame){
+  level=savedGame.level||1;
+  profile.owned=savedGame.owned||[0];
+  profile.skin=savedGame.skin||0;
+ }
+}catch(e){}
+
+coins=profile.coins;
+
+function save(){
+ profile.coins=coins;
+ localStorage.setItem("alpiProfileV1",JSON.stringify(profile));
+ localStorage.setItem("alpiGeometryV1",JSON.stringify({
+  level:level,
+  owned:profile.owned,
+  skin:profile.skin
+ }));
+}
+
+function updateStats(){
+ document.getElementById("level").textContent=level;
+ document.getElementById("coins").textContent=coins;
+ document.getElementById("progress").textContent=
+ Math.min(100,Math.floor(distance/levelLength()*100))+"%";
+}
+
+function levelLength(){
+ return 2600+Math.min(level*100,1000);
+}
+
+/*
+Die ersten Level sind extra leicht:
+- Level 1: wenige kleine Hindernisse
+- Level 2: ein paar mehr
+- Level 3+: langsam steigende Schwierigkeit
 */
 
-function buildLevel(n){
- game.objects=[];
- game.speed=6.1+Math.min(n*.13,4.2);
- game.length=2300+Math.min(n*85,1800);
+function buildLevel(){
+ obstacles=[];
+ let pos=650;
+ let end=levelLength();
 
- let difficulty=n<=5?.55:n<=10?.8:n<=15?1.15:n<20?1.6:2.8+(n-20)*.25;
- let x=260;
+ while(pos<end){
+  let type="spike";
+  let height=30;
+  let width=30;
 
- function easy(){
-  spike(x,1);x+=230;
-  block(x,floor()-42);x+=230;
-  stair(x,4,36);x+=310;
-  coin(x,floor()-100);x+=120;
-  spike(x,1);x+=240;
- }
- function medium(){
-  spike(x,2);x+=190;
-  block(x,floor()-65,42,65);x+=210;
-  saw(x,floor()-60,22);x+=220;
-  stair(x,5,40);x+=300;
-  pit(x,100);x+=220;
- }
- function hard(){
-  spike(x,3);x+=150;
-  saw(x,floor()-65,28);x+=170;
-  stair(x,6,45);x+=250;
-  pit(x,130);x+=210;
-  laser(x,floor()-130,100);x+=190;
- }
- function extreme(){
-  spike(x,3);x+=115;
-  saw(x,floor()-65,30);x+=125;
-  pit(x,160);x+=155;
-  stair(x,7,48);x+=175;
-  spike(x,3);x+=125;
-  saw(x,floor()-125,30);x+=150;
-  laser(x,floor()-170,120);x+=150;
- }
+  if(level<=1){
+   type="spike";
+   height=24;
+   width=24;
+   pos+=Math.random()*180+350;
+  }
+  else if(level<=3){
+   pos+=Math.random()*140+260;
+   type=Math.random()<0.8?"spike":"block";
+   height=25;
+   width=28;
+  }
+  else if(level<=5){
+   pos+=Math.random()*100+220;
+   type=Math.random()<0.7?"spike":"block";
+   height=30;
+   width=30;
+  }
+  else{
+   pos+=Math.random()*80+190;
+   let r=Math.random();
+   type=r<0.6?"spike":r<0.85?"block":"stair";
+   height=30+Math.random()*20;
+   width=30;
+  }
 
- let count=Math.floor(5+difficulty*3.5);
+  obstacles.push({
+   x:pos,
+   y:floor-height,
+   w:width,
+   h:height,
+   type:type
+  });
 
- for(let i=0;i<count;i++){
-  if(n<=5)easy();
-  else if(n<=10)(Math.random()<.75?easy:medium)();
-  else if(n<=15)(Math.random()<.45?medium:hard)();
-  else if(n<20)(Math.random()<.25?medium:hard)();
-  else extreme();
-
-  if(Math.random()<.35){
-   coin(x,floor()-100);x+=80;
+  // Treppen werden nur als sichere Plattformen gezeichnet.
+  // Sie verursachen keinerlei Schaden.
+  if(type==="stair"){
+   obstacles.push({
+    x:pos+30,
+    y:floor-55,
+    w:35,
+    h:55,
+    type:"stair"
+   });
+   obstacles.push({
+    x:pos+65,
+    y:floor-80,
+    w:35,
+    h:80,
+    type:"stair"
+   });
   }
  }
-
- if(n%3===0){
-  portal(x+80,"ship");x+=220;
-  saw(x,floor()-165,26);
-  saw(x+150,floor()-220,26);
-  laser(x+270,floor()-135,100);
-  x+=390;
-  portal(x,"cube");x+=160;
- }
-
- add("finish",x+200);
- game.length=x+200;
 }
 
 function startGame(){
- game.running=true;game.paused=false;
- game.dist=0;game.progress=0;game.time=0;
- game.ship=false;game.attempt++;
- game.player={x:130,y:floor()-38,w:38,h:38,vy:0,rot:0,ground:true};
- game.particles=[];
- buildLevel(game.level);
- document.getElementById("overlay").style.display="none";
- document.getElementById("fly").style.display="none";
- game.last=performance.now();
- requestAnimationFrame(loop);
+ distance=0;
+ camera=0;
+ speed=3;
+ dead=false;
+ won=false;
+ running=true;
+ player.y=floor-player.h;
+ player.vy=0;
+ player.grounded=true;
+ player.rotation=0;
+ buildLevel();
+ document.getElementById("message").textContent=
+ "Level "+level+" – Du schaffst das!";
 }
 
 function jump(){
- if(!game.running||game.paused)return;
- let p=game.player;
- if(game.ship){p.vy=-8;return;}
- if(p.ground){
-  p.vy=cheats.superjump?-16:-12;
-  p.ground=false;
+ if(!running){
+  if(dead||won)startGame();
+  return;
+ }
+ if(player.grounded){
+  player.vy=jumpPower;
+  player.grounded=false;
  }
 }
 
-let holding=false;
-document.getElementById("jump").addEventListener("pointerdown",e=>{
- e.preventDefault();jump();
-});
-document.getElementById("fly").addEventListener("pointerdown",e=>{
- e.preventDefault();holding=true;
-});
-document.getElementById("fly").addEventListener("pointerup",()=>holding=false);
-document.getElementById("fly").addEventListener("pointercancel",()=>holding=false);
-
-addEventListener("keydown",e=>{
- if(["Space","ArrowUp","KeyW"].includes(e.code)){
+document.addEventListener("keydown",e=>{
+ if(e.code==="Space"||e.code==="ArrowUp"){
   e.preventDefault();
-  if(!e.repeat)jump();
+  jump();
  }
- if(e.code==="Escape")pauseGame();
- if(e.code==="ArrowDown")holding=false;
-});
-addEventListener("keyup",e=>{
- if(["Space","ArrowUp","KeyW"].includes(e.code))holding=false;
 });
 
-function hit(a,b){
- return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
-}
-function burst(x,y,c){
- for(let i=0;i<20;i++){
-  game.particles.push({x,y,vx:(Math.random()-.5)*8,vy:(Math.random()-.5)*8,life:30,c});
- }
-}
-function crash(){
- if(cheats.ghost)return;
- game.running=false;
- burst(game.player.x,game.player.y,neon[game.level%neon.length]);
- result(false);
-}
-function complete(){
- game.running=false;
- let p=getProfile();
- p.coins=(p.coins||0)+600;
- saveProfile(p);coins();
- result(true);
-}
-function result(win){
- document.getElementById("overlay").style.display="flex";
- document.getElementById("card").innerHTML=win?
- `<h1>LEVEL ${game.level}</h1><h2>GESCHAFFT!</h2><p>Du bekommst 600 Alpi Coins!</p><button onclick="nextLevel()">NÄCHSTES LEVEL</button><button onclick="startGame()">NOCHMAL</button><button onclick="mainMenu()">MENÜ</button>`:
- `<h1>CRASH!</h1><h2>VERSUCH ${game.attempt}</h2><button onclick="startGame()">NOCHMAL</button><button onclick="mainMenu()">MENÜ</button>`;
-}
-function nextLevel(){game.level++;startGame();}
-function mainMenu(){
- game.running=false;game.paused=false;
- document.getElementById("overlay").style.display="flex";
- document.getElementById("card").innerHTML=`<h1>ALPI GEOMETRY X</h1><h2>RAINBOW NEON</h2><button onclick="startGame()">SPIELEN</button><button onclick="levelMenu()">LEVELS</button><button onclick="shop()">SHOP</button>`;
-}
-function pauseGame(){
- if(!game.running)return;
- game.paused=true;
- document.getElementById("overlay").style.display="flex";
- document.getElementById("card").innerHTML=`<h1>PAUSE</h1><button onclick="resume()">WEITER</button><button onclick="startGame()">NEUSTART</button><button onclick="mainMenu()">MENÜ</button>`;
-}
-function resume(){
- game.paused=false;
- document.getElementById("overlay").style.display="none";
- game.last=performance.now();
- requestAnimationFrame(loop);
-}
-function levelMenu(){
- document.getElementById("overlay").style.display="flex";
- let h="<h1>LEVEL AUSWAHL</h1>";
- for(let i=1;i<=30;i++)h+=`<button onclick="game.level=${i};startGame()">LEVEL ${i}</button>`;
- h+="<p><button onclick='mainMenu()'>ZURÜCK</button></p>";
- document.getElementById("card").innerHTML=h;
-}
-function shop(){
- document.getElementById("overlay").style.display="flex";
- let p=getProfile();
- let h=`<h1>CUBE SHOP</h1><h2>🪙 ${p.coins||0}</h2>`;
- for(let c of cubes){
-  let owned=(p.ownedCubes||["cyan"]).includes(c.id);
-  let equipped=(p.equippedCube||"cyan")===c.id;
-  h+=`<div class="item"><h2 style="color:${c.color}">■ ${c.name}</h2><p>${c.cost} Coins</p>`;
-  if(equipped)h+="<button disabled>AKTIV</button>";
-  else if(owned)h+=`<button onclick="equip('${c.id}')">AUSRÜSTEN</button>`;
-  else h+=`<button onclick="buy('${c.id}')">KAUFEN</button>`;
-  h+="</div>";
- }
- h+=`<h2>CHEATS</h2><button onclick="buyCheat('ghost',500)">Ghost 500</button><button onclick="buyCheat('superjump',350)">Superjump 350</button><button onclick="buyCheat('slow',250)">Slow Motion 250</button><button onclick="mainMenu()">ZURÜCK</button>`;
- document.getElementById("card").innerHTML=h;
-}
-function buy(id){
- let p=getProfile(),c=cubes.find(x=>x.id===id);
- p.ownedCubes=p.ownedCubes||["cyan"];
- if(p.coins<c.cost){alert("Nicht genug Coins!");return;}
- p.coins-=c.cost;p.ownedCubes.push(id);p.equippedCube=id;
- saveProfile(p);coins();shop();
-}
-function equip(id){
- let p=getProfile();
- p.ownedCubes=p.ownedCubes||["cyan"];
- if(!p.ownedCubes.includes(id))return;
- p.equippedCube=id;saveProfile(p);shop();
-}
-function buyCheat(id,cost){
- let p=getProfile();
- if(p.coins<cost){alert("Nicht genug Coins!");return;}
- p.coins-=cost;saveProfile(p);cheats[id]=true;coins();shop();
+canvas.addEventListener("pointerdown",jump);
+
+function die(){
+ running=false;
+ dead=true;
+ document.getElementById("message").textContent=
+ "💥 Versuch es noch einmal! Du schaffst das!";
 }
 
-/* Neon Hintergrund */
+function win(){
+ running=false;
+ won=true;
+ coins+=600;
+ save();
+ document.getElementById("message").textContent=
+ "🎉 Level "+level+" geschafft! +600 Coins!";
+ updateStats();
+}
+
+function nextLevel(){
+ if(level<20)level++;
+ startGame();
+}
+
 function drawBackground(){
- let hue=(game.time*.035)%360;
- let bg=ctx.createLinearGradient(0,0,W,H);
- bg.addColorStop(0,`hsl(${hue},90%,9%)`);
- bg.addColorStop(.5,`hsl(${(hue+110)%360},90%,13%)`);
- bg.addColorStop(1,`hsl(${(hue+220)%360},90%,8%)`);
- ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ let gradient=ctx.createLinearGradient(0,0,0,420);
+ gradient.addColorStop(0,"#10062f");
+ gradient.addColorStop(1,"#070019");
+ ctx.fillStyle=gradient;
+ ctx.fillRect(0,0,900,420);
 
- for(let i=0;i<100;i++){
-  let x=(i*173-game.dist*.12)%W;if(x<0)x+=W;
-  let y=(i*83)%H;
-  ctx.fillStyle=neon[i%neon.length]+"99";
+ for(let i=0;i<50;i++){
+  let x=(i*173-camera*.15)%900;
+  if(x<0)x+=900;
+  let y=(i*79)%300;
+  ctx.fillStyle="rgba(0,230,255,.5)";
   ctx.fillRect(x,y,2,2);
  }
 
- ctx.globalAlpha=.15;
- for(let i=0;i<8;i++){
-  ctx.fillStyle=neon[(i+Math.floor(game.time/300))%neon.length];
-  ctx.beginPath();
-  ctx.arc((i*220+game.time*.04)%W,H*.4,100+i*25,0,Math.PI*2);
-  ctx.fill();
- }
- ctx.globalAlpha=1;
+ ctx.fillStyle="#17113c";
+ ctx.fillRect(0,floor,900,80);
+
+ ctx.strokeStyle="#00eaff";
+ ctx.lineWidth=4;
+ ctx.shadowBlur=15;
+ ctx.shadowColor="#00eaff";
+ ctx.beginPath();
+ ctx.moveTo(0,floor);
+ ctx.lineTo(900,floor);
+ ctx.stroke();
+ ctx.shadowBlur=0;
 }
+
+function drawObstacle(o){
+ let x=o.x-camera;
+
+ if(x<-100||x>1000)return;
+
+ if(o.type==="spike"){
+  ctx.fillStyle="#ff2878";
+  ctx.shadowBlur=15;
+  ctx.shadowColor="#ff2878";
+  ctx.beginPath();
+  ctx.moveTo(x,floor);
+  ctx.lineTo(x+o.w/2,floor-o.h);
+  ctx.lineTo(x+o.w,floor);
+  ctx.closePath();
+  ctx.fill();
+  ctx.shadowBlur=0;
+ }
+ else if(o.type==="block"){
+  ctx.fillStyle="#8b35ff";
+  ctx.shadowBlur=12;
+  ctx.shadowColor="#8b35ff";
+  ctx.fillRect(x,o.y,o.w,o.h);
+  ctx.strokeStyle="#d8aaff";
+  ctx.strokeRect(x,o.y,o.w,o.h);
+  ctx.shadowBlur=0;
+ }
+ else if(o.type==="stair"){
+  ctx.fillStyle="#00baff";
+  ctx.fillRect(x,o.y,o.w,o.h);
+  ctx.strokeStyle="#a5f4ff";
+  ctx.strokeRect(x,o.y,o.w,o.h);
+ }
+}
+
+function drawPlayer(){
+ ctx.save();
+ ctx.translate(player.x+player.w/2,player.y+player.h/2);
+ ctx.rotate(player.rotation);
+
+ let skin=skins[profile.skin]||skins[0];
+
+ ctx.fillStyle=skin.color;
+ ctx.shadowBlur=20;
+ ctx.shadowColor=skin.color;
+ ctx.fillRect(-18,-18,36,36);
+
+ ctx.shadowBlur=0;
+ ctx.strokeStyle="white";
+ ctx.lineWidth=3;
+ ctx.strokeRect(-18,-18,36,36);
+
+ ctx.fillStyle="#111";
+ ctx.fillRect(-10,-7,7,7);
+ ctx.fillRect(5,-7,7,7);
+ ctx.restore();
+}
+
+function update(){
+ if(!running)return;
+
+ distance+=speed;
+ camera=distance;
+
+ if(level<=1)speed=3;
+ else if(level<=3)speed=3.2;
+ else if(level<=5)speed=3.5;
+ else speed=Math.min(5,3.5+level*.08);
+
+ player.vy+=gravity;
+ player.y+=player.vy;
+ player.grounded=false;
+
+ let previousBottom=player.y+player.h-player.vy;
+
+ // Normale Boden-Kollision
+ if(player.y+player.h>=floor){
+  player.y=floor-player.h;
+  player.vy=0;
+  player.grounded=true;
+ }
+
+ // Block- und Treppenkollision:
+ // Treppen sind sichere Plattformen und lösen nie Schaden aus.
+ for(let o of obstacles){
+  let ox=o.x-camera+player.x;
+
+  if(player.x+player.w>ox &&
+     player.x<ox+o.w){
+
+   let oldBottom=previousBottom;
+   let newBottom=player.y+player.h;
+
+   // Nur von oben auf Plattformen landen.
+   if((o.type==="block"||o.type==="stair") &&
+      player.vy>=0 &&
+      oldBottom<=o.y+8 &&
+      newBottom>=o.y &&
+      player.y<o.y){
+
+    player.y=o.y-player.h;
+    player.vy=0;
+    player.grounded=true;
+   }
+
+   // Gefährlich sind ausschließlich echte Spikes.
+   if(o.type==="spike"){
+    let hitX=player.x+player.w-7>ox &&
+             player.x+7<ox+o.w;
+    let hitY=player.y+player.h-5>o.y;
+
+    if(hitX&&hitY){
+     die();
+     return;
+    }
+   }
+  }
+ }
+
+ if(player.grounded){
+  player.rotation=Math.round(player.rotation/(Math.PI/2))*(Math.PI/2);
+ }
+ else{
+  player.rotation+=0.08;
+ }
+
+ if(distance>=levelLength()){
+  win();
+ }
+
+ updateStats();
+}
+
 function draw(){
- ctx.setTransform(DPR,0,0,DPR,0,0);
  drawBackground();
 
- let f=floor();
- ctx.fillStyle="#090b24";ctx.fillRect(0,f,W,H-f);
- ctx.strokeStyle=neon[Math.floor(game.time/150)%neon.length];
- ctx.lineWidth=4;ctx.shadowBlur=20;ctx.shadowColor=ctx.strokeStyle;
- ctx.beginPath();ctx.moveTo(0,f);ctx.lineTo(W,f);ctx.stroke();ctx.shadowBlur=0;
+ for(let o of obstacles)drawObstacle(o);
 
- for(let o of game.objects){
-  let x=o.x-game.dist+130;
-  if(x<-200||x>W+100)continue;
-  ctx.save();
-  let col=neon[Math.floor((game.time+x)/150)%neon.length];
-  ctx.shadowBlur=18;ctx.shadowColor=col;
+ drawPlayer();
 
-  if(o.type==="spike"){
-   ctx.fillStyle=col;
-   for(let i=0;i<o.n;i++){
-    ctx.beginPath();ctx.moveTo(x+i*30,f);ctx.lineTo(x+i*30+15,f-35);ctx.lineTo(x+i*30+30,f);ctx.closePath();ctx.fill();
+ ctx.fillStyle="white";
+ ctx.font="20px Arial";
+ ctx.fillText("LEVEL "+level,25,35);
+
+ ctx.fillStyle="#00eaff";
+ ctx.fillRect(25,50,Math.min(850,distance/levelLength()*850),6);
+}
+
+function loop(){
+ update();
+ draw();
+ requestAnimationFrame(loop);
+}
+
+function renderShop(){
+ const container=document.getElementById("skins");
+ container.innerHTML="";
+
+ skins.forEach((skin,i)=>{
+  let div=document.createElement("div");
+  div.className="skin";
+
+  let owned=profile.owned.includes(i);
+  let selected=profile.skin===i;
+
+  div.innerHTML=
+   '<div style="width:35px;height:35px;background:'+skin.color+
+   ';margin:auto;border:2px solid white;border-radius:6px"></div>'+
+   '<p>'+skin.name+'</p>'+
+   '<p>'+skin.price+' Coins</p>'+
+   '<button>'+(selected?"Ausgewählt":owned?"Benutzen":"Kaufen")+'</button>';
+
+  div.querySelector("button").onclick=()=>{
+   if(owned){
+    profile.skin=i;
+    save();
+    renderShop();
    }
-  }
-  if(o.type==="block"){
-   ctx.fillStyle="#151c45";ctx.fillRect(x,o.y,o.w,o.h);
-   ctx.strokeStyle=col;ctx.lineWidth=3;ctx.strokeRect(x,o.y,o.w,o.h);
-  }
-  if(o.type==="stair"){
-   ctx.fillStyle="#152050";ctx.fillRect(x,o.y,o.w,o.h);
-   ctx.strokeStyle=col;ctx.lineWidth=3;ctx.strokeRect(x,o.y,o.w,o.h);
-   ctx.fillStyle=col+"44";ctx.fillRect(x+4,o.y+4,o.w-8,5);
-  }
-  if(o.type==="pit"){
-   ctx.fillStyle="#000";ctx.fillRect(x,f,o.w,100);
-   ctx.fillStyle="#ff3300";ctx.fillRect(x,f,o.w,4);
-  }
-  if(o.type==="saw"){
-   ctx.translate(x,o.y);ctx.rotate(game.time*.004);
-   ctx.fillStyle=col;ctx.beginPath();
-   for(let i=0;i<16;i++){let a=i*Math.PI/8,r=i%2?o.r*.65:o.r;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);}
-   ctx.closePath();ctx.fill();
-   ctx.fillStyle="#111";ctx.beginPath();ctx.arc(0,0,o.r*.4,0,Math.PI*2);ctx.fill();
-  }
-  if(o.type==="portal"){
-   ctx.strokeStyle=o.mode==="ship"?"#00eaff":"#ff00dd";ctx.lineWidth=7;
-   ctx.beginPath();ctx.ellipse(x,f-70,25,55,0,0,Math.PI*2);ctx.stroke();
-  }
-  if(o.type==="coin"){
-   ctx.fillStyle="#ffff00";ctx.beginPath();ctx.arc(x,o.y,12,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle="#aa6600";ctx.font="bold 14px Arial";ctx.fillText("C",x-5,o.y+5);
-  }
-  if(o.type==="pad"){
-   ctx.fillStyle="#aaff00";ctx.fillRect(x,f-12,45,12);
-  }
-  if(o.type==="ring"){
-   ctx.strokeStyle="#ffff00";ctx.lineWidth=6;ctx.beginPath();ctx.arc(x,o.y,18,0,Math.PI*2);ctx.stroke();
-  }
-  if(o.type==="laser"){
-   ctx.fillStyle="#ff0033";ctx.fillRect(x,o.y,o.w,8);
-  }
-  if(o.type==="finish"){
-   ctx.fillStyle="#fff";ctx.fillRect(x,f-180,8,180);
-   for(let i=0;i<8;i++){ctx.fillStyle=i%2?"#000":"#fff";ctx.fillRect(x+8,f-180+i*12,60,12);}
-   ctx.fillStyle="#00ff99";ctx.font="bold 22px Arial";ctx.fillText("FINISH",x,f-200);
-  }
-  ctx.restore();
- }
-
- let p=game.player;
- ctx.save();ctx.translate(p.x+p.w/2,p.y+p.h/2);ctx.rotate(p.rot);
- if(game.ship){
-  ctx.fillStyle="#00eaff";ctx.shadowColor="#00eaff";ctx.shadowBlur=20;
-  ctx.beginPath();ctx.moveTo(-25,0);ctx.lineTo(-8,-15);ctx.lineTo(25,0);ctx.lineTo(-8,15);ctx.closePath();ctx.fill();
- }else{
-  let c=cube().color;
-  if(cube().id==="rainbow")c=neon[Math.floor(game.time/150)%neon.length];
-  ctx.fillStyle=c;ctx.shadowColor=c;ctx.shadowBlur=20;
-  ctx.fillRect(-19,-19,38,38);
-  ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.strokeRect(-19,-19,38,38);
-  ctx.fillStyle="#fff";ctx.fillRect(-10,-8,7,7);ctx.fillRect(5,-8,7,7);
- }
- ctx.restore();
-
- for(let q of game.particles){
-  ctx.globalAlpha=Math.max(0,q.life/30);ctx.fillStyle=q.c;ctx.fillRect(q.x,q.y,5,5);
- }
- ctx.globalAlpha=1;
-}
-
-function update(dt){
- if(!game.running||game.paused)return;
- let p=game.player,d=dt/16.67;
- game.dist+=game.speed*(cheats.slow?.65:1)*d;
- game.time+=dt;
- game.progress=Math.min(1,game.dist/game.length);
-
- if(game.ship){
-  if(holding)p.vy-=.7*d;
-  else p.vy+=.45*d;
-  p.vy*=.96;p.y+=p.vy*d;
-  p.y=Math.max(ceil(),Math.min(floor()-50,p.y));
- }else{
-  p.vy+=.65*d;p.y+=p.vy*d;
-  if(p.y+p.h>=floor()){p.y=floor()-p.h;p.vy=0;p.ground=true;}
- }
-
- p.rot=p.ground?0:p.rot+.12*d;
-
- for(let o of game.objects){
-  let x=o.x-game.dist+130;
-  if(x<-200||x>W+100)continue;
-
-  if(o.type==="portal"&&Math.abs(x-p.x)<30&&!o.used){
-   o.used=true;game.ship=o.mode==="ship";
-   document.getElementById("fly").style.display=game.ship?"block":"none";
-  }
-
-  if(o.type==="coin"&&!o.used&&Math.abs(x-p.x)<35&&Math.abs(o.y-p.y)<50){
-   o.used=true;let prof=getProfile();prof.coins=(prof.coins||0)+10;saveProfile(prof);coins();
-   burst(x,o.y,"#ffff00");
-  }
-
-  if(cheats.ghost)continue;
-
-  if(o.type==="spike"&&hit(p,{x,y:floor()-35,w:o.n*30,h:35}))crash();
-
-  if(o.type==="block"&&hit(p,{x,y:o.y,w:o.w,h:o.h})){
-   let previous=p.y+p.h-p.vy*d;
-   if(p.vy>=0&&previous<=o.y+12){p.y=o.y-p.h;p.vy=0;p.ground=true;}
-   else crash();
-  }
-
-  /* Treppen sind immer sichere Plattformen.
-     Kontakt mit Treppen verursacht keinen Schaden. */
-  if(o.type==="stair"&&hit(p,{x,y:o.y,w:o.w,h:o.h})){
-   let previous=p.y+p.h-p.vy*d;
-   if(p.vy>=0&&previous<=o.y+14){
-    p.y=o.y-p.h;p.vy=0;p.ground=true;
+   else if(coins>=skin.price){
+    coins-=skin.price;
+    profile.owned.push(i);
+    profile.skin=i;
+    save();
+    renderShop();
+    updateStats();
    }
-  }
+   else{
+    document.getElementById("message").textContent=
+     "Du brauchst noch mehr Coins!";
+   }
+  };
 
-  if(o.type==="pit"&&x<p.x+p.w&&x+o.w>p.x&&!game.ship&&p.y+p.h>=floor()-5)crash();
-
-  if(o.type==="saw"){
-   let dx=p.x+p.w/2-x,dy=p.y+p.h/2-o.y;
-   if(Math.hypot(dx,dy)<o.r+18)crash();
-  }
-
-  if(o.type==="pad"&&Math.abs(x-p.x)<35&&p.ground&&!o.used){
-   o.used=true;p.vy=-16;p.ground=false;
-  }
-
-  if(o.type==="ring"&&Math.abs(x-p.x)<35&&Math.abs(o.y-p.y)<60&&!o.used){
-   if(holding||p.vy>0){o.used=true;p.vy=-15;}
-  }
-
-  if(o.type==="laser"&&hit(p,{x,y:o.y,w:o.w,h:8}))crash();
- }
-
- if(p.y>H+100)crash();
- if(game.dist>=game.length)complete();
-
- document.getElementById("bar").style.width=(game.progress*100)+"%";
- document.getElementById("levelText").textContent="LEVEL "+game.level+" · "+Math.floor(game.progress*100)+"%";
-
- for(let q of game.particles){q.x+=q.vx*d;q.y+=q.vy*d;q.life-=d;}
- game.particles=game.particles.filter(q=>q.life>0);
+  container.appendChild(div);
+ });
 }
 
-function loop(now){
- if(!game.running||game.paused)return;
- let dt=Math.min(35,now-game.last||16.67);
- game.last=now;update(dt);draw();
- if(game.running)requestAnimationFrame(loop);
-}
-coins();
+renderShop();
+updateStats();
+buildLevel();
+draw();
+loop();
 </script>
+
 </body>
 </html>
