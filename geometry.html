@@ -2,921 +2,337 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
-<title>Alpi Geometry Dash | Endless</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ALPI GEOMETRY DASH</title>
 <style>
 *{box-sizing:border-box}
-html,body{
- margin:0;width:100%;height:100%;overflow:hidden;
- background:#050817;color:white;font-family:Arial,sans-serif;
- user-select:none;touch-action:manipulation
-}
-body{display:flex;flex-direction:column}
-header{
- height:58px;flex-shrink:0;display:flex;align-items:center;
- justify-content:space-between;padding:0 15px;
- background:linear-gradient(90deg,#09142e,#17113d,#09142e);
- border-bottom:2px solid #00eaff;box-shadow:0 0 25px #00eaff44
-}
-.logo{font-size:clamp(14px,3vw,22px);font-weight:900;color:#00eaff;text-shadow:0 0 12px #00eaff}
-.coins{color:#ffd700;font-weight:bold;font-size:14px}
-#levelInfo{
- height:36px;flex-shrink:0;display:flex;justify-content:center;
- align-items:center;gap:15px;font-weight:900;font-size:14px;background:#080d24
-}
-#levelLabel{color:#00eaff}
-#speedLabel{color:#ff4dca}
-#modeLabel{color:#a5ff00}
-#game{display:block;width:100%;flex:1;min-height:0;background:#080d24}
-#controls{
- position:fixed;bottom:12px;left:0;right:0;display:flex;
- justify-content:center;gap:12px;z-index:3;pointer-events:none
-}
-button{
- border:1px solid #00eaff;border-radius:14px;padding:13px 22px;
- background:linear-gradient(135deg,#00d9ff,#007bff);
- color:#031020;font-weight:900;font-size:15px;
- box-shadow:0 0 18px #00d9ff66;cursor:pointer;pointer-events:auto
-}
-button:active{transform:scale(.94)}
-#restartBtn{background:linear-gradient(135deg,#ff4dca,#8b35ff);border-color:#ff4dca;color:white}
-#overlay{
- position:fixed;inset:0;z-index:10;display:flex;
- align-items:center;justify-content:center;padding:20px;
- background:rgba(3,5,20,.87);backdrop-filter:blur(8px)
-}
-.hidden{display:none!important}
-.box{
- width:100%;max-width:430px;max-height:90vh;overflow:auto;
- padding:28px 22px;border:2px solid #00eaff;border-radius:24px;
- background:linear-gradient(145deg,#111b43,#080b20);
- box-shadow:0 0 40px #00eaff44;text-align:center
-}
-h1{color:#00eaff;text-shadow:0 0 15px #00eaff77;font-size:clamp(24px,6vw,35px)}
-h2{color:#ffd700}
-p{line-height:1.6;color:#c8d8ff}
-.small{font-size:12px;color:#91a5d4}
-#progressOuter{
- position:fixed;top:98px;left:15px;right:15px;height:7px;
- border-radius:20px;background:#202b4d;overflow:hidden;z-index:2;pointer-events:none
-}
-#progress{
- height:100%;width:0%;
- background:linear-gradient(90deg,#00eaff,#8b5cff,#ff4dca);
- box-shadow:0 0 15px #00eaff;border-radius:20px
-}
-@media(max-height:500px){
- header{height:42px}#levelInfo{height:27px}
- button{padding:9px 16px}#progressOuter{top:73px}
-}
+body{margin:0;background:#050716;color:white;font-family:Arial;overflow:hidden;touch-action:none}
+canvas{display:block;width:100vw;height:100dvh;background:#080b20}
+#hud{position:fixed;top:10px;left:0;right:0;text-align:center;pointer-events:none}
+#title{font-weight:bold;font-size:20px;color:#67eaff;text-shadow:0 0 15px #00aaff}
+#progressBox{width:min(70%,450px);height:13px;border:1px solid #65eaff;background:#10182c;margin:10px auto;border-radius:20px;overflow:hidden}
+#progress{height:100%;width:0;background:linear-gradient(90deg,#00aaff,#65fff0)}
+#stats{font-size:13px;color:#d4e8ff}
+#menu{position:fixed;inset:0;background:#050716dd;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+#panel{max-width:450px;background:linear-gradient(145deg,#172e58,#090d20);border:1px solid #45caff;border-radius:22px;padding:25px;box-shadow:0 0 35px #007bff44}
+h1{color:#67eaff;text-shadow:0 0 20px #00aaff}
+button{border:1px solid #65eaff;background:linear-gradient(135deg,#087ee8,#1248a0);color:white;font-weight:bold;border-radius:12px;padding:14px 22px;font-size:16px}
+#start{margin-top:15px;width:100%}
+#touchControls{position:fixed;bottom:18px;left:0;right:0;display:none;justify-content:space-between;align-items:flex-end;padding:0 18px;pointer-events:none}
+.touchBtn{pointer-events:auto;width:90px;height:80px;border-radius:20px;background:#087ee8cc;border:2px solid #8ceaff;box-shadow:0 0 18px #00aaff66;font-size:24px;user-select:none;-webkit-user-select:none;touch-action:none}
+.flyButtons{display:flex;flex-direction:column;gap:12px}
+.flyBtn{width:85px;height:72px;background:#7a2be0cc;border-color:#d6a5ff}
+#jumpBtn{background:#087ee8cc}
+#message{font-size:15px;color:#cce9ff;line-height:1.6}
+@media(max-width:800px){#touchControls{display:flex}#title{font-size:17px}}
 </style>
 </head>
-
 <body>
-
-<header>
- <div class="logo">⚡ ALPI GEOMETRY DASH</div>
- <div class="coins" id="coins">🪙 0 Coins</div>
-</header>
-
-<div id="levelInfo">
- <span id="levelLabel">LEVEL 1</span>
- <span id="speedLabel">SPEED 1.0x</span>
- <span id="modeLabel">CUBE</span>
- <span id="recordLabel">BEST 1</span>
-</div>
-
-<div id="progressOuter"><div id="progress"></div></div>
 
 <canvas id="game"></canvas>
 
-<div id="controls">
- <button id="jumpBtn">SPRINGEN ⬆</button>
- <button id="restartBtn">NEUSTART ↻</button>
+<div id="hud">
+ <div id="title">⚡ ALPI GEOMETRY DASH ⚡</div>
+ <div id="progressBox"><div id="progress"></div></div>
+ <div id="stats">Level 1 • 0%</div>
 </div>
 
-<div id="overlay">
- <div class="box" id="overlayBox">
+<div id="touchControls">
+ <button class="touchBtn" id="jumpBtn">⬆<br><small>SPRINGEN</small></button>
+ <div class="flyButtons">
+  <button class="touchBtn flyBtn" id="flyUp">⬆<br><small>HOCH</small></button>
+  <button class="touchBtn flyBtn" id="flyDown">⬇<br><small>RUNTER</small></button>
+ </div>
+</div>
+
+<div id="menu">
+ <div id="panel">
   <h1>⚡ ALPI GEOMETRY DASH</h1>
-  <h2>ENDLESS NEON</h2>
-  <p>Springe, fliege und meistere unendlich viele Level!</p>
-  <p>
-   🚀 Immer längere Level<br>
-   ✈️ Flugportale und Flugmodus<br>
-   🪜 Treppen und Plattformen<br>
-   🌈 Neue Neon-Welten<br>
-   🪙 400 Coins pro erstmals geschafft em Level
-  </p>
-  <button id="startBtn">SPIEL STARTEN</button>
-  <p class="small">Würfel: Springen | Flugzeug: Halten = hoch, loslassen = runter</p>
+  <p id="message">Springe über Hindernisse, fliege durch Portale und schaffe immer schwierigere Level!</p>
+  <p>🟦 Cube: Springen<br>🚀 Flugmodus: HOCH und RUNTER gedrückt halten</p>
+  <button id="start">SPIEL STARTEN</button>
  </div>
 </div>
 
 <script>
-"use strict";
-
-const PROFILE_KEY="alpiProfileV1";
-const COMPLETED_KEY="alpiGeometryCompletedV1";
-const RECORD_KEY="alpiGeometryRecordV1";
-
-const coinsDisplay=document.getElementById("coins");
-const levelLabel=document.getElementById("levelLabel");
-const speedLabel=document.getElementById("speedLabel");
-const modeLabel=document.getElementById("modeLabel");
-const recordLabel=document.getElementById("recordLabel");
-const progressBar=document.getElementById("progress");
-const overlay=document.getElementById("overlay");
-const overlayBox=document.getElementById("overlayBox");
-
-function getProfile(){
- try{return JSON.parse(localStorage.getItem(PROFILE_KEY))||{coins:0};}
- catch(e){return {coins:0};}
-}
-
-function showCoins(){
- const p=getProfile();
- coinsDisplay.textContent="🪙 "+(Number(p.coins)||0).toLocaleString("de-DE");
-}
-
-function getCompleted(){
- try{return JSON.parse(localStorage.getItem(COMPLETED_KEY))||[];}
- catch(e){return [];}
-}
-
-function awardLevel(l){
- const completed=getCompleted();
- if(completed.includes(l))return false;
-
- completed.push(l);
- localStorage.setItem(COMPLETED_KEY,JSON.stringify(completed));
-
- const p=getProfile();
- p.coins=(Number(p.coins)||0)+400;
- localStorage.setItem(PROFILE_KEY,JSON.stringify(p));
- showCoins();
- return true;
-}
-
-function getRecord(){
- return Number(localStorage.getItem(RECORD_KEY))||1;
-}
-
-function setRecord(v){
- if(v>getRecord())localStorage.setItem(RECORD_KEY,String(v));
-}
-
 const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d",{alpha:false});
+const ctx=canvas.getContext("2d");
+const menu=document.getElementById("menu");
+const message=document.getElementById("message");
+const startBtn=document.getElementById("start");
+const progressBar=document.getElementById("progress");
+const stats=document.getElementById("stats");
 
-let W=900,H=500,floorY=420,dpr=1;
-
-let level=1,running=false,finished=false,dead=false;
-let distance=0,levelLength=6000,speed=420,lastTime=0;
-let obstacles=[],stairs=[],portals=[],particles=[],stars=[],buildings=[];
-let progress=0,flight=false,flightHeld=false;
-
-let theme={a:"#00eaff",b:"#7657ff",c:"#ff4dca",bg:"#07152e"};
-
-let player={
- x:145,y:0,size:38,vy:0,grounded:true,rotation:0
-};
-
+let W=0,H=0,ground=0;
 function resize(){
- const rect=canvas.getBoundingClientRect();
- dpr=Math.min(window.devicePixelRatio||1,2);
- W=Math.max(320,rect.width);
- H=Math.max(260,rect.height);
- canvas.width=Math.floor(W*dpr);
- canvas.height=Math.floor(H*dpr);
- ctx.setTransform(dpr,0,0,dpr,0,0);
- floorY=H-75;
- if(player.grounded&&!flight)player.y=floorY-player.size;
+ W=canvas.width=innerWidth*devicePixelRatio;
+ H=canvas.height=innerHeight*devicePixelRatio;
+ canvas.style.width=innerWidth+"px";
+ canvas.style.height=innerHeight+"px";
+ ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+ W=innerWidth;H=innerHeight;
+ ground=H-105;
 }
-window.addEventListener("resize",resize);
+addEventListener("resize",resize);
+resize();
 
-function randomGenerator(seed){
- let s=seed>>>0;
- return function(){
-  s=(s+0x6D2B79F5)>>>0;
-  let t=s;
-  t=Math.imul(t^(t>>>15),t|1);
-  t^=t+Math.imul(t^(t>>>7),t|61);
-  return ((t^(t>>>14))>>>0)/4294967296;
- };
-}
+let running=false,dead=false,flight=false;
+let level=1,progress=0,coins=0;
+let speed=6,world=0,levelLength=6500;
+let cube={x:120,y:0,size:34,vy:0,rotation:0,onGround:false};
+let obstacles=[],portals=[],particles=[];
+let jumpHeld=false,flyUpHeld=false,flyDownHeld=false;
+let lastTime=0;
 
-const palettes=[
- {a:"#00eaff",b:"#7657ff",c:"#ff4dca",bg:"#07152e"},
- {a:"#ff4dca",b:"#ff8a36",c:"#ffe600",bg:"#210c28"},
- {a:"#5dff9d",b:"#00eaff",c:"#a5ff00",bg:"#071d27"},
- {a:"#b46cff",b:"#ff4dca",c:"#00eaff",bg:"#170a30"},
- {a:"#ffe600",b:"#ff6a00",c:"#ff4dca",bg:"#21120a"},
- {a:"#ffffff",b:"#00eaff",c:"#7657ff",bg:"#101d3c"},
- {a:"#ff5555",b:"#ffcc00",c:"#ff4dca",bg:"#220b20"},
- {a:"#00ffc8",b:"#00aaff",c:"#8b5cff",bg:"#061b30"}
-];
-
-function addSpike(x,h=42){
- obstacles.push({type:"spike",x,w:42,h});
-}
-
-function addBlock(x,w,h){
- obstacles.push({type:"block",x,w,h});
-}
-
-function addStairs(x,count,rise=22){
- // Treppen sind sichere Plattformen und keine Schadenshindernisse.
- for(let i=0;i<count;i++){
-  stairs.push({
-   x:x+i*48,
-   w:50,
-   h:(i+1)*rise
-  });
- }
-}
-
-function addPortal(x,type){
- portals.push({x,type,w:65,h:150,used:false});
-}
-
-function createLevel(){
- distance=0;progress=0;
- obstacles=[];stairs=[];portals=[];particles=[];stars=[];buildings=[];
- flight=false;flightHeld=false;
-
- const rng=randomGenerator(level*982451653);
- theme=palettes[(level-1)%palettes.length];
-
- // Jedes Level wird deutlich länger.
- levelLength=6000+level*450;
-
- // Geschwindigkeit steigt mit jedem Level.
- speed=420+Math.min(level*24,480);
-
- // Erstes Flugportal ungefähr im ersten Drittel.
- addPortal(1700,"plane");
-
- // Rückkehr zum Würfel später im Level.
- addPortal(3900,"cube");
-
- let x=600;
- const difficulty=Math.min(level,30);
-
+function makeLevel(){
+ obstacles=[];portals=[];
+ levelLength=6500+level*500;
+ let x=500;
  while(x<levelLength-300){
-  const pattern=rng();
-  const spacing=350-Math.min(difficulty*3,90);
-
-  if(pattern<.17){
-   addSpike(x,45);
-   x+=spacing;
-  }else if(pattern<.34){
-   addSpike(x,42);
-   addSpike(x+46,42);
-   x+=spacing+35;
-  }else if(pattern<.48){
-   addSpike(x,38);
-   addSpike(x+43,38);
-   addSpike(x+86,38);
-   x+=spacing+75;
-  }else if(pattern<.63){
-   addSpike(x,42);
-   addBlock(x+95,50,54);
-   x+=spacing+100;
-  }else if(pattern<.78){
-   addSpike(x,40);
-   addSpike(x+55,58);
-   x+=spacing+60;
+  let r=Math.random();
+  if(r<.5){
+   obstacles.push({x,type:"spike",count:1+Math.floor(Math.random()*3)});
+  }else if(r<.75){
+   obstacles.push({x,type:"block",h:40+Math.random()*65});
   }else{
-   addBlock(x,48,48);
-   addSpike(x+100,40);
-   addSpike(x+145,40);
-   x+=spacing+120;
+   obstacles.push({x,type:"stairs",count:2+Math.floor(Math.random()*4)});
   }
-
-  if(difficulty>6&&rng()<.25)x+=90;
-  x+=80+rng()*110;
+  x+=280+Math.random()*280;
  }
-
- // Treppen kommen regelmäßig vor und verursachen keinen Schaden.
- addStairs(1000,5,18);
- addStairs(2900,6,20);
- addStairs(4700,5,22);
- addStairs(5600,7,18);
-
- for(let i=0;i<100;i++){
-  stars.push({
-   x:rng()*levelLength,
-   y:rng()*(floorY-60),
-   r:1+rng()*2,
-   alpha:.2+rng()*.7
-  });
- }
-
- for(let i=0;i<35;i++){
-  buildings.push({
-   x:i*180+rng()*70,
-   w:60+rng()*90,
-   h:60+rng()*230
-  });
- }
-
- player.x=Math.min(145,W*.20);
- player.y=floorY-player.size;
- player.vy=0;
- player.grounded=true;
- player.rotation=0;
-
- running=true;finished=false;dead=false;
- levelLabel.textContent="LEVEL "+level;
- speedLabel.textContent="SPEED "+(speed/420).toFixed(1)+"x";
- modeLabel.textContent="CUBE";
- recordLabel.textContent="BEST "+getRecord();
- overlay.classList.add("hidden");
+ portals.push({x:1300,type:"fly"});
+ portals.push({x:3400,type:"cube"});
+ portals.push({x:4500,type:"fly"});
+ portals.push({x:levelLength-900,type:"cube"});
 }
 
-function jump(){
- if(!running||dead||finished)return;
- if(flight){
-  flightHeld=true;
-  return;
- }
- if(player.grounded){
-  player.vy=-760;
-  player.grounded=false;
-  createParticles(player.x+player.size/2,floorY,theme.a,8);
- }
+function reset(){
+ world=0;progress=0;dead=false;flight=false;
+ cube.y=ground-cube.size;cube.vy=0;cube.rotation=0;
+ cube.onGround=true;
+ makeLevel();
 }
 
-function releaseJump(){
- flightHeld=false;
-}
-
-document.getElementById("jumpBtn").addEventListener("pointerdown",e=>{
- e.preventDefault();
- jump();
-});
-
-document.getElementById("jumpBtn").addEventListener("pointerup",releaseJump);
-document.getElementById("jumpBtn").addEventListener("pointercancel",releaseJump);
-document.getElementById("jumpBtn").addEventListener("pointerleave",releaseJump);
-
-canvas.addEventListener("pointerdown",()=>{
- if(running){
-  if(flight)flightHeld=true;
-  else jump();
- }
-});
-canvas.addEventListener("pointerup",releaseJump);
-canvas.addEventListener("pointercancel",releaseJump);
-
-window.addEventListener("keydown",e=>{
- const t=e.target;
- if(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||
- t.tagName==="SELECT"||t.isContentEditable)return;
-
- if(e.code==="Space"||e.code==="ArrowUp"||e.code==="KeyW"){
-  e.preventDefault();
-  if(flight)flightHeld=true;
-  else jump();
- }
-});
-
-window.addEventListener("keyup",e=>{
- if(e.code==="Space"||e.code==="ArrowUp"||e.code==="KeyW"){
-  releaseJump();
- }
-});
-
-document.getElementById("startBtn").onclick=()=>{
- level=1;createLevel();
-};
-
-document.getElementById("restartBtn").onclick=()=>{
- createLevel();
-};
-
-function createParticles(x,y,color,count){
- for(let i=0;i<count;i++){
-  particles.push({
-   x,y,
-   vx:(Math.random()-.5)*250,
-   vy:(Math.random()-.7)*250,
-   life:.3+Math.random()*.5,
-   maxLife:.8,
-   size:2+Math.random()*5,
-   color
-  });
- }
-}
-
-function updateParticles(dt){
- for(let i=particles.length-1;i>=0;i--){
-  const p=particles[i];
-  p.x+=p.vx*dt;
-  p.y+=p.vy*dt;
-  p.vy+=500*dt;
-  p.life-=dt;
-  if(p.life<=0)particles.splice(i,1);
- }
-}
-
-function drawParticles(){
- for(const p of particles){
-  ctx.globalAlpha=Math.max(0,p.life/p.maxLife);
-  ctx.fillStyle=p.color;
-  ctx.shadowColor=p.color;
-  ctx.shadowBlur=12;
-  ctx.fillRect(p.x,p.y,p.size,p.size);
- }
- ctx.globalAlpha=1;
- ctx.shadowBlur=0;
-}
-
-function drawBackground(){
- const g=ctx.createLinearGradient(0,0,0,H);
- g.addColorStop(0,theme.bg);
- g.addColorStop(.65,"#101a3c");
- g.addColorStop(1,"#070b1b");
- ctx.fillStyle=g;
- ctx.fillRect(0,0,W,H);
-
- const glow=ctx.createRadialGradient(W*.72,H*.3,20,W*.72,H*.3,H*.7);
- glow.addColorStop(0,theme.b+"33");
- glow.addColorStop(1,"transparent");
- ctx.fillStyle=glow;
- ctx.fillRect(0,0,W,H);
-
- for(const s of stars){
-  const sx=s.x-distance*.12;
-  const screenX=(sx+levelLength)%levelLength;
-  if(screenX>W+50)continue;
-  ctx.globalAlpha=s.alpha;
-  ctx.fillStyle=theme.a;
-  ctx.fillRect(screenX,s.y,s.r,s.r);
- }
- ctx.globalAlpha=1;
-
- for(const b of buildings){
-  const sx=b.x-distance*.25;
-  if(sx<-200||sx>W+100)continue;
-  ctx.fillStyle="#101b3d";
-  ctx.fillRect(sx,floorY-b.h,b.w,b.h);
-  ctx.fillStyle=theme.b+"33";
-  for(let wy=floorY-b.h+12;wy<floorY-10;wy+=22){
-   for(let wx=sx+10;wx<sx+b.w-5;wx+=20){
-    ctx.fillRect(wx,wy,5,7);
-   }
-  }
- }
-
- ctx.strokeStyle=theme.a+"18";
- ctx.lineWidth=1;
- const grid=60;
- const offset=-(distance*.18)%grid;
-
- for(let x=offset;x<W;x+=grid){
-  ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,floorY);ctx.stroke();
- }
- for(let y=30;y<floorY;y+=grid){
-  ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();
- }
-}
-
-function drawFloor(){
- const g=ctx.createLinearGradient(0,floorY,0,H);
- g.addColorStop(0,"#12204a");
- g.addColorStop(1,"#050817");
- ctx.fillStyle=g;
- ctx.fillRect(0,floorY,W,H-floorY);
-
- ctx.save();
- ctx.shadowColor=theme.a;
- ctx.shadowBlur=20;
- ctx.strokeStyle=theme.a;
- ctx.lineWidth=4;
- ctx.beginPath();ctx.moveTo(0,floorY);ctx.lineTo(W,floorY);ctx.stroke();
- ctx.restore();
-
- for(let x=-(distance*.6)%100;x<W;x+=100){
-  ctx.fillStyle=theme.b+"66";
-  ctx.fillRect(x,floorY+12,45,3);
- }
-}
-
-function drawObstacles(){
- for(const o of obstacles){
-  const sx=o.x-distance+player.x;
-  if(sx<-100||sx>W+100)continue;
-  ctx.save();
-  ctx.shadowColor=theme.c;
-  ctx.shadowBlur=18;
-
-  if(o.type==="spike"){
-   const g=ctx.createLinearGradient(sx,floorY-o.h,sx+o.w,floorY);
-   g.addColorStop(0,theme.c);
-   g.addColorStop(1,theme.b);
-   ctx.fillStyle=g;
-   ctx.beginPath();
-   ctx.moveTo(sx,floorY);
-   ctx.lineTo(sx+o.w/2,floorY-o.h);
-   ctx.lineTo(sx+o.w,floorY);
-   ctx.closePath();
-   ctx.fill();
-   ctx.strokeStyle="#ffffff99";
-   ctx.lineWidth=2;
-   ctx.beginPath();
-   ctx.moveTo(sx+o.w/2,floorY-o.h+5);
-   ctx.lineTo(sx+o.w-5,floorY-4);
-   ctx.stroke();
-  }
-
-  if(o.type==="block"){
-   const g=ctx.createLinearGradient(sx,floorY-o.h,sx+o.w,floorY);
-   g.addColorStop(0,theme.b);
-   g.addColorStop(1,theme.c);
-   ctx.fillStyle=g;
-   ctx.fillRect(sx,floorY-o.h,o.w,o.h);
-   ctx.strokeStyle="#ffffffbb";
-   ctx.lineWidth=3;
-   ctx.strokeRect(sx+4,floorY-o.h+4,o.w-8,o.h-8);
-  }
-
-  ctx.restore();
- }
-}
-
-/* Treppen sind sichere, begehbare Stufen. */
-function drawStairs(){
- for(const st of stairs){
-  const sx=st.x-distance+player.x;
-  if(sx<-200||sx>W+200)continue;
-
-  ctx.save();
-  ctx.shadowColor=theme.a;
-  ctx.shadowBlur=12;
-
-  const g=ctx.createLinearGradient(sx,floorY-st.h,sx+st.w,floorY);
-  g.addColorStop(0,theme.a);
-  g.addColorStop(1,theme.b);
-
-  ctx.fillStyle=g;
-  ctx.fillRect(sx,floorY-st.h,st.w,st.h);
-
-  ctx.strokeStyle="#ffffffaa";
-  ctx.lineWidth=2;
-  ctx.strokeRect(sx+2,floorY-st.h+2,st.w-4,st.h-4);
-
-  ctx.restore();
- }
-}
-
-/* Flugportale */
-function drawPortals(){
- for(const p of portals){
-  const sx=p.x-distance+player.x;
-  if(sx<-100||sx>W+100)continue;
-
-  const color=p.type==="plane"?"#a5ff00":"#00eaff";
-
-  ctx.save();
-  ctx.shadowColor=color;
-  ctx.shadowBlur=25;
-  ctx.strokeStyle=color;
-  ctx.lineWidth=6;
-
-  ctx.beginPath();
-  ctx.ellipse(sx+32,floorY-75,25,72,0,0,Math.PI*2);
-  ctx.stroke();
-
-  ctx.strokeStyle="#ffffff";
-  ctx.lineWidth=2;
-  ctx.beginPath();
-  ctx.ellipse(sx+32,floorY-75,15,62,0,0,Math.PI*2);
-  ctx.stroke();
-
-  ctx.fillStyle=color;
-  ctx.font="bold 13px Arial";
-  ctx.textAlign="center";
-  ctx.fillText(p.type==="plane"?"✈":"CUBE",sx+32,floorY-165);
-
-  ctx.restore();
- }
-}
-
-function drawPlayer(){
- ctx.save();
-
- const cx=player.x+player.size/2;
- const cy=player.y+player.size/2;
-
- ctx.translate(cx,cy);
-
- if(!flight){
-  ctx.rotate(player.rotation);
-  const s=player.size;
-  ctx.shadowColor=theme.a;
-  ctx.shadowBlur=25;
-
-  const g=ctx.createLinearGradient(-s/2,-s/2,s/2,s/2);
-  g.addColorStop(0,"#ffffff");
-  g.addColorStop(.15,theme.a);
-  g.addColorStop(1,theme.b);
-
-  ctx.fillStyle=g;
-  ctx.fillRect(-s/2,-s/2,s,s);
-
-  ctx.shadowBlur=0;
-  ctx.strokeStyle="#ffffff";
-  ctx.lineWidth=3;
-  ctx.strokeRect(-s/2+2,-s/2+2,s-4,s-4);
-
-  ctx.fillStyle="#07152e";
-  ctx.fillRect(-s*.23,-s*.16,s*.16,s*.22);
-  ctx.fillRect(s*.07,-s*.16,s*.16,s*.22);
-
-  ctx.fillStyle="#ffffff";
-  ctx.fillRect(-s*.20,-s*.13,s*.05,s*.06);
-  ctx.fillRect(s*.10,-s*.13,s*.05,s*.06);
-
-  ctx.fillStyle="#07152e";
-  ctx.fillRect(-s*.16,s*.17,s*.32,s*.08);
- }else{
-  // Neon-Flugzeug
-  ctx.shadowColor="#a5ff00";
-  ctx.shadowBlur=25;
-
-  ctx.fillStyle="#a5ff00";
-  ctx.beginPath();
-  ctx.moveTo(-25,0);
-  ctx.lineTo(22,-8);
-  ctx.lineTo(32,0);
-  ctx.lineTo(22,8);
-  ctx.closePath();
-  ctx.fill();
-
-  // Flügel
-  ctx.fillStyle="#00eaff";
-  ctx.beginPath();
-  ctx.moveTo(-5,-3);
-  ctx.lineTo(-18,-20);
-  ctx.lineTo(12,-5);
-  ctx.lineTo(12,5);
-  ctx.lineTo(-18,20);
-  ctx.lineTo(-5,3);
-  ctx.closePath();
-  ctx.fill();
-
-  // Cockpit
-  ctx.fillStyle="#ffffff";
-  ctx.fillRect(12,-4,9,5);
-
-  // Triebwerk
-  ctx.fillStyle="#ff4dca";
-  ctx.fillRect(-30,-4,8,8);
- }
- ctx.restore();
-}
-
-function collision(){
- if(flight){
-  // Flugzeug kollidiert mit Spitzen und Blöcken,
-  // aber nicht mit Treppen.
-  const px=player.x+5;
-  const py=player.y+5;
-  const pw=player.size-10;
-  const ph=player.size-10;
-
-  for(const o of obstacles){
-   const ox=o.x-distance+player.x;
-   if(ox>px+pw+60)break;
-   if(ox+o.w<px)continue;
-
-   if(px+pw>ox+5&&px<ox+o.w-5&&
-      py+ph>floorY-o.h+5){
-    return true;
-   }
-  }
-  return false;
- }
-
- const px=player.x+5;
- const py=player.y+5;
- const pw=player.size-10;
- const ph=player.size-10;
-
- // Hindernisse
- for(const o of obstacles){
-  const ox=o.x-distance+player.x;
-  if(ox>px+pw+60)break;
-  if(ox+o.w<px)continue;
-
-  if(o.type==="block"){
-   if(px+pw>ox+5&&px<ox+o.w-5&&py+ph>floorY-o.h+5)return true;
-  }
-
-  if(o.type==="spike"){
-   const center=ox+o.w/2;
-   const overlapX=px+pw>ox+7&&px<center+o.w/2-5;
-   const bottom=py+ph;
-   const top=floorY-o.h;
-
-   if(overlapX&&bottom>top+10&&py<floorY){
-    const playerCenter=px+pw/2;
-    const rel=Math.abs(playerCenter-center);
-    const spikeHeight=o.h*(1-rel/(o.w/2));
-
-    if(spikeHeight>0&&bottom>floorY-spikeHeight+5)return true;
-   }
-  }
- }
-
- // Treppen sind KEINE Schadenshindernisse.
- return false;
-}
-
-/* Treppen-Landung */
-function handleStairs(oldY){
- if(flight)return;
-
- const bottom=player.y+player.size;
- const oldBottom=oldY+player.size;
-
- for(const st of stairs){
-  const sx=st.x-distance+player.x;
-
-  if(player.x+player.size>sx&&player.x<sx+st.w){
-   const top=floorY-st.h;
-
-   if(player.vy>=0&&oldBottom<=top+10&&bottom>=top){
-    player.y=top-player.size;
-    player.vy=0;
-    player.grounded=true;
-   }
-  }
- }
-}
-
-function update(dt){
- if(!running)return;
-
- distance+=speed*dt;
-
- // Portale aktivieren
- for(const p of portals){
-  const sx=p.x-distance+player.x;
-
-  if(!p.used&&sx<player.x+player.size&&sx+65>player.x){
-   p.used=true;
-   flight=p.type==="plane";
-   player.vy=0;
-
-   modeLabel.textContent=flight?"✈ FLUG":"CUBE";
-
-   createParticles(
-    player.x+player.size/2,
-    player.y+player.size/2,
-    flight?"#a5ff00":theme.a,
-    25
-   );
-  }
- }
-
- const oldY=player.y;
-
- if(flight){
-  // Flugzeug reagiert auf gedrückte Taste.
-  if(flightHeld){
-   player.vy-=1500*dt;
-  }else{
-   player.vy+=1200*dt;
-  }
-
-  player.vy=Math.max(-500,Math.min(500,player.vy));
-  player.y+=player.vy*dt;
-
-  // Flugbereich
-  player.y=Math.max(40,Math.min(floorY-player.size,player.y));
-  player.grounded=false;
- }else{
-  player.vy+=2200*dt;
-  player.y+=player.vy*dt;
-
-  if(player.y+player.size>=floorY){
-   player.y=floorY-player.size;
-   player.vy=0;
-   player.grounded=true;
-  }else{
-   player.grounded=false;
-  }
-
-  handleStairs(oldY);
-
-  if(!player.grounded)player.rotation+=7*dt;
-  else player.rotation=Math.round(player.rotation/(Math.PI/2))*(Math.PI/2);
- }
-
- updateParticles(dt);
-
- if(collision()){
-  endGame();
-  return;
- }
-
- if(distance>=levelLength){
-  finishLevel();
- }
-}
-
-function draw(){
- drawBackground();
- drawFloor();
- drawStairs();
- drawObstacles();
- drawPortals();
- drawPlayer();
- drawParticles();
-}
-
-function drawProgress(){
- progress=Math.min(1,distance/levelLength);
- progressBar.style.width=(progress*100)+"%";
-}
-
-function finishLevel(){
- if(finished)return;
- finished=true;
- running=false;
-
- awardLevel(level);
- setRecord(level+1);
-
- overlay.classList.remove("hidden");
-
- overlayBox.innerHTML=`
-  <h1 style="color:${theme.a}">LEVEL ${level} GESCHAFFT!</h1>
-  <h2>🏆 +400 COINS</h2>
-  <p>Du hast das Level regulär beendet!</p>
-  <p>🚀 Geschwindigkeit: ${(speed/420).toFixed(1)}x<br>♾️ Nächstes Level: ${level+1}</p>
-  <button id="nextBtn">NÄCHSTES LEVEL ➜</button>
-  <br><br>
-  <button id="retryBtn">LEVEL NOCHMAL</button>
- `;
-
- document.getElementById("nextBtn").onclick=()=>{
-  level++;
-  createLevel();
- };
-
- document.getElementById("retryBtn").onclick=()=>{
-  createLevel();
- };
-}
-
-function endGame(){
- if(dead)return;
- dead=true;
- running=false;
-
- createParticles(
-  player.x+player.size/2,
-  player.y+player.size/2,
-  theme.c,
-  35
- );
-
- overlay.classList.remove("hidden");
-
- overlayBox.innerHTML=`
-  <h1 style="color:${theme.c}">GAME OVER</h1>
-  <h2>LEVEL ${level}</h2>
-  <p>Versuche es erneut!</p>
-  <button id="retryBtn">NOCHMAL SPIELEN ↻</button>
- `;
-
- document.getElementById("retryBtn").onclick=()=>{
-  createLevel();
- };
-}
-
-function loop(now){
- let dt=(now-lastTime)/1000;
- lastTime=now;
-
- if(!Number.isFinite(dt)||dt<0)dt=0;
- dt=Math.min(dt,.033);
-
- update(dt);
- draw();
- drawProgress();
-
+function start(){
+ menu.style.display="none";
+ running=true;reset();
+ lastTime=performance.now();
  requestAnimationFrame(loop);
 }
 
-showCoins();
-resize();
-requestAnimationFrame(loop);
-</script>
+startBtn.onclick=start;
 
+function jump(){
+ if(running&&!dead&&!flight&&cube.onGround){
+  cube.vy=-14.5;
+  cube.onGround=false;
+ }
+}
+function bindHold(id,setter){
+ const b=document.getElementById(id);
+ b.addEventListener("pointerdown",e=>{
+  e.preventDefault();setter(true);
+  b.setPointerCapture(e.pointerId);
+ });
+ b.addEventListener("pointerup",e=>{e.preventDefault();setter(false)});
+ b.addEventListener("pointercancel",()=>setter(false));
+ b.addEventListener("lostpointercapture",()=>setter(false));
+}
+bindHold("flyUp",v=>flyUpHeld=v);
+bindHold("flyDown",v=>flyDownHeld=v);
+
+document.getElementById("jumpBtn").addEventListener("pointerdown",e=>{
+ e.preventDefault();jump();
+});
+
+canvas.addEventListener("pointerdown",e=>{
+ if(!running)return;
+ if(e.clientX<W*.65)jump();
+});
+
+addEventListener("keydown",e=>{
+ if(e.code==="Space"||e.code==="ArrowUp"||e.code==="KeyW"){
+  e.preventDefault();jump();
+ }
+ if(e.code==="ArrowDown"||e.code==="KeyS")flyDownHeld=true;
+ if(e.code==="KeyW"||e.code==="ArrowUp")flyUpHeld=true;
+});
+addEventListener("keyup",e=>{
+ if(e.code==="ArrowDown"||e.code==="KeyS")flyDownHeld=false;
+ if(e.code==="KeyW"||e.code==="ArrowUp")flyUpHeld=false;
+});
+
+function drawBackground(){
+ let g=ctx.createLinearGradient(0,0,0,H);
+ g.addColorStop(0,"#101a45");g.addColorStop(1,"#070817");
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+
+ for(let i=0;i<55;i++){
+  let x=(i*173-world*.15)%W;
+  let y=(i*79)%Math.max(ground-80,1);
+  ctx.fillStyle="#91dfff66";
+  ctx.fillRect(x,y,2,2);
+ }
+
+ ctx.fillStyle="#131c40";
+ ctx.fillRect(0,ground,W,H-ground);
+
+ ctx.strokeStyle="#2458a3";
+ ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(0,ground);ctx.lineTo(W,ground);ctx.stroke();
+
+ for(let x=-(world%70);x<W;x+=70){
+  ctx.strokeStyle="#18345b";
+  ctx.beginPath();ctx.moveTo(x,ground);ctx.lineTo(x+35,H);ctx.stroke();
+ }
+}
+
+function drawCube(){
+ ctx.save();
+ ctx.translate(cube.x+cube.size/2,cube.y+cube.size/2);
+ ctx.rotate(cube.rotation);
+ let g=ctx.createLinearGradient(-18,-18,18,18);
+ g.addColorStop(0,"#00f5ff");g.addColorStop(1,"#146cff");
+ ctx.fillStyle=g;
+ ctx.shadowColor="#00cfff";ctx.shadowBlur=20;
+ ctx.fillRect(-cube.size/2,-cube.size/2,cube.size,cube.size);
+ ctx.shadowBlur=0;
+ ctx.strokeStyle="#c8ffff";ctx.lineWidth=3;
+ ctx.strokeRect(-cube.size/2,-cube.size/2,cube.size,cube.size);
+ ctx.fillStyle="#061a37";
+ ctx.fillRect(-9,-5,5,7);ctx.fillRect(5,-5,5,7);
+ ctx.fillStyle="white";
+ ctx.fillRect(-8,-4,2,3);ctx.fillRect(6,-4,2,3);
+ ctx.restore();
+}
+
+function drawSpike(x){
+ ctx.fillStyle="#ff315e";
+ ctx.shadowColor="#ff174d";ctx.shadowBlur=12;
+ ctx.beginPath();ctx.moveTo(x,ground);ctx.lineTo(x+25,ground-43);ctx.lineTo(x+50,ground);ctx.closePath();ctx.fill();
+ ctx.shadowBlur=0;
+ ctx.strokeStyle="#ffc0d0";ctx.lineWidth=2;ctx.stroke();
+}
+
+function drawObstacles(){
+ for(let o of obstacles){
+  let x=o.x-world;
+  if(x<-150||x>W+150)continue;
+  if(o.type==="spike"){
+   for(let i=0;i<o.count;i++)drawSpike(x+i*42);
+  }else if(o.type==="block"){
+   ctx.fillStyle="#7135d5";ctx.shadowColor="#a34bff";ctx.shadowBlur=14;
+   ctx.fillRect(x,ground-o.h,42,o.h);
+   ctx.shadowBlur=0;ctx.strokeStyle="#d6a5ff";ctx.lineWidth=3;
+   ctx.strokeRect(x,ground-o.h,42,o.h);
+  }else{
+   for(let i=0;i<o.count;i++){
+    let h=30+i*22;
+    ctx.fillStyle="#176fd1";
+    ctx.fillRect(x+i*40,ground-h,40,h);
+    ctx.strokeStyle="#74d9ff";ctx.strokeRect(x+i*40,ground-h,40,h);
+   }
+  }
+ }
+}
+
+function drawPortals(){
+ for(let p of portals){
+  let x=p.x-world;
+  if(x<-100||x>W+100)continue;
+  ctx.save();
+  ctx.shadowBlur=25;
+  ctx.shadowColor=p.type==="fly"?"#a84bff":"#00eaff";
+  ctx.strokeStyle=p.type==="fly"?"#d7a2ff":"#73ffff";
+  ctx.lineWidth=8;
+  ctx.beginPath();ctx.ellipse(x,ground-65,23,65,0,0,Math.PI*2);ctx.stroke();
+  ctx.shadowBlur=0;
+  ctx.fillStyle="white";ctx.font="bold 12px Arial";
+  ctx.textAlign="center";ctx.fillText(p.type==="fly"?"FLUG":"CUBE",x,ground-145);
+  ctx.restore();
+ }
+}
+
+function collision(){
+ let px=cube.x+cube.size-5;
+ let py=cube.y+cube.size-4;
+ for(let o of obstacles){
+  let x=o.x-world;
+  if(o.type==="spike"){
+   for(let i=0;i<o.count;i++){
+    let sx=x+i*42;
+    if(px>sx+5&&cube.x<sx+45&&py>ground-35)return true;
+   }
+  }else if(o.type==="block"){
+   if(px>x&&cube.x<x+42&&py>ground-o.h)return true;
+  }else{
+   for(let i=0;i<o.count;i++){
+    let sx=x+i*40,h=30+i*22;
+    if(px>sx&&cube.x<sx+40&&py>ground-h)return true;
+   }
+  }
+ }
+ return false;
+}
+
+function update(dt){
+ speed=6+Math.min(level*.25,5);
+ world+=speed*dt*60;
+ progress=Math.min(100,world/levelLength*100);
+
+ for(let p of portals){
+  if(Math.abs(p.x-world-cube.x)<speed*dt*60+5){
+   if(p.type==="fly")flight=true;
+   else flight=false;
+  }
+ }
+
+ if(flight){
+  if(flyUpHeld)cube.vy=-7;
+  else if(flyDownHeld)cube.vy=7;
+  else cube.vy*=.92;
+  cube.y+=cube.vy*dt*60;
+  cube.y=Math.max(50,Math.min(ground-cube.size,cube.y));
+  cube.rotation+=.04*dt*60;
+ }else{
+  cube.vy+=.75*dt*60;
+  cube.y+=cube.vy*dt*60;
+  if(cube.y+cube.size>=ground){
+   cube.y=ground-cube.size;
+   cube.vy=0;cube.onGround=true;
+  }else cube.onGround=false;
+  if(!cube.onGround)cube.rotation+=.12*dt*60;
+  else cube.rotation=Math.round(cube.rotation/(Math.PI/2))*Math.PI/2;
+ }
+
+ if(collision())die();
+
+ if(world>=levelLength){
+  level++;
+  reset();
+ }
+ progressBar.style.width=progress+"%";
+ stats.textContent="Level "+level+" • "+Math.floor(progress)+"%"+(flight?" • 🚀 FLUGMODUS":" • 🟦 CUBE");
+}
+
+function die(){
+ if(dead)return;
+ dead=true;running=false;
+ menu.style.display="flex";
+ message.innerHTML="💥 Versuch fehlgeschlagen!<br>Level "+level+" • "+Math.floor(progress)+"%<br>Drücke Neustart und versuche es erneut.";
+ startBtn.textContent="NOCHMAL SPIELEN";
+}
+
+function loop(now){
+ if(!running)return;
+ let dt=Math.min((now-lastTime)/1000,.033);
+ lastTime=now;
+ update(dt);
+ drawBackground();
+ drawPortals();
+ drawObstacles();
+ drawCube();
+ requestAnimationFrame(loop);
+}
+</script>
 </body>
 </html>
