@@ -799,20 +799,25 @@ function update(dt){
    let b={x,y:o.y,w:o.w,h:o.h};
 
    if(hit(p,b)){
-    let previousBottom=p.y+p.h-p.vy*d;
+    const previousBottom=p.y+p.h-p.vy*d;
+    const previousTop=p.y-p.vy*d;
 
-    // Sicher landen, wenn der Spieler von oben kommt
-    if(game.gravity===1&&p.vy>=0&&previousBottom<=b.y+12){
+    // Sicher landen von oben, auch bei langsamem Frame.
+    if(game.gravity===1&&p.vy>=0&&previousBottom<=b.y+14){
      p.y=b.y-p.h;
      p.vy=0;
      p.ground=true;
     }
-
-    // Treppen werden niemals als gefährliche Wand behandelt.
-    else if(o.type==="stair"){
-     // Seitliche Treppenkollision bleibt harmlos.
+    // Bei umgedrehter Schwerkraft sicher an der Unterseite landen.
+    else if(game.gravity===-1&&p.vy<=0&&previousTop>=b.y+b.h-14){
+     p.y=b.y+b.h;
+     p.vy=0;
+     p.ground=true;
     }
-
+    // Treppen sind sichere Plattformen und lösen seitlich keinen Crash aus.
+    else if(o.type==="stair"){
+     // Seitlicher Kontakt bleibt ungefährlich.
+    }
     else{
      crash();
     }
@@ -1153,7 +1158,7 @@ function drawPlayer(){
   ctx.fillRect(8,-7,4,4);
 
   ctx.fillStyle="#fff";
-  ctx.fillRect(-8,7,16,4;
+  ctx.fillRect(-8,7,16,4);
 
   ctx.fillStyle=c;
   ctx.fillRect(-24,-24,8,8);
