@@ -2,26 +2,26 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Alpi Geometry Neon Worlds</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Alpi Geometry X</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080019;color:white;font-family:Arial;overflow:hidden;touch-action:none}
-canvas{display:block;width:100vw;height:100vh}
-#hud{position:absolute;top:12px;left:0;width:100%;display:flex;justify-content:space-around;flex-wrap:wrap;gap:6px;pointer-events:none}
-#hud span{background:#10072ddd;border:1px solid #00ffff;padding:9px 13px;border-radius:12px;box-shadow:0 0 15px #00ffff66;font-weight:bold}
-#progress{position:absolute;top:65px;left:8%;width:84%;height:12px;background:#160b33;border-radius:20px;overflow:hidden}
-#bar{height:100%;width:0;background:linear-gradient(90deg,#00ffff,#ff00ff,#ffff00);box-shadow:0 0 20px #00ffff}
-#menu{position:absolute;inset:0;background:#040012bb;display:flex;align-items:center;justify-content:center;text-align:center}
-.panel{width:92%;max-width:440px;padding:22px;background:linear-gradient(145deg,#210044,#031d42);border:2px solid #00ffff;border-radius:24px;box-shadow:0 0 35px #00ffff,0 0 70px #ff00ff55}
-h1{color:#00ffff;text-shadow:0 0 25px #00ffff;font-size:32px}
-button{background:linear-gradient(135deg,#00ffff,#8700ff);color:white;border:0;border-radius:12px;padding:13px 20px;font-size:17px;font-weight:bold;margin:5px;box-shadow:0 0 18px #00ffff66}
-#jump{position:absolute;bottom:25px;right:25px;width:95px;height:95px;border-radius:50%;font-size:18px;background:#ff00ccbb;border:3px solid #ff88ff;box-shadow:0 0 30px #ff00ff}
-#flyControls{position:absolute;bottom:20px;left:12px;display:none}
-#flyControls button{width:75px;height:65px}
-#cheats{display:none;margin-top:12px}
-#cheats button{font-size:13px;padding:9px}
-#message{color:#ffe600;min-height:25px}
+body{margin:0;overflow:hidden;background:#050014;color:white;font-family:Arial;touch-action:none}
+canvas{width:100vw;height:100vh;display:block}
+#hud{position:absolute;top:10px;width:100%;display:flex;justify-content:space-around;flex-wrap:wrap;gap:6px;pointer-events:none}
+#hud span{background:#100021dd;border:1px solid #00ffff;padding:9px 12px;border-radius:12px;box-shadow:0 0 15px #00ffff88;font-weight:bold}
+#progress{position:absolute;top:60px;left:8%;width:84%;height:10px;background:#220033;border-radius:10px;overflow:hidden}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#00ffff,#ff00ff,#ffff00)}
+#menu{position:absolute;inset:0;background:#03000cbb;display:flex;align-items:center;justify-content:center;text-align:center}
+.panel{width:92%;max-width:430px;padding:22px;background:linear-gradient(140deg,#21003e,#001d44);border:2px solid #00ffff;border-radius:24px;box-shadow:0 0 35px #00ffff,0 0 65px #ff00ff55}
+h1{font-size:32px;color:#00ffff;text-shadow:0 0 20px #00ffff}
+button{border:0;border-radius:12px;padding:12px 18px;margin:5px;font-weight:bold;font-size:16px;color:white;background:linear-gradient(135deg,#00ffff,#8500ff);box-shadow:0 0 15px #00ffff66}
+#jump{position:absolute;right:20px;bottom:20px;width:95px;height:95px;border-radius:50%;background:#ff00ccbb;border:3px solid #ff88ff;font-size:17px}
+#flight{display:none;position:absolute;left:10px;bottom:15px}
+#flight button{width:70px;height:65px}
+#cheats{display:none}
+#cheats button{font-size:12px;padding:9px}
+#message{min-height:25px;color:#ffe600}
 </style>
 </head>
 <body>
@@ -32,501 +32,419 @@ button{background:linear-gradient(135deg,#00ffff,#8700ff);color:white;border:0;b
 <span id="level">LEVEL 1</span>
 <span id="coins">🪙 0</span>
 <span id="mode">CUBE</span>
+<span id="speed">SPEED 1</span>
 </div>
 
 <div id="progress"><div id="bar"></div></div>
 
 <button id="jump" onclick="jump()">SPRINGEN</button>
 
-<div id="flyControls">
+<div id="flight">
 <button id="up">HOCH</button>
 <button id="down">RUNTER</button>
 </div>
 
 <div id="menu">
 <div class="panel">
-<h1>ALPI GEOMETRY</h1>
-<p>NEON WORLD DIMENSION</p>
-<div id="message">Bereit für deine Neonwelt?</div>
-<button onclick="startGame()">SPIELEN</button>
+<h1>ALPI GEOMETRY X</h1>
+<p>NEON DIMENSION</p>
+<div id="message">Bereit für das Abenteuer?</div>
+<button onclick="start()">SPIELEN</button>
 <button onclick="toggleCheats()">CHEATS</button>
 <div id="cheats">
-<button onclick="setCheat('ghost')">GHOST</button>
-<button onclick="setCheat('slow')">SLOW</button>
-<button onclick="setCheat('rainbow')">RAINBOW</button>
-<button onclick="setCheat('jump')">SUPERSPRUNG</button>
-<button onclick="setCheat('reset')">RESET</button>
+<button onclick="cheat('ghost')">GHOST</button>
+<button onclick="cheat('slow')">SLOW</button>
+<button onclick="cheat('rainbow')">RAINBOW</button>
+<button onclick="cheat('jump')">SUPERSPRUNG</button>
+<button onclick="cheat('reset')">RESET</button>
 </div>
-<p id="cheatStatus">Cheats: AUS</p>
-<p>PC: Leertaste oder Mausklick</p>
-<p>iPad: SPRINGEN-Taste</p>
+<p id="status">Cheats AUS</p>
+<p>PC: Leertaste · iPad: SPRINGEN</p>
 </div>
 </div>
 
 <script>
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
-
-let W,H,ground;
+const c=document.getElementById("game");
+const ctx=c.getContext("2d");
+let W,H,G;
 function resize(){
  W=innerWidth;H=innerHeight;
- canvas.width=W*devicePixelRatio;
- canvas.height=H*devicePixelRatio;
- canvas.style.width=W+"px";
- canvas.style.height=H+"px";
+ c.width=W*devicePixelRatio;c.height=H*devicePixelRatio;
  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
- ground=H*.77;
+ G=H*.78;
 }
-resize();
-addEventListener("resize",resize);
+resize();addEventListener("resize",resize);
 
-let level=1,coins=0,world=0,speed=7;
-let running=false,aircraft=false;
+let level=1,coins=0,dist=0,length=5200,speed=7;
+let playing=false,flight=false,gravity=-1;
 let ghost=false,slow=false,rainbow=false,superjump=false;
-let obstacles=[],particles=[];
-let player={x:100,y:0,size:38,vy:0,grounded:true,rotation:0};
-let flyUp=false,flyDown=false;
-let levelLength=4500;
+let objects=[],player={x:120,y:0,s:38,vy:0,rot:0,ground:false};
+let up=false,down=false,time=0;
 let lastReward=0;
-let time=0;
 
-function loadProfile(){
+function profile(){
  try{
   let p=JSON.parse(localStorage.getItem("alpiProfileV1")||"{}");
   coins=Number(p.coins)||0;
  }catch(e){coins=0}
- updateCoins();
+ showCoins();
 }
-function updateCoins(){
- document.getElementById("coins").textContent="🪙 "+coins;
-}
-function saveCoins(amount){
+function showCoins(){document.getElementById("coins").textContent="🪙 "+coins}
+function earn(n){
  try{
   let p=JSON.parse(localStorage.getItem("alpiProfileV1")||"{}");
-  p.coins=(Number(p.coins)||0)+amount;
+  p.coins=(Number(p.coins)||0)+n;
   coins=p.coins;
   localStorage.setItem("alpiProfileV1",JSON.stringify(p));
- }catch(e){coins+=amount}
- updateCoins();
+ }catch(e){coins+=n}
+ showCoins();
 }
-loadProfile();
+profile();
 
 function toggleCheats(){
- let c=document.getElementById("cheats");
- c.style.display=c.style.display==="block"?"none":"block";
+ let e=document.getElementById("cheats");
+ e.style.display=e.style.display==="block"?"none":"block";
 }
-function setCheat(c){
- if(c==="ghost")ghost=!ghost;
- if(c==="slow")slow=!slow;
- if(c==="rainbow")rainbow=!rainbow;
- if(c==="jump")superjump=!superjump;
- if(c==="reset"){ghost=false;slow=false;rainbow=false;superjump=false}
- document.getElementById("cheatStatus").textContent=
- "Ghost "+(ghost?"AN":"AUS")+" | Slow "+(slow?"AN":"AUS")+
- " | Rainbow "+(rainbow?"AN":"AUS")+" | Superjump "+(superjump?"AN":"AUS");
+function cheat(t){
+ if(t==="ghost")ghost=!ghost;
+ if(t==="slow")slow=!slow;
+ if(t==="rainbow")rainbow=!rainbow;
+ if(t==="jump")superjump=!superjump;
+ if(t==="reset"){ghost=slow=rainbow=superjump=false}
+ document.getElementById("status").textContent=
+ "Ghost "+ghost+" | Slow "+slow+" | Rainbow "+rainbow+" | Superjump "+superjump;
 }
 
-function startGame(){
- level=1;world=0;speed=7;running=true;
- aircraft=false;
- player.y=ground-player.size;
- player.vy=0;player.grounded=true;player.rotation=0;
- createLevel();
+function start(){
+ level=1;dist=0;speed=7;flight=false;gravity=-1;
+ player.y=G-player.s;player.vy=0;player.ground=true;
+ playing=true;makeLevel();
  document.getElementById("menu").style.display="none";
- document.getElementById("level").textContent="LEVEL "+level;
+ document.getElementById("level").textContent="LEVEL 1";
 }
 
-function createLevel(){
- obstacles=[];
- world=0;
- levelLength=4500+level*550;
+function makeLevel(){
+ objects=[];dist=0;
+ length=5200+level*550;
  let x=600;
- while(x<levelLength-300){
+ while(x<length-400){
   let r=Math.random();
-  if(r<.55){
-   obstacles.push({type:"spike",x,w:44,h:48});
-   if(level>2&&Math.random()<.45)
-    obstacles.push({type:"spike",x:x+44,w:44,h:48});
-  }else if(r<.78){
-   let count=2+Math.floor(Math.random()*Math.min(4,level));
-   obstacles.push({type:"stairs",x,w:count*48,h:count*28,count});
+  if(r<.19){
+   objects.push({type:"pit",x,w:110+Math.random()*100});
+  }else if(r<.38){
+   objects.push({type:"spikes",x,w:44,h:48,n:1+Math.floor(Math.random()*3)});
+  }else if(r<.54){
+   let n=3+Math.floor(Math.random()*Math.min(7,level+3));
+   objects.push({type:"stairs",x,w:n*48,n});
+  }else if(r<.68){
+   objects.push({type:"saw",x,w:58,y:G-75});
+  }else if(r<.77){
+   objects.push({type:"pad",x,w:50});
+  }else if(r<.88){
+   objects.push({type:"portal",x,w:60});
   }else{
-   obstacles.push({type:"portal",x,w:55,h:100});
+   objects.push({type:"laser",x,w:90,y:G-115});
   }
-  x+=280+Math.random()*200;
+  x+=270+Math.random()*240;
  }
- obstacles.push({type:"finish",x:levelLength,w:50,h:ground});
+ objects.push({type:"finish",x:length,w:60});
 }
 
 function jump(){
- if(!running)return;
- if(aircraft)player.vy=-6;
- else if(player.grounded){
-  player.vy=superjump?-17:-12;
-  player.grounded=false;
+ if(!playing)return;
+ if(flight){player.vy=-6*gravity;return}
+ if(player.ground){
+  player.vy=superjump?-18:-12.5;
+  player.ground=false;
  }
 }
 addEventListener("keydown",e=>{
  if(e.code==="Space"||e.code==="ArrowUp"){e.preventDefault();jump()}
 });
-canvas.addEventListener("pointerdown",jump);
+c.addEventListener("pointerdown",jump);
 
-function holdButton(id,up,down){
- const b=document.getElementById(id);
- b.addEventListener("pointerdown",e=>{e.preventDefault();up()});
- b.addEventListener("pointerup",down);
- b.addEventListener("pointerleave",down);
- b.addEventListener("pointercancel",down);
+function hold(id,on,off){
+ let b=document.getElementById(id);
+ b.addEventListener("pointerdown",e=>{e.preventDefault();on()});
+ b.addEventListener("pointerup",off);
+ b.addEventListener("pointerleave",off);
+ b.addEventListener("pointercancel",off);
 }
-holdButton("up",()=>flyUp=true,()=>flyUp=false);
-holdButton("down",()=>flyDown=true,()=>flyDown=false);
+hold("up",()=>up=true,()=>up=false);
+hold("down",()=>down=true,()=>down=false);
 
-function glow(color,blur=20){
- ctx.shadowColor=color;ctx.shadowBlur=blur;
-}
-function noGlow(){ctx.shadowBlur=0}
+function glow(col,b=20){ctx.shadowColor=col;ctx.shadowBlur=b}
+function clearGlow(){ctx.shadowBlur=0}
 
-function background(){
- let sky=ctx.createLinearGradient(0,0,0,H);
- sky.addColorStop(0,"#07001f");
- sky.addColorStop(.25,"#16004c");
- sky.addColorStop(.55,"#49004e");
- sky.addColorStop(.78,"#ff321b");
- sky.addColorStop(1,"#13001b");
- ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+function sky(){
+ let g=ctx.createLinearGradient(0,0,0,H);
+ g.addColorStop(0,"#07001f");
+ g.addColorStop(.35,"#220054");
+ g.addColorStop(.65,"#60004e");
+ g.addColorStop(1,"#ff310b");
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
 
- // Sternennebel und farbige Galaxien
  for(let i=0;i<8;i++){
-  let x=(i*210-world*.06)%(W+300);
-  let y=H*.12+Math.sin(time*.3+i)*H*.2;
-  let g=ctx.createRadialGradient(x,y,0,x,y,220);
-  g.addColorStop(0,["#00ffff77","#ff00ff88","#ffff0066","#8800ff88"][i%4]);
-  g.addColorStop(1,"transparent");
-  ctx.fillStyle=g;ctx.fillRect(x-220,y-220,440,440);
+  let x=(i*210-dist*.035)%(W+250);
+  let y=H*.15+Math.sin(time+i)*H*.2;
+  let a=ctx.createRadialGradient(x,y,0,x,y,220);
+  a.addColorStop(0,["#00ffff77","#ff00ff88","#ffff0066"][i%3]);
+  a.addColorStop(1,"transparent");
+  ctx.fillStyle=a;ctx.fillRect(x-220,y-220,440,440);
  }
- for(let i=0;i<90;i++){
-  let x=(i*137-world*.18)%(W+30);
-  let y=(i*83)% (ground*.72);
-  ctx.fillStyle=i%4===0?"#ff99ff":"#ffffffaa";
-  ctx.fillRect(x,y,2,2);
- }
-
- // Riesige leuchtende Monde
- for(let i=0;i<3;i++){
-  let x=(W*.25+i*W*.42-world*.025)%(W+250);
-  let y=H*.24+i*20;
-  let rg=ctx.createRadialGradient(x-20,y-20,2,x,y,85);
-  rg.addColorStop(0,"#ffffff");
-  rg.addColorStop(.2,["#00ffff","#ff00ff","#ffcc00"][i]);
-  rg.addColorStop(1,"#33006600");
-  ctx.fillStyle=rg;ctx.beginPath();ctx.arc(x,y,85,0,Math.PI*2);ctx.fill();
- }
-
- drawMountains();
- drawVolcano();
- drawTornado();
- drawLava();
- drawLightRays();
+ mountains();
+ volcano();
+ tornado();
+ lava();
 }
 
-function drawMountains(){
- // Mehrere Tiefenebenen
+function mountains(){
  for(let layer=0;layer<3;layer++){
-  let base=ground-layer*35;
-  let offset=world*(.025+layer*.025);
+  let base=G-layer*35;
+  let shift=dist*(.025+layer*.03);
   ctx.beginPath();ctx.moveTo(0,base);
   for(let x=-100;x<W+200;x+=100){
-   let px=x-(offset%200);
-   let peak=base-90-layer*45-Math.sin(x*.025+layer)*30;
-   ctx.lineTo(px,peak);
-   ctx.lineTo(px+70,base);
+   let xx=x-shift%200;
+   let yy=base-130-layer*35-Math.sin(x*.025+layer)*30;
+   ctx.lineTo(xx,yy);ctx.lineTo(xx+70,base);
   }
   ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();
-  let g=ctx.createLinearGradient(0,base-180,0,H);
-  g.addColorStop(0,["#360066","#18004c","#100025"][layer]);
-  g.addColorStop(1,"#090018");
-  ctx.fillStyle=g;ctx.fill();
+  ctx.fillStyle=["#310054","#180039","#09001d"][layer];ctx.fill();
   ctx.strokeStyle=["#ff00ff55","#00ffff44","#ff550044"][layer];
-  ctx.lineWidth=3;glow(ctx.strokeStyle,12);ctx.stroke();noGlow();
+  ctx.lineWidth=3;glow(ctx.strokeStyle);ctx.stroke();clearGlow();
  }
 }
 
-function drawVolcano(){
- let x=W*.72-world*.035%(W+300);
- let y=ground-10;
- let h=H*.48,w=H*.55;
- // Volcano silhouette
+function volcano(){
+ let x=W*.75-dist*.025%(W+300),y=G,h=H*.48,w=H*.55;
  ctx.beginPath();
  ctx.moveTo(x-w,y);ctx.lineTo(x-w*.35,y-h*.72);
- ctx.lineTo(x-w*.12,y-h*.88);
- ctx.lineTo(x+w*.12,y-h*.88);
- ctx.lineTo(x+w*.35,y-h*.72);
- ctx.lineTo(x+w,y);ctx.closePath();
- let rock=ctx.createLinearGradient(x-w,y-h,x+w,y);
- rock.addColorStop(0,"#12001d");rock.addColorStop(.5,"#38002c");rock.addColorStop(1,"#090014");
- ctx.fillStyle=rock;ctx.fill();
- ctx.strokeStyle="#ff00aa";ctx.lineWidth=3;glow("#ff00aa",15);ctx.stroke();noGlow();
+ ctx.lineTo(x-w*.12,y-h*.88);ctx.lineTo(x+w*.12,y-h*.88);
+ ctx.lineTo(x+w*.35,y-h*.72);ctx.lineTo(x+w,y);ctx.closePath();
+ ctx.fillStyle="#21001e";ctx.fill();
+ ctx.strokeStyle="#ff00aa";ctx.lineWidth=3;glow("#ff00aa",15);ctx.stroke();clearGlow();
 
- // Lava streams
  for(let i=0;i<4;i++){
   let lx=x-w*.28+i*w*.18;
-  let top=y-h*.65;
-  ctx.beginPath();
-  ctx.moveTo(lx,top);
-  ctx.bezierCurveTo(lx+Math.sin(time+i)*20,top+80,lx-25,y-80,lx+Math.sin(time*1.5+i)*15,y);
-  let lava=ctx.createLinearGradient(lx,top,lx,y);
-  lava.addColorStop(0,"#ffff00");lava.addColorStop(.4,"#ff6600");lava.addColorStop(1,"#ff0033");
-  ctx.strokeStyle=lava;ctx.lineWidth=10;glow("#ff3300",25);ctx.stroke();noGlow();
+  ctx.beginPath();ctx.moveTo(lx,y-h*.65);
+  ctx.bezierCurveTo(lx+Math.sin(time+i)*20,y-h*.45,lx-25,y-80,lx+Math.sin(time*1.5+i)*15,y);
+  ctx.strokeStyle="#ff4400";ctx.lineWidth=9;glow("#ff3300",25);ctx.stroke();clearGlow();
  }
- // Lava-Krater
- let cr=ctx.createRadialGradient(x,y-h*.85,3,x,y-h*.85,55);
- cr.addColorStop(0,"#ffffaa");cr.addColorStop(.3,"#ff6600");cr.addColorStop(1,"#ff003300");
- ctx.fillStyle=cr;ctx.beginPath();ctx.ellipse(x,y-h*.85,65,35,0,0,Math.PI*2);ctx.fill();
-
- // Vulkan-Funken
  for(let i=0;i<18;i++){
   let px=x+Math.sin(time*2+i*3)*70;
   let py=y-h*.8-((time*50+i*29)%150);
-  ctx.fillStyle=i%2?"#ffff00":"#ff4400";
-  glow(ctx.fillStyle,15);ctx.beginPath();ctx.arc(px,py,3+i%3,0,Math.PI*2);ctx.fill();noGlow();
+  ctx.fillStyle=i%2?"#ffff00":"#ff4400";glow(ctx.fillStyle,15);
+  ctx.beginPath();ctx.arc(px,py,3+i%3,0,Math.PI*2);ctx.fill();clearGlow();
  }
 }
 
-function drawTornado(){
+function tornado(){
  let x=W*.25+Math.sin(time*.4)*50;
- let base=ground-10,top=H*.16;
- ctx.save();
- // Spiralförmige Tornado-Wolken
- for(let i=0;i<12;i++){
-  let p=i/12;
-  let y=base-(base-top)*p;
+ for(let i=0;i<14;i++){
+  let p=i/14,y=G-(G-H*.15)*p;
   let width=18+100*p;
   let cx=x+Math.sin(time*2+i*.7)*width*.35;
+  ctx.beginPath();ctx.ellipse(cx,y,width,15+25*p,Math.sin(time+i),0,Math.PI*2);
   let g=ctx.createLinearGradient(cx-width,y,cx+width,y);
-  g.addColorStop(0,"#00ffff00");
-  g.addColorStop(.3,"#00ffff88");
-  g.addColorStop(.5,"#ffffffcc");
-  g.addColorStop(.7,"#ff00ff88");
+  g.addColorStop(0,"#00ffff00");g.addColorStop(.35,"#00ffff88");
+  g.addColorStop(.5,"#ffffffcc");g.addColorStop(.8,"#ff00ff88");
   g.addColorStop(1,"#ff00ff00");
-  ctx.fillStyle=g;
-  ctx.beginPath();
-  ctx.ellipse(cx,y,width,15+25*p,Math.sin(time+i),0,Math.PI*2);
-  ctx.fill();
+  ctx.fillStyle=g;ctx.fill();
  }
- // Wirbelnde Windstreifen
- for(let i=0;i<8;i++){
-  let p=(time*90+i*45)%300;
-  let y=base-p;
-  let width=20+p*.35;
-  ctx.beginPath();
-  ctx.moveTo(x-width,y);
-  ctx.quadraticCurveTo(x+Math.sin(time*3+i)*width,y-15,x+width,y);
-  ctx.strokeStyle=i%2?"#00ffff":"#ff66ff";
-  ctx.lineWidth=3;glow(ctx.strokeStyle,12);ctx.stroke();noGlow();
- }
- ctx.restore();
 }
 
-function drawLava(){
- let y=ground+15;
+function lava(){
+ let y=G+10;
  let g=ctx.createLinearGradient(0,y,0,H);
- g.addColorStop(0,"#ffff00");g.addColorStop(.15,"#ff5500");
+ g.addColorStop(0,"#ffff00");g.addColorStop(.2,"#ff5500");
  g.addColorStop(.5,"#ff0033");g.addColorStop(1,"#360018");
  ctx.fillStyle=g;ctx.fillRect(0,y,W,H-y);
- // Fließende Lava-Wellen
  ctx.beginPath();ctx.moveTo(0,y);
- for(let x=0;x<W;x+=10){
-  ctx.lineTo(x,y+Math.sin(x*.025+time*3)*10+Math.sin(x*.06-time*2)*5);
- }
+ for(let x=0;x<W;x+=10)ctx.lineTo(x,y+Math.sin(x*.025+time*3)*10+Math.sin(x*.06-time*2)*5);
  ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();
- ctx.fillStyle="#ff7700";glow("#ff3300",25);ctx.fill();noGlow();
- // Lava-Risse
- for(let i=0;i<18;i++){
-  let x=(i*103-world*.7)%(W+30);
-  let yy=y+25+(i*29)%(H-y);
-  ctx.strokeStyle=i%2?"#ffff00":"#ff3300";
-  ctx.lineWidth=2;glow(ctx.strokeStyle,10);
-  ctx.beginPath();ctx.moveTo(x,yy);ctx.lineTo(x+15,yy+8);ctx.lineTo(x+5,yy+20);ctx.stroke();noGlow();
+ ctx.fillStyle="#ff7700";glow("#ff3300",25);ctx.fill();clearGlow();
+}
+
+function floor(){
+ let g=ctx.createLinearGradient(0,G,0,H);
+ g.addColorStop(0,"#090022");g.addColorStop(.6,"#1d003f");g.addColorStop(1,"#05000e");
+ ctx.fillStyle=g;ctx.fillRect(0,G,W,H-G);
+ ctx.strokeStyle="#00ffff";ctx.lineWidth=4;glow("#00ffff");
+ ctx.beginPath();ctx.moveTo(0,G);ctx.lineTo(W,G);ctx.stroke();clearGlow();
+ for(let x=-(dist%70);x<W;x+=70){
+  ctx.strokeStyle="#ff00ff55";ctx.beginPath();ctx.moveTo(x,G);ctx.lineTo(x+50,H);ctx.stroke();
  }
 }
 
-function drawLightRays(){
+function spike(x,y,w,h){
  ctx.save();
- ctx.globalAlpha=.16;
- for(let i=0;i<7;i++){
-  let x=(i*170-world*.1)%(W+200);
-  let g=ctx.createLinearGradient(x,0,x+100,ground);
-  g.addColorStop(0,["#00ffff","#ff00ff","#ffff00"][i%3]);
-  g.addColorStop(1,"transparent");
-  ctx.fillStyle=g;
-  ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+100,ground);ctx.lineTo(x+170,ground);ctx.closePath();ctx.fill();
- }
- ctx.restore();
-}
-
-function drawGround(){
- let g=ctx.createLinearGradient(0,ground,0,H);
- g.addColorStop(0,"#090022");g.addColorStop(.5,"#1d003f");g.addColorStop(1,"#05000e");
- ctx.fillStyle=g;ctx.fillRect(0,ground,W,H-ground);
- ctx.strokeStyle="#00ffff";ctx.lineWidth=4;glow("#00ffff",20);
- ctx.beginPath();ctx.moveTo(0,ground);ctx.lineTo(W,ground);ctx.stroke();noGlow();
- for(let x=-(world%70);x<W;x+=70){
-  ctx.strokeStyle="#ff00ff66";
-  ctx.beginPath();ctx.moveTo(x,ground);ctx.lineTo(x+50,H);ctx.stroke();
- }
-}
-
-function drawSpike(x,y,w,h){
- ctx.save();
- // 3D Zacken mit mehreren Seitenflächen
+ ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w*.5,y-h);ctx.lineTo(x+w,y);ctx.closePath();
  let g=ctx.createLinearGradient(x,y-h,x+w,y);
- g.addColorStop(0,"#ffffff");g.addColorStop(.18,"#ff5577");
- g.addColorStop(.45,"#e50044");g.addColorStop(1,"#400019");
- ctx.fillStyle=g;glow("#ff1744",22);
- ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w*.5,y-h);ctx.lineTo(x+w,y);ctx.closePath();ctx.fill();
+ g.addColorStop(0,"#ffffff");g.addColorStop(.2,"#ff5577");
+ g.addColorStop(.55,"#e50044");g.addColorStop(1,"#400019");
+ ctx.fillStyle=g;glow("#ff1744",22);ctx.fill();
  ctx.strokeStyle="#ffb5ce";ctx.lineWidth=2;ctx.stroke();
- ctx.fillStyle="#74001e";
- ctx.beginPath();ctx.moveTo(x+w*.5,y-h);ctx.lineTo(x+w*.75,y);ctx.lineTo(x+w*.5,y);ctx.closePath();ctx.fill();
- ctx.restore();noGlow();
+ ctx.restore();clearGlow();
 }
 
-function drawStairs(o,x){
- // Sichere Treppen mit 3D-Flächen
- for(let i=0;i<o.count;i++){
-  let bx=x+i*48,by=ground-(i+1)*28;
-  let g=ctx.createLinearGradient(bx,by,bx+48,by+28);
-  g.addColorStop(0,"#00ffff");g.addColorStop(.5,"#166aff");g.addColorStop(1,"#3900a8");
-  ctx.fillStyle=g;glow("#00ffff",15);ctx.fillRect(bx,by,48,28);noGlow();
-  ctx.strokeStyle="#baffff";ctx.lineWidth=2;ctx.strokeRect(bx,by,48,28);
+function stairs(o,x){
+ for(let i=0;i<o.n;i++){
+  let bx=x+i*48,by=G-(i+1)*32;
+  // Front face, top face, side face
+  ctx.fillStyle="#12004b";ctx.fillRect(bx,by,48,32);
+  ctx.fillStyle="#00ccff";
+  ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+10,by-9);ctx.lineTo(bx+58,by-9);ctx.lineTo(bx+48,by);ctx.closePath();ctx.fill();
+  let g=ctx.createLinearGradient(bx,by,bx+48,by+32);
+  g.addColorStop(0,"#00ffff");g.addColorStop(.45,"#0066ff");g.addColorStop(1,"#330099");
+  ctx.fillStyle=g;glow("#00ffff",12);ctx.fillRect(bx,by,48,32);clearGlow();
+  ctx.strokeStyle="#baffff";ctx.lineWidth=2;ctx.strokeRect(bx,by,48,32);
   ctx.fillStyle="#ffffff66";ctx.fillRect(bx+4,by+4,40,4);
-  ctx.fillStyle="#270078";ctx.fillRect(bx+5,by+20,38,5);
  }
+}
+
+function saw(x,y){
+ ctx.save();ctx.translate(x+29,y+29);ctx.rotate(time*3);
+ glow("#ff00ff",25);
+ let g=ctx.createRadialGradient(0,0,5,0,0,30);
+ g.addColorStop(0,"#ffffff");g.addColorStop(.35,"#ff00ff");g.addColorStop(1,"#440044");
+ ctx.fillStyle=g;
+ ctx.beginPath();
+ for(let i=0;i<24;i++){
+  let a=i*Math.PI/12,r=i%2?25:34;
+  let px=Math.cos(a)*r,py=Math.sin(a)*r;
+  if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+ }
+ ctx.closePath();ctx.fill();
+ ctx.strokeStyle="#ffbaff";ctx.stroke();
+ ctx.fillStyle="#111";ctx.beginPath();ctx.arc(0,0,9,0,Math.PI*2);ctx.fill();
+ ctx.restore();clearGlow();
 }
 
 function drawPlayer(){
- ctx.save();
- ctx.translate(player.x+player.size/2,player.y+player.size/2);
- ctx.rotate(player.rotation);
- if(aircraft){
-  ctx.shadowBlur=30;ctx.shadowColor="#00ffff";
+ ctx.save();ctx.translate(player.x+player.s/2,player.y+player.s/2);ctx.rotate(player.rot);
+ if(flight){
   let g=ctx.createLinearGradient(-30,-20,30,20);
-  g.addColorStop(0,"#ffffff");g.addColorStop(.3,"#00ffff");
-  g.addColorStop(.7,"#0077ff");g.addColorStop(1,"#ff00ff");
-  ctx.fillStyle=g;
-  ctx.beginPath();
-  ctx.moveTo(30,0);ctx.lineTo(-18,-18);ctx.lineTo(-10,-5);
-  ctx.lineTo(-27,-9);ctx.lineTo(-20,0);ctx.lineTo(-27,9);
-  ctx.lineTo(-10,5);ctx.lineTo(-18,18);ctx.closePath();ctx.fill();
-  ctx.strokeStyle="#ffffff";ctx.stroke();
-  ctx.fillStyle="#ffcc00";ctx.fillRect(-28,-4,8,8);
+  g.addColorStop(0,"#ffffff");g.addColorStop(.3,"#00ffff");g.addColorStop(.7,"#0077ff");g.addColorStop(1,"#ff00ff");
+  ctx.fillStyle=g;glow("#00ffff",25);
+  ctx.beginPath();ctx.moveTo(30,0);ctx.lineTo(-18,-18);ctx.lineTo(-10,-5);
+  ctx.lineTo(-27,-9);ctx.lineTo(-20,0);ctx.lineTo(-27,9);ctx.lineTo(-10,5);ctx.lineTo(-18,18);ctx.closePath();ctx.fill();
  }else{
-  ctx.shadowBlur=30;ctx.shadowColor=rainbow?"#ff00ff":"#00ffff";
   let g=ctx.createLinearGradient(-20,-20,20,20);
-  g.addColorStop(0,"#ffffff");g.addColorStop(.3,rainbow?"#ff00ff":"#00ffff");
-  g.addColorStop(.7,"#0066ff");g.addColorStop(1,"#330066");
-  ctx.fillStyle=g;ctx.fillRect(-19,-19,38,38);
-  ctx.strokeStyle="#ffffff";ctx.lineWidth=3;ctx.strokeRect(-19,-19,38,38);
-  ctx.shadowBlur=0;
-  ctx.fillStyle="#090022";ctx.fillRect(-11,-7,7,9);ctx.fillRect(5,-7,7,9);
-  ctx.fillStyle="#ffffff";ctx.fillRect(-10,-6,3,3);ctx.fillRect(6,-6,3,3);
+  g.addColorStop(0,"#ffffff");g.addColorStop(.3,rainbow?"#ff00ff":"#00ffff");g.addColorStop(.7,"#0066ff");g.addColorStop(1,"#330066");
+  ctx.fillStyle=g;glow(rainbow?"#ff00ff":"#00ffff",25);ctx.fillRect(-19,-19,38,38);
+  ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.strokeRect(-19,-19,38,38);
+  clearGlow();ctx.fillStyle="#090022";
+  ctx.fillRect(-11,-7,7,9);ctx.fillRect(5,-7,7,9);
+  ctx.fillStyle="#fff";ctx.fillRect(-10,-6,3,3);ctx.fillRect(6,-6,3,3);
   ctx.fillStyle="#ff00cc";ctx.fillRect(-7,8,14,4);
  }
- ctx.restore();
+ ctx.restore();clearGlow();
 }
 
 function crash(){
  if(ghost)return;
- running=false;
+ playing=false;
  document.getElementById("menu").style.display="flex";
- document.getElementById("message").textContent="Level "+level+" fehlgeschlagen!";
+ document.getElementById("message").textContent="Level "+level+" fehlgeschlagen! Neustart?";
 }
 
 function nextLevel(){
- if(!ghost)saveCoins(400);
- level++;
- speed=7+level*.6;
- aircraft=false;
- player.y=ground-player.size;
- player.vy=0;player.grounded=true;
- createLevel();
+ if(!ghost)earn(400);
+ level++;speed=7+level*.6;flight=false;gravity=-1;
+ player.y=G-player.s;player.vy=0;player.ground=true;
+ makeLevel();
  document.getElementById("level").textContent="LEVEL "+level;
  document.getElementById("mode").textContent="CUBE";
- document.getElementById("flyControls").style.display="none";
+ document.getElementById("flight").style.display="none";
 }
 
 function update(){
  time+=.016;
- if(!running)return;
+ if(!playing)return;
  speed=slow?(7+level*.6)*.55:7+level*.6;
- world+=speed;
+ dist+=speed;
+ let sx=o=>o.x-dist+120;
 
- let screenX=o=>o.x-world+100;
-
- for(let o of obstacles){
-  if(o.type==="portal"&&Math.abs(screenX(o)-player.x)<35){
-   aircraft=!aircraft;o.type="usedportal";
-   document.getElementById("mode").textContent=aircraft?"✈️ FLUG":"CUBE";
-   document.getElementById("flyControls").style.display=aircraft?"block":"none";
+ for(let o of objects){
+  if(o.type==="portal"&&Math.abs(sx(o)-player.x)<35){
+   flight=!flight;o.type="used";
+   document.getElementById("mode").textContent=flight?"✈️ FLUG":"CUBE";
+   document.getElementById("flight").style.display=flight?"block":"none";
   }
+  if(o.type==="pad"&&sx(o)<player.x+player.s&&sx(o)+o.w>player.x&&player.ground){
+   player.vy=-18;player.ground=false;o.type="usedpad";
+  }
+  if(o.type==="pit"&&player.x+player.s>sx(o)&&player.x<sx(o)+o.w&&player.y+player.s>=G-2)crash();
+  if(o.type==="spikes"&&player.x+player.s-5>sx(o)&&player.x+5<sx(o)+o.w&&player.y+player.s>G-o.h+10)crash();
+  if(o.type==="saw"){
+   let dx=player.x+player.s/2-(sx(o)+29);
+   let dy=player.y+player.s/2-(o.y+29);
+   if(Math.hypot(dx,dy)<38)crash();
+  }
+  if(o.type==="laser"&&player.x+player.s>sx(o)&&player.x<sx(o)+o.w&&player.y+player.s>o.y&&player.y<o.y+8)crash();
+  if(o.type==="finish"&&sx(o)<player.x){nextLevel();break}
  }
 
- if(aircraft){
-  if(flyUp)player.vy=-6;
-  else if(flyDown)player.vy=6;
+ if(flight){
+  if(up)player.vy=-6;
+  else if(down)player.vy=6;
   else player.vy*=.92;
   player.y+=player.vy;
-  player.y=Math.max(40,Math.min(ground-player.size,player.y));
+  player.y=Math.max(40,Math.min(G-player.s,player.y));
  }else{
-  player.vy+=.7;player.y+=player.vy;
-  if(player.y+player.size>=ground){
-   player.y=ground-player.size;player.vy=0;player.grounded=true;
+  player.vy+=.7*gravity;
+  player.y+=player.vy;
+  if(gravity===-1&&player.y+player.s>=G){
+   player.y=G-player.s;player.vy=0;player.ground=true;
   }
-  if(!player.grounded)player.rotation+=.12;
-  else player.rotation=Math.round(player.rotation/(Math.PI/2))*(Math.PI/2);
+  if(gravity===1&&player.y<=40){
+   player.y=40;player.vy=0;player.ground=true;
+  }
+  if(!player.ground)player.rot+=.12;
+  else player.rot=Math.round(player.rot/(Math.PI/2))*(Math.PI/2);
  }
-
- for(let o of obstacles){
-  let x=screenX(o);
-  if(o.type==="spike"){
-   if(player.x+player.size-5>x+5&&player.x+5<x+o.w&&player.y+player.size>ground-o.h+10&&player.y<ground)crash();
-  }
-  if(o.type==="stairs"){
-   for(let i=0;i<o.count;i++){
-    let bx=x+i*48,by=ground-(i+1)*28;
-    let oldBottom=player.y+player.size-player.vy;
-    if(player.x+player.size>bx&&player.x<bx+48&&player.y+player.size>=by&&oldBottom<=by+12&&player.vy>=0){
-     player.y=by-player.size;player.vy=0;player.grounded=true;
-    }
-   }
-  }
-  if(o.type==="finish"&&x<player.x){nextLevel();break}
- }
- document.getElementById("bar").style.width=Math.min(100,world/levelLength*100)+"%";
+ document.getElementById("bar").style.width=Math.min(100,dist/length*100)+"%";
+ document.getElementById("speed").textContent="SPEED "+Math.floor(speed/7);
 }
 
 function draw(){
- background();drawGround();
- for(let o of obstacles){
-  let x=o.x-world+100;
-  if(x<-150||x>W+150)continue;
-  if(o.type==="spike")drawSpike(x,ground,o.w,o.h);
-  if(o.type==="stairs")drawStairs(o,x);
+ sky();floor();
+ for(let o of objects){
+  let x=sx(o);
+  if(x<-250||x>W+250)continue;
+  if(o.type==="spikes"){
+   for(let i=0;i<o.n;i++)spike(x+i*44,G,44,o.h);
+  }
+  if(o.type==="stairs")stairs(o,x);
+  if(o.type==="pit"){
+   ctx.fillStyle="#070010";ctx.fillRect(x,G,o.w,H-G);
+   ctx.strokeStyle="#ff00ff";glow("#ff00ff",18);
+   ctx.beginPath();ctx.moveTo(x,G);ctx.lineTo(x+o.w,G);ctx.stroke();clearGlow();
+   for(let i=0;i<4;i++)spike(x+i*o.w/4,G+60,25,30);
+  }
+  if(o.type==="saw")saw(x,o.y);
+  if(o.type==="pad"){
+   ctx.fillStyle="#00ffff";glow("#00ffff",20);
+   ctx.fillRect(x,G-12,o.w,12);clearGlow();
+   ctx.fillStyle="#ffffff";ctx.fillRect(x+8,G-9,o.w-16,3);
+  }
   if(o.type==="portal"){
-   ctx.save();glow("#ff00ff",35);
-   ctx.strokeStyle="#ff00ff";ctx.lineWidth=8;
-   ctx.beginPath();ctx.ellipse(x+27,ground-50,25,48,0,0,Math.PI*2);ctx.stroke();
-   ctx.strokeStyle="#00ffff";ctx.lineWidth=4;
-   ctx.beginPath();ctx.ellipse(x+27,ground-50,15,38,0,0,Math.PI*2);ctx.stroke();
-   ctx.restore();noGlow();
+   ctx.strokeStyle="#ff00ff";ctx.lineWidth=8;glow("#ff00ff",30);
+   ctx.beginPath();ctx.ellipse(x+30,G-55,25,48,0,0,Math.PI*2);ctx.stroke();clearGlow();
+   ctx.strokeStyle="#00ffff";ctx.lineWidth=3;
+   ctx.beginPath();ctx.ellipse(x+30,G-55,15,38,0,0,Math.PI*2);ctx.stroke();
+  }
+  if(o.type==="laser"){
+   ctx.fillStyle="#ff00ff";glow("#ff00ff",20);ctx.fillRect(x,o.y,o.w,8);clearGlow();
+   ctx.fillStyle="#ffffff";ctx.fillRect(x,o.y,o.w,2);
   }
   if(o.type==="finish"){
    ctx.fillStyle="#ffff00";glow("#ffff00",30);
-   ctx.fillRect(x,ground-150,8,150);ctx.fillRect(x,ground-150,60,8);noGlow();
+   ctx.fillRect(x,G-160,8,160);ctx.fillRect(x,G-160,65,8);clearGlow();
   }
  }
  drawPlayer();
 }
-
 function loop(){update();draw();requestAnimationFrame(loop)}
 loop();
 </script>
