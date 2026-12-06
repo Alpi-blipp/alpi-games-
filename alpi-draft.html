@@ -2,299 +2,490 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Alpi Football Draft</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpi Draft - Fußballauktion</title>
+
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:linear-gradient(135deg,#061b13,#102b22,#07140f);
- color:white;font-family:Arial,sans-serif;text-align:center
+ margin:0;
+ background:radial-gradient(circle at top,#17264c,#070b18 65%);
+ color:white;
+ font-family:Arial,sans-serif;
+ text-align:center;
 }
-header{padding:22px 10px}
-h1{color:#50ff91;font-size:34px;margin:10px}
-.subtitle{color:#c7e9d4}
-.container{max-width:1000px;margin:auto;padding:12px}
+header{
+ padding:25px 10px;
+ background:linear-gradient(100deg,#e00030,#101b42,#075dff);
+ box-shadow:0 0 25px #174bff;
+}
+header h1{
+ margin:0;
+ font-size:clamp(28px,6vw,48px);
+ text-shadow:0 0 15px #8dbaff;
+}
+header p{color:#d8e3ff}
+.container{
+ max-width:1100px;
+ margin:auto;
+ padding:15px;
+}
 .panel{
- background:#142c22;border:1px solid #315b43;
- border-radius:18px;padding:18px;margin:15px 0
+ background:#111a30;
+ border:1px solid #3157a5;
+ border-radius:18px;
+ padding:20px;
+ margin:18px 0;
+ box-shadow:0 0 15px #102452;
 }
-.stats{display:flex;justify-content:space-around;flex-wrap:wrap;gap:12px}
-.stat{
- background:#1e3d2c;border-radius:12px;padding:15px;min-width:140px
-}
-.stat b{display:block;color:#62ff9d;font-size:26px;margin-top:8px}
-#turn{font-size:23px;font-weight:bold;color:#ffe66d}
+h2{color:#70a5ff}
+h3{color:#ff5878}
 .players{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
- gap:12px;margin-top:18px
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+ gap:15px;
 }
 .player{
- background:linear-gradient(160deg,#254c37,#142b20);
- border:2px solid #426b4c;border-radius:15px;padding:16px 10px
+ background:#0b1224;
+ border:1px solid #3157a5;
+ border-radius:15px;
+ padding:15px;
 }
-.player h3{margin:8px 0}
-.emoji{font-size:42px}
-.price{font-size:22px;color:#ffe66d;font-weight:bold}
-.rating{font-size:19px;color:#50ff91;margin:8px}
+.budget{
+ font-size:27px;
+ font-weight:bold;
+ color:#5dffb0;
+}
+.points{
+ color:#ffd66b;
+ font-size:20px;
+}
+.squad{
+ min-height:80px;
+ line-height:1.8;
+ color:#c9d8ff;
+}
+.auctionPlayer{
+ background:linear-gradient(135deg,#192c54,#10152b);
+ border:2px solid #477dff;
+ border-radius:18px;
+ padding:25px;
+ margin:15px auto;
+ max-width:500px;
+}
+.rating{
+ font-size:36px;
+ font-weight:bold;
+ color:#ffd700;
+}
+.bidInfo{
+ font-size:22px;
+ color:#6affbd;
+ margin:15px 0;
+}
+input{
+ background:#070d1c;
+ color:white;
+ border:1px solid #4a76ff;
+ border-radius:10px;
+ padding:14px;
+ font-size:18px;
+ width:100%;
+ max-width:250px;
+ margin:8px;
+}
 button{
- background:#50ff91;color:#092216;border:0;border-radius:12px;
- padding:13px 18px;font-size:16px;font-weight:bold;
- cursor:pointer;margin:8px
+ background:linear-gradient(100deg,#e00030,#064dff);
+ color:white;
+ font-weight:bold;
+ border:0;
+ border-radius:12px;
+ padding:13px 20px;
+ margin:6px;
+ cursor:pointer;
+ font-size:15px;
 }
-button:disabled{background:#777;color:#ddd;cursor:not-allowed}
-.secondary{background:#294b37;color:white}
-.team{
- display:inline-block;vertical-align:top;background:#183729;
- border:1px solid #426b4c;border-radius:15px;padding:15px;
- margin:8px;min-width:250px;max-width:100%
+button:hover{filter:brightness(1.25)}
+button:disabled{
+ opacity:.4;
+ cursor:not-allowed;
 }
-.team h2{color:#50ff91}
-.pick{padding:9px;border-bottom:1px solid #34523f}
+#message{
+ min-height:35px;
+ font-weight:bold;
+ font-size:18px;
+ color:#8db7ff;
+}
+.log{
+ text-align:left;
+ background:#080d1a;
+ border-radius:12px;
+ padding:15px;
+ max-height:220px;
+ overflow:auto;
+ color:#c6d6ff;
+ line-height:1.7;
+}
+.winner{
+ color:#5dffb0;
+ font-size:28px;
+ font-weight:bold;
+}
 .hidden{display:none}
-#message{font-size:18px;min-height:28px;color:#ffe66d;margin:10px}
-.winnerBox{
- background:linear-gradient(135deg,#1c5034,#183729);
- border:2px solid #50ff91;border-radius:18px;padding:20px;margin-top:15px
-}
-.total{font-size:30px;color:#50ff91;font-weight:bold}
-footer{padding:20px;color:#94b6a0}
+footer{padding:30px;color:#8594b8}
 </style>
 </head>
+
 <body>
 
 <header>
-<h1>⚽ ALPI FOOTBALL DRAFT</h1>
-<p class="subtitle">Stelle dein Traumteam zusammen!</p>
+<h1>⚽ ALPI DRAFT</h1>
+<p>Die ultimative Fußballer-Auktion</p>
 </header>
 
 <div class="container">
 
 <div class="panel">
-<div class="stats">
-<div class="stat">🟢 Spieler 1 Budget<b id="budget1">20 €</b></div>
-<div class="stat">🔵 Spieler 2 Budget<b id="budget2">20 €</b></div>
-<div class="stat">🏆 Picks<b id="picks">0 / 6</b></div>
-</div>
-</div>
-
-<div class="panel">
-<div id="turn">Spieler 1 ist dran!</div>
-<p id="message">Wählt euren ersten Spieler!</p>
-<div id="players" class="players"></div>
+<h2>📋 Spielregeln</h2>
+<p>👥 Zwei Spieler spielen gegeneinander.</p>
+<p>💶 Jeder startet mit <b>25 € Budget</b>.</p>
+<p>🔨 Ihr bietet abwechselnd auf Fußballer.</p>
+<p>⚽ Jeder Spieler braucht genau <b>3 Fußballer</b>.</p>
+<p>⭐ Jeder Fußballer hat einen festen Punktewert.</p>
+<p>🏆 Nach 6 Auktionen gewinnt das Team mit den meisten Punkten.</p>
+<p>🪙 Für eine abgeschlossene Runde gibt es <b>800 Alpi Games Coins</b>.</p>
 </div>
 
 <div class="panel">
 <h2>👥 Eure Teams</h2>
 
-<div class="team">
-<h2>🟢 Spieler 1</h2>
-<div id="list1">Noch keine Spieler</div>
-<p>Gesamtpunkte: <b id="score1">0</b></p>
+<div class="players">
+
+<div class="player">
+<h3>🔴 Spieler 1</h3>
+<div class="budget" id="budget1">25 €</div>
+<p>Team-Punkte: <span class="points" id="points1">0</span></p>
+<p>Ersteigerte Fußballer:</p>
+<div class="squad" id="squad1">Noch keine Spieler</div>
 </div>
 
-<div class="team">
-<h2>🔵 Spieler 2</h2>
-<div id="list2">Noch keine Spieler</div>
-<p>Gesamtpunkte: <b id="score2">0</b></p>
+<div class="player">
+<h3>🔵 Spieler 2</h3>
+<div class="budget" id="budget2">25 €</div>
+<p>Team-Punkte: <span class="points" id="points2">0</span></p>
+<p>Ersteigerte Fußballer:</p>
+<div class="squad" id="squad2">Noch keine Spieler</div>
+</div>
+
 </div>
 </div>
 
-<div id="finish" class="panel hidden">
-<div class="winnerBox">
-<h1>🏆 DRAFT ENDE!</h1>
-<h2 id="winner"></h2>
-<p id="finalScore"></p>
-</div>
-<button onclick="newRound()">🔄 Neue Runde</button>
+<div class="panel" id="auctionPanel">
+<h2>🔨 Aktuelle Auktion</h2>
+
+<div class="auctionPlayer">
+<h2 id="footballerName">Lamine Yamal</h2>
+<div class="rating" id="footballerRating">99 Punkte</div>
+<p id="footballerPosition">Rechtsaußen</p>
+
+<div class="bidInfo">
+Aktuelles Gebot: <span id="currentBid">1</span> €
 </div>
 
-<button class="secondary" onclick="newRound()">Neue Runde starten</button>
+<p>Höchstbietender: <b id="highestBidder">Noch niemand</b></p>
+<p>Am Zug: <b id="turn">Spieler 1</b></p>
+</div>
+
+<div id="message">Spieler 1 startet das erste Gebot!</div>
+
+<p>Dein Gebot in Euro:</p>
+<input id="bidInput" type="number" min="1" step="1" value="2">
+
+<br>
+
+<button id="bidButton" onclick="placeBid()">💰 Gebot abgeben</button>
+<button id="passButton" onclick="passAuction()">🤝 Passen / Zuschlag</button>
 
 </div>
 
-<footer>ALPI GAMES ⚽</footer>
+<div class="panel">
+<h2>📜 Auktionsverlauf</h2>
+<div class="log" id="log">Willkommen bei Alpi Draft! Die Auktion beginnt.</div>
+</div>
+
+<div class="panel hidden" id="resultPanel">
+<h2>🏆 Endauswertung</h2>
+<div id="result"></div>
+<button onclick="newGame()">🔄 Neue Runde spielen</button>
+</div>
+
+</div>
+
+<footer>ALPI DRAFT · Deine Fußball-Auktion</footer>
 
 <script>
-const pool=[
-{name:"Kylian Mbappé",price:6,rating:98},
-{name:"Erling Haaland",price:6,rating:97},
-{name:"Jude Bellingham",price:5,rating:95},
-{name:"Vinícius Jr.",price:6,rating:96},
-{name:"Lamine Yamal",price:5,rating:94},
-{name:"Harry Kane",price:5,rating:95},
-{name:"Kevin De Bruyne",price:5,rating:94},
-{name:"Mohamed Salah",price:5,rating:95},
-{name:"Pedri",price:4,rating:92},
-{name:"Florian Wirtz",price:5,rating:94},
-{name:"Jamal Musiala",price:5,rating:95},
-{name:"Bukayo Saka",price:5,rating:94},
-{name:"Rodri",price:5,rating:96},
-{name:"Lionel Messi",price:4,rating:95},
-{name:"Cristiano Ronaldo",price:4,rating:94},
-{name:"Neymar",price:3,rating:90},
-{name:"Virgil van Dijk",price:5,rating:93},
-{name:"Robert Lewandowski",price:5,rating:94},
-{name:"Ousmane Dembélé",price:4,rating:92},
-{name:"Antoine Griezmann",price:4,rating:92},
-{name:"Luka Modrić",price:3,rating:90},
-{name:"Phil Foden",price:5,rating:94},
-{name:"Cole Palmer",price:5,rating:93},
-{name:"Alexander Isak",price:4,rating:91},
-{name:"Gavi",price:3,rating:88},
-{name:"Raphinha",price:4,rating:92},
-{name:"Son Heung-min",price:4,rating:92},
-{name:"Joshua Kimmich",price:4,rating:91},
-{name:"Thomas Müller",price:3,rating:87},
-{name:"Xavi Simons",price:3,rating:89},
-{name:"Nico Williams",price:4,rating:92},
-{name:"Federico Valverde",price:5,rating:94},
-{name:"David Alaba",price:3,rating:86},
-{name:"Désiré Doué",price:3,rating:88},
-{name:"Alisson",price:4,rating:92},
-{name:"Ederson",price:4,rating:91},
-{name:"Sadio Mané",price:3,rating:87},
-{name:"Toni Kroos",price:3,rating:90},
-{name:"Bernardo Silva",price:4,rating:92},
-{name:"Zlatan Ibrahimović",price:3,rating:88},
-{name:"Sergio Ramos",price:3,rating:89},
-{name:"Andrea Pirlo",price:3,rating:90},
-{name:"Ronaldinho",price:4,rating:94},
-{name:"Ronaldo Nazário",price:4,rating:95},
-{name:"Pelé",price:4,rating:99},
-{name:"Diego Maradona",price:4,rating:97},
-{name:"Franz Beckenbauer",price:4,rating:95},
-{name:"Zinedine Zidane",price:4,rating:96}
+const PROFILE_KEY="alpiProfileV1";
+
+const footballers=[
+ {name:"Lamine Yamal",points:99,pos:"Rechtsaußen"},
+ {name:"Kylian Mbappé",points:97,pos:"Stürmer"},
+ {name:"Erling Haaland",points:96,pos:"Stürmer"},
+ {name:"Vinícius Júnior",points:96,pos:"Linksaußen"},
+ {name:"Mohamed Salah",points:90,pos:"Rechtsaußen"},
+ {name:"Jude Bellingham",points:94,pos:"Mittelfeld"},
+ {name:"Kevin De Bruyne",points:92,pos:"Mittelfeld"},
+ {name:"Harry Kane",points:93,pos:"Stürmer"},
+ {name:"Cristiano Ronaldo",points:91,pos:"Stürmer"},
+ {name:"Lionel Messi",points:95,pos:"Rechtsaußen"},
+ {name:"Pedri",points:91,pos:"Mittelfeld"},
+ {name:"Bukayo Saka",points:91,pos:"Rechtsaußen"},
+ {name:"Phil Foden",points:90,pos:"Mittelfeld"},
+ {name:"Rodri",points:93,pos:"Defensives Mittelfeld"},
+ {name:"Luka Modrić",points:89,pos:"Mittelfeld"},
+ {name:"Robert Lewandowski",points:90,pos:"Stürmer"}
 ];
 
-let available=[];
+let budgets=[25,25];
 let teams=[[],[]];
-let budgets=[20,20];
-let current=0;
-let picks=0;
+let auctionIndex=0;
+let auctionPool=[];
+let currentBid=1;
+let highestBidder=-1;
+let turn=0;
+let gameOver=false;
 let finished=false;
+let awarded=false;
+let roundNumber=1;
 
-function shuffle(arr){
- for(let i=arr.length-1;i>0;i--){
-  const j=Math.floor(Math.random()*(i+1));
-  [arr[i],arr[j]]=[arr[j],arr[i]];
+function shuffle(array){
+ for(let i=array.length-1;i>0;i--){
+  let j=Math.floor(Math.random()*(i+1));
+  [array[i],array[j]]=[array[j],array[i]];
  }
- return arr;
+ return array;
 }
 
-function total(team){
- return team.reduce((sum,p)=>sum+p.rating,0);
-}
-
-function newRound(){
- available=shuffle([...pool]).slice(0,6);
+function startGame(){
+ budgets=[25,25];
  teams=[[],[]];
- budgets=[20,20];
- current=0;
- picks=0;
+ auctionIndex=0;
+ auctionPool=shuffle([...footballers]).slice(0,6);
+ currentBid=1;
+ highestBidder=-1;
+ turn=0;
+ gameOver=false;
  finished=false;
- document.getElementById("finish").classList.add("hidden");
- document.getElementById("message").textContent="Wählt euren ersten Spieler!";
- render();
+ awarded=false;
+
+ document.getElementById("resultPanel").classList.add("hidden");
+ document.getElementById("auctionPanel").classList.remove("hidden");
+
+ updateUI();
+ showFootballer();
+ log("Neue Runde gestartet! Beide Spieler haben 25 €.");
 }
 
-function render(){
- document.getElementById("budget1").textContent=budgets[0]+" €";
- document.getElementById("budget2").textContent=budgets[1]+" €";
- document.getElementById("picks").textContent=picks+" / 6";
- document.getElementById("score1").textContent=total(teams[0]);
- document.getElementById("score2").textContent=total(teams[1]);
-
- document.getElementById("turn").textContent=finished?
- "Draft beendet!":"Spieler "+(current+1)+" ist dran!";
-
- const box=document.getElementById("players");
- box.innerHTML="";
-
- available.forEach((p,index)=>{
-  const card=document.createElement("div");
-  card.className="player";
-  card.innerHTML=`
-   <div class="emoji">⚽</div>
-   <h3>${p.name}</h3>
-   <div class="price">${p.price} €</div>
-   <div class="rating">⭐ ${p.rating} Punkte</div>
-   <button ${finished||teams[current].length>=3||budgets[current]<p.price?"disabled":""}>
-   Auswählen
-   </button>
-  `;
-  card.querySelector("button").onclick=()=>pick(index);
-  box.appendChild(card);
- });
-
- updateTeams();
-}
-
-function pick(index){
- if(finished)return;
- const p=available[index];
- if(budgets[current]<p.price)return;
- if(teams[current].length>=3)return;
-
- teams[current].push(p);
- budgets[current]-=p.price;
- available.splice(index,1);
- picks++;
-
- document.getElementById("message").textContent=
- p.name+" wurde von Spieler "+(current+1)+" ausgewählt!";
-
- if(teams[0].length===3 && teams[1].length===3){
-  finished=true;
-  render();
-  showFinish();
+function showFootballer(){
+ if(auctionIndex>=auctionPool.length){
+  finishGame();
   return;
  }
 
- current=current===0?1:0;
+ let f=auctionPool[auctionIndex];
 
- // Überspringen, falls der nächste Spieler nichts auswählen kann
- if(teams[current].length>=3 ||
-    !available.some(p=>p.price<=budgets[current])){
-  current=current===0?1:0;
- }
+ currentBid=1;
+ highestBidder=-1;
+ turn=0;
 
- render();
+ document.getElementById("footballerName").textContent=f.name;
+ document.getElementById("footballerRating").textContent=f.points+" Punkte";
+ document.getElementById("footballerPosition").textContent=f.pos;
+ document.getElementById("currentBid").textContent=currentBid;
+ document.getElementById("highestBidder").textContent="Noch niemand";
+ document.getElementById("turn").textContent="Spieler 1";
+ document.getElementById("message").textContent=
+ "Spieler 1 beginnt. Mindestgebot: 1 €";
+ document.getElementById("bidInput").value=2;
+ document.getElementById("bidInput").min=2;
+
+ updateButtons();
 }
 
-function updateTeams(){
- document.getElementById("list1").innerHTML=
- teams[0].length?teams[0].map(p=>
- `<div class="pick">⚽ ${p.name}<br>${p.price} € | ⭐ ${p.rating}</div>`
- ).join(""):"Noch keine Spieler";
+function placeBid(){
+ if(gameOver)return;
 
- document.getElementById("list2").innerHTML=
- teams[1].length?teams[1].map(p=>
- `<div class="pick">⚽ ${p.name}<br>${p.price} € | ⭐ ${p.rating}</div>`
- ).join(""):"Noch keine Spieler";
-}
+ let amount=parseInt(document.getElementById("bidInput").value);
+ let player=turn;
 
-function showFinish(){
- document.getElementById("finish").classList.remove("hidden");
-
- const s1=total(teams[0]);
- const s2=total(teams[1]);
-
- if(s1>s2){
-  document.getElementById("winner").textContent="🟢 Spieler 1 gewinnt!";
- }else if(s2>s1){
-  document.getElementById("winner").textContent="🔵 Spieler 2 gewinnt!";
- }else{
-  document.getElementById("winner").textContent="🤝 Unentschieden!";
+ if(!Number.isInteger(amount)||amount<=currentBid){
+  message("Dein Gebot muss höher als "+currentBid+" € sein.");
+  return;
  }
 
- document.getElementById("finalScore").textContent=
- "Spieler 1: "+s1+" Punkte | Spieler 2: "+s2+" Punkte";
+ if(amount>budgets[player]){
+  message("Du hast nicht genug Budget!");
+  return;
+ }
+
+ if(teams[player].length>=3){
+  message("Du hast bereits 3 Spieler. Du kannst nicht mehr bieten.");
+  return;
+ }
+
+ currentBid=amount;
+ highestBidder=player;
+
+ log("Spieler "+(player+1)+" bietet "+amount+" € auf "+auctionPool[auctionIndex].name+".");
+
+ turn=1-player;
+
+ document.getElementById("currentBid").textContent=currentBid;
+ document.getElementById("highestBidder").textContent="Spieler "+(highestBidder+1);
+ document.getElementById("turn").textContent="Spieler "+(turn+1);
 
  document.getElementById("message").textContent=
- "Alle Spieler wurden ausgewählt!";
+ "Spieler "+(turn+1)+": Jetzt überbieten oder passen!";
+
+ document.getElementById("bidInput").value=currentBid+1;
+ document.getElementById("bidInput").min=currentBid+1;
+
+ updateButtons();
 }
 
-newRound();
+function passAuction(){
+ if(gameOver)return;
+
+ if(highestBidder===-1){
+  message("Erst muss jemand ein Gebot abgeben!");
+  return;
+ }
+
+ // Der Spieler am Zug passt.
+ // Der bisherige Höchstbietende gewinnt die Auktion.
+ let winner=highestBidder;
+ let price=currentBid;
+ let f=auctionPool[auctionIndex];
+
+ if(budgets[winner]<price){
+  message("Der Höchstbietende hat nicht mehr genug Budget!");
+  return;
+ }
+
+ budgets[winner]-=price;
+ teams[winner].push({
+  name:f.name,
+  points:f.points,
+  price:price
+ });
+
+ log("Spieler "+(winner+1)+" bekommt "+f.name+
+ " für "+price+" €. Budget übrig: "+budgets[winner]+" €.");
+
+ auctionIndex++;
+
+ updateUI();
+
+ if(auctionIndex>=auctionPool.length){
+  finishGame();
+ }else{
+  showFootballer();
+ }
+}
+
+function updateButtons(){
+ let player=turn;
+
+ document.getElementById("bidButton").disabled=
+ teams[player].length>=3||budgets[player]<=currentBid;
+
+ document.getElementById("passButton").disabled=
+ highestBidder===-1;
+}
+
+function updateUI(){
+ document.getElementById("budget1").textContent=budgets[0]+" €";
+ document.getElementById("budget2").textContent=budgets[1]+" €";
+
+ document.getElementById("points1").textContent=
+ teams[0].reduce((s,p)=>s+p.points,0);
+
+ document.getElementById("points2").textContent=
+ teams[1].reduce((s,p)=>s+p.points,0);
+
+ document.getElementById("squad1").innerHTML=
+ teams[0].length?teams[0].map(p=>p.name+" ("+p.points+" Pkt. · "+p.price+" €)").join("<br>"):"Noch keine Spieler";
+
+ document.getElementById("squad2").innerHTML=
+ teams[1].length?teams[1].map(p=>p.name+" ("+p.points+" Pkt. · "+p.price+" €)").join("<br>"):"Noch keine Spieler";
+
+ updateButtons();
+}
+
+function finishGame(){
+ gameOver=true;
+ finished=true;
+
+ document.getElementById("auctionPanel").classList.add("hidden");
+ document.getElementById("resultPanel").classList.remove("hidden");
+
+ let p1=teams[0].reduce((s,p)=>s+p.points,0);
+ let p2=teams[1].reduce((s,p)=>s+p.points,0);
+
+ let text="";
+
+ if(p1>p2){
+  text="<div class='winner'>🏆 Spieler 1 gewinnt!</div>";
+ }else if(p2>p1){
+  text="<div class='winner'>🏆 Spieler 2 gewinnt!</div>";
+ }else{
+  text="<div class='winner'>🤝 Unentschieden!</div>";
+ }
+
+ text+="<h3>Endstand</h3>";
+ text+="<p>Spieler 1: "+p1+" Punkte</p>";
+ text+="<p>Spieler 2: "+p2+" Punkte</p>";
+ text+="<p>Spieler 1 Restbudget: "+budgets[0]+" €</p>";
+ text+="<p>Spieler 2 Restbudget: "+budgets[1]+" €</p>";
+
+ document.getElementById("result").innerHTML=text;
+
+ if(!awarded){
+  awarded=true;
+  addCoins(800);
+  message("Runde beendet! +800 Alpi Games Coins!");
+  log("Beide Teams sind fertig. 800 Coins wurden gutgeschrieben.");
+ }
+}
+
+function addCoins(amount){
+ let profile={coins:0};
+
+ try{
+  profile=JSON.parse(localStorage.getItem(PROFILE_KEY))||profile;
+ }catch(e){}
+
+ profile.coins=(profile.coins||0)+amount;
+
+ localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));
+}
+
+function message(text){
+ document.getElementById("message").textContent=text;
+}
+
+function log(text){
+ let box=document.getElementById("log");
+ box.innerHTML+="<br>"+text;
+ box.scrollTop=box.scrollHeight;
+}
+
+function newGame(){
+ roundNumber++;
+ startGame();
+}
+
+startGame();
 </script>
+
 </body>
 </html>
