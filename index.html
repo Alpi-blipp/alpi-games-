@@ -562,9 +562,14 @@ function showPage(id){
 }
 
 function closeIntro(){
- document.getElementById("intro").style.display="none";
+  const intro = document.getElementById("intro");
+  if(intro){
+    intro.style.display = "none";
+    intro.remove();
+  }
 }
-setTimeout(closeIntro,3200);
+
+setTimeout(closeIntro, 2000);
 
 /* ADMIN: Kontostand wird direkt auf eine Milliarde gesetzt */
 function activateAdmin(){
