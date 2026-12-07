@@ -7,73 +7,56 @@
 
 <style>
 *{box-sizing:border-box}
-:root{
- --red:#ff1744;
- --blue:#168cff;
- --black:#05060a;
- --white:#fff;
-}
 body{
  margin:0;
- background:
- radial-gradient(ellipse at 10% 10%,#101d45 0%,transparent 40%),
- radial-gradient(ellipse at 90% 30%,#360b19 0%,transparent 40%),
- #05060a;
  color:white;
  font-family:Arial,sans-serif;
- overflow-x:hidden;
+ background:
+ radial-gradient(ellipse at 5% 10%,#102c68 0%,transparent 40%),
+ radial-gradient(ellipse at 95% 25%,#460d20 0%,transparent 40%),
+ #050609;
 }
-body:before{
- content:"";
- position:fixed;
- inset:0;
- pointer-events:none;
- z-index:-1;
- background:linear-gradient(120deg,transparent 35%,rgba(0,100,255,.07),transparent 65%);
-}
+button,a,input{font-family:inherit}
 #intro{
  position:fixed;
  inset:0;
  z-index:9999;
  display:flex;
- flex-direction:column;
  justify-content:center;
  align-items:center;
  text-align:center;
  overflow:hidden;
- background:#030409;
+ background:#020308;
 }
 #intro:before{
  content:"";
  position:absolute;
- width:70vw;
- height:70vw;
- background:#075bff;
- filter:blur(100px);
- opacity:.25;
+ width:75vw;
+ height:75vw;
  left:-20%;
  top:-20%;
+ background:#006aff;
+ filter:blur(100px);
+ opacity:.35;
  animation:blueGlow 4s infinite alternate;
 }
 #intro:after{
  content:"";
  position:absolute;
- width:70vw;
- height:70vw;
- background:#ff1744;
- filter:blur(110px);
- opacity:.23;
+ width:75vw;
+ height:75vw;
  right:-20%;
  bottom:-20%;
+ background:#ff003c;
+ filter:blur(100px);
+ opacity:.32;
  animation:redGlow 4s infinite alternate;
 }
 @keyframes blueGlow{
- from{transform:translate(0,0)}
- to{transform:translate(30%,20%)}
+ to{transform:translate(40%,20%)}
 }
 @keyframes redGlow{
- from{transform:translate(0,0)}
- to{transform:translate(-25%,-20%)}
+ to{transform:translate(-40%,-25%)}
 }
 .intro-content{
  position:relative;
@@ -81,75 +64,74 @@ body:before{
  padding:20px;
 }
 .intro-logo{
- color:white;
  font-family:"Brush Script MT","Segoe Script",cursive;
- font-size:clamp(55px,12vw,100px);
+ font-size:clamp(60px,12vw,105px);
  font-weight:normal;
  font-style:italic;
- text-shadow:0 0 15px #fff,0 0 35px #168cff;
- animation:introAppear 1.4s ease;
-}
-.intro-sub{
  color:white;
- font-family:"Brush Script MT","Segoe Script",cursive;
- font-size:clamp(25px,6vw,43px);
- text-shadow:0 0 12px #ff1744;
+ text-shadow:0 0 12px white,0 0 30px #168cff;
+ animation:appear 1.5s ease;
 }
-@keyframes introAppear{
- from{opacity:0;transform:scale(.75)}
+.intro-slogan{
+ font-family:"Brush Script MT","Segoe Script",cursive;
+ font-size:clamp(28px,6vw,48px);
+ color:white;
+ text-shadow:0 0 15px #ff1744;
+}
+@keyframes appear{
+ from{opacity:0;transform:scale(.7)}
  to{opacity:1;transform:scale(1)}
 }
 .loader{
- width:240px;
+ width:250px;
  max-width:80vw;
- height:6px;
+ height:7px;
  margin:25px auto;
- background:#171820;
  border-radius:20px;
+ background:#181925;
  overflow:hidden;
- box-shadow:0 0 12px #168cff;
+ box-shadow:0 0 15px #168cff;
 }
 .loader-fill{
  width:0;
  height:100%;
  background:linear-gradient(90deg,#168cff,#fff,#ff1744);
- animation:load 3s linear forwards;
+ animation:loading 3s linear forwards;
 }
-@keyframes load{to{width:100%}}
+@keyframes loading{to{width:100%}}
 #intro button{
  position:relative;
  z-index:3;
+ color:white;
  background:#11131d;
  border:1px solid #168cff;
- color:white;
  padding:12px 25px;
  border-radius:30px;
- box-shadow:0 0 15px #168cff55;
 }
 header{
  text-align:center;
- padding:30px 15px;
- background:linear-gradient(120deg,#05060a,#111b36,#260914,#05060a);
+ padding:28px 15px;
+ background:linear-gradient(120deg,#03050b,#101b39,#270b18,#03050b);
  border-bottom:2px solid #ff1744;
  box-shadow:0 0 25px #ff174433;
 }
 .logo{
- color:white;
  font-family:"Brush Script MT","Segoe Script",cursive;
- font-size:clamp(45px,9vw,75px);
+ font-size:clamp(45px,9vw,80px);
  font-style:italic;
- text-shadow:0 0 10px white,0 0 25px #168cff,0 0 40px #ff1744;
+ color:white;
+ text-shadow:0 0 12px white,0 0 30px #168cff,0 0 40px #ff1744;
 }
 header p{
  color:#ddd;
  text-shadow:0 0 8px #168cff;
 }
-.coins-pill{
+.coin-pill{
  display:inline-block;
  padding:10px 20px;
- border:1px solid #ffd447;
  border-radius:25px;
- background:#11121b;
+ background:#10121b;
+ border:1px solid #ffd447;
  color:#ffd447;
  box-shadow:0 0 15px #ffd44722;
 }
@@ -184,7 +166,10 @@ main{
  padding:22px;
 }
 .page{display:none}
-.page.active{display:block;animation:pageIn .25s ease}
+.page.active{
+ display:block;
+ animation:pageIn .25s ease;
+}
 @keyframes pageIn{
  from{opacity:0;transform:translateY(8px)}
  to{opacity:1;transform:translateY(0)}
@@ -247,15 +232,8 @@ h2{
  border-color:#168cff;
  box-shadow:0 0 22px #168cff44,0 0 12px #ff174422;
 }
-.game h3{
- font-size:21px;
- margin:8px 0;
-}
-.game p{
- color:#aeb3c5;
- line-height:1.5;
- flex:1;
-}
+.game h3{font-size:21px;margin:8px 0}
+.game p{color:#aeb3c5;line-height:1.5;flex:1}
 button,.btn{
  cursor:pointer;
  border:0;
@@ -317,13 +295,13 @@ input:focus{
  margin:8px 0;
  border-left:3px solid #168cff;
 }
+.message{margin-top:12px;color:#8cffba}
 footer{
  text-align:center;
  padding:30px;
  color:#777;
  border-top:1px solid #222538;
 }
-.message{margin-top:12px;color:#8cffba}
 @media(max-width:600px){
  main{padding:14px}
  .hero{padding:22px}
@@ -338,7 +316,7 @@ footer{
 <div id="intro">
  <div class="intro-content">
   <div class="intro-logo">Alpi Games</div>
-  <div class="intro-sub">Deine Spiele. Deine Welt.</div>
+  <div class="intro-slogan">Deine Spiele. Deine Welt.</div>
   <div class="loader"><div class="loader-fill"></div></div>
   <p style="color:#bbb">Deine Spielwelt wird geladen ...</p>
   <button onclick="closeIntro()">Überspringen</button>
@@ -348,7 +326,7 @@ footer{
 <header>
  <div class="logo">Alpi Games</div>
  <p>Deine Spiele. Deine Welt.</p>
- <div class="coins-pill">🪙 <span id="headerCoins">0</span> Coins</div>
+ <div class="coin-pill">🪙 <span id="headerCoins">0</span> Coins</div>
 </header>
 
 <nav>
@@ -588,13 +566,22 @@ function closeIntro(){
 }
 setTimeout(closeIntro,3200);
 
+/* ADMIN: Kontostand wird direkt auf eine Milliarde gesetzt */
+function activateAdmin(){
+ localStorage.setItem(ADMIN_KEY,"true");
+ let p=getProfile();
+ p.coins=1000000000;
+ saveProfile(p);
+ updateUI();
+}
+
 function redeemHomeCode(){
  let code=document.getElementById("homeCode").value.trim().toUpperCase();
  let msg=document.getElementById("homeCodeMessage");
 
  if(code===ADMIN_CODE){
   activateAdmin();
-  msg.textContent="Admin aktiviert! 1 Milliarde Coins hinzugefügt.";
+  msg.textContent="Admin aktiviert! Dein Kontostand beträgt jetzt 1 Milliarde Coins.";
  }else if(code===PREMIUM_CODE){
   unlockPremium();
   msg.textContent="Premium erfolgreich freigeschaltet!";
@@ -610,21 +597,11 @@ function redeemAdmin(){
 
  if(code===ADMIN_CODE){
   activateAdmin();
-  msg.textContent="Admin aktiviert! 1 Milliarde Coins hinzugefügt.";
+  msg.textContent="Admin aktiviert! Dein Kontostand beträgt jetzt 1 Milliarde Coins.";
  }else{
   msg.textContent="Falscher Admin-Code.";
  }
  updateUI();
-}
-
-function activateAdmin(){
- let already=localStorage.getItem(ADMIN_KEY)==="true";
- localStorage.setItem(ADMIN_KEY,"true");
-
- // Die Milliarde wird nur beim erstmaligen Freischalten gutgeschrieben.
- if(!already){
-  addCoins(1000000000);
- }
 }
 
 function redeemPremium(){
@@ -717,12 +694,13 @@ function updateUI(){
  let coins=getCoins();
  let premium=isPremium();
  let stats=getStats();
+ let formatted=coins.toLocaleString("de-DE");
 
- document.getElementById("headerCoins").textContent=coins.toLocaleString("de-DE");
- document.getElementById("homeCoins").textContent=coins.toLocaleString("de-DE");
- document.getElementById("shopCoins").textContent=coins.toLocaleString("de-DE");
- document.getElementById("profileCoins").textContent=coins.toLocaleString("de-DE");
- document.getElementById("rankingCoins").textContent=coins.toLocaleString("de-DE");
+ document.getElementById("headerCoins").textContent=formatted;
+ document.getElementById("homeCoins").textContent=formatted;
+ document.getElementById("shopCoins").textContent=formatted;
+ document.getElementById("profileCoins").textContent=formatted;
+ document.getElementById("rankingCoins").textContent=formatted;
 
  document.getElementById("homeName").textContent=p.name;
  document.getElementById("profileDisplayName").textContent=p.name;
