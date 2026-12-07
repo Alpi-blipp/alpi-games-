@@ -568,6 +568,28 @@ setTimeout(closeIntro,3200);
 
 /* ADMIN: Kontostand wird direkt auf eine Milliarde gesetzt */
 function activateAdmin(){
+  try {
+    let p = JSON.parse(localStorage.getItem("alpiProfileV1")) || {};
+    p.name = p.name || "Spieler";
+    p.extras = Array.isArray(p.extras) ? p.extras : [];
+    p.coins = 1000000000;
+
+    localStorage.setItem("alpiProfileV1", JSON.stringify(p));
+    localStorage.setItem("alpiAdminV1", "true");
+
+    document.getElementById("headerCoins").textContent = "1.000.000.000";
+    document.getElementById("homeCoins").textContent = "1.000.000.000";
+    document.getElementById("shopCoins").textContent = "1.000.000.000";
+    document.getElementById("profileCoins").textContent = "1.000.000.000";
+    document.getElementById("rankingCoins").textContent = "1.000.000.000";
+
+    updateUI();
+    return true;
+  } catch(e) {
+    alert("Fehler beim Speichern der Coins!");
+    return false;
+  }
+}
  localStorage.setItem(ADMIN_KEY,"true");
  let p=getProfile();
  p.coins=1000000000;
