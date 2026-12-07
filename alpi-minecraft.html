@@ -6,27 +6,26 @@
 <title>Alpi Minecraft</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#182536;color:white;font-family:Arial;touch-action:none}
-canvas{display:block;width:100vw;height:100vh}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#182536;font-family:Arial;touch-action:none}
+canvas{display:block;width:100%;height:100%}
 #startScreen{position:fixed;inset:0;z-index:20;background:linear-gradient(#173b29,#101b28);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
 #startBox{max-width:480px;background:#172b20;border:3px solid #78b956;border-radius:20px;padding:25px;box-shadow:0 0 35px #000}
 h1{font-size:35px;color:#91e36e}
 button{border:0;border-radius:10px;padding:12px 15px;margin:4px;font-weight:bold;font-size:15px;background:#82c65b;color:#14230e;touch-action:none}
 button:active{filter:brightness(.8);transform:scale(.96)}
 #status{color:#ffe28a;min-height:35px}
-#hud{display:none;position:fixed;top:10px;left:10px;z-index:5;text-shadow:1px 2px 3px black;pointer-events:none}
+#hud{display:none;position:fixed;top:10px;left:10px;z-index:5;text-shadow:1px 2px 3px black;pointer-events:none;color:white}
 #hotbar{display:none;position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:6;background:#18202dcc;border:2px solid #aaa;border-radius:10px;padding:4px;white-space:nowrap}
 #hotbar button{padding:9px 10px;margin:2px}
 #movement{display:none;position:fixed;left:10px;bottom:85px;z-index:7}
 #movement button{width:53px;height:49px;background:#ffffffbb;font-size:20px}
 #actions{display:none;position:fixed;right:8px;bottom:85px;z-index:7;text-align:right}
 #actions button{display:block;width:112px;background:#ffffffdd;margin:5px 0}
-#lookHelp{display:none;position:fixed;right:10px;top:12px;z-index:5;color:white;text-shadow:1px 2px 3px black;pointer-events:none;font-size:12px}
-#message{position:fixed;top:65px;left:50%;transform:translateX(-50%);z-index:8;text-shadow:1px 2px 4px black;pointer-events:none}
+#message{position:fixed;top:65px;left:50%;transform:translateX(-50%);z-index:8;text-shadow:1px 2px 4px black;color:white;pointer-events:none}
 #crosshair{
- display:none;position:fixed;z-index:9;left:50%;top:50%;
- transform:translate(-50%,-50%);width:18px;height:18px;
- color:white;font-size:22px;font-weight:normal;line-height:18px;
+ display:none;position:fixed;z-index:15;left:50%;top:50%;
+ transform:translate(-50%,-50%);width:20px;height:20px;
+ color:white;font-size:22px;font-weight:normal;line-height:20px;
  text-align:center;text-shadow:0 0 3px black,0 0 3px black;
  pointer-events:none
 }
@@ -37,7 +36,7 @@ button:active{filter:brightness(.8);transform:scale(.96)}
 <div id="startScreen">
  <div id="startBox">
   <h1>🌳 ALPI MINECRAFT</h1>
-  <p>Erkunde eine große Blockwelt, baue Häuser und grabe geheime Tunnel!</p>
+  <p>Erkunde deine Blockwelt und baue deine eigene Welt!</p>
   <button id="startButton">SPIEL STARTEN</button>
   <p id="status">Bereit zum Starten</p>
  </div>
@@ -50,7 +49,6 @@ button:active{filter:brightness(.8);transform:scale(.96)}
  <div id="selected">Block: Gras</div>
  <div id="position"></div>
 </div>
-<div id="lookHelp">Bildschirm ziehen = umsehen</div>
 <div id="message"></div>
 
 <div id="hotbar">
@@ -94,12 +92,11 @@ async function startGame(){
   console.error(error);
   button.disabled=false;
   button.textContent="NOCHMAL VERSUCHEN";
-  status.textContent="Das Spiel konnte nicht geladen werden. Prüfe deine Internetverbindung.";
+  status.textContent="Spiel konnte nicht geladen werden. Prüfe deine Internetverbindung.";
  }
 }
 
 function createGame(THREE){
-
  const scene=new THREE.Scene();
  scene.background=new THREE.Color(0x87ceeb);
  scene.fog=new THREE.Fog(0x87ceeb,35,100);
@@ -108,13 +105,12 @@ function createGame(THREE){
  const renderer=new THREE.WebGLRenderer({antialias:true});
  renderer.setSize(innerWidth,innerHeight);
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
- renderer.shadowMap.enabled=true;
  document.body.appendChild(renderer.domElement);
 
- scene.add(new THREE.HemisphereLight(0xffffff,0x596b43,1.8));
+ const hemi=new THREE.HemisphereLight(0xffffff,0x596b43,1.8);
+ scene.add(hemi);
  const sun=new THREE.DirectionalLight(0xffffff,2);
  sun.position.set(25,40,20);
- sun.castShadow=true;
  scene.add(sun);
 
  const materials={
@@ -125,13 +121,12 @@ function createGame(THREE){
   leaves:new THREE.MeshLambertMaterial({color:0x287a32}),
   sand:new THREE.MeshLambertMaterial({color:0xd9c27a})
  };
-
  const cube=new THREE.BoxGeometry(1,1,1);
  const blocks=[];
  const blockMap=new Map();
  const groundTop=new Map();
- const columnKey=(x,z)=>x+","+z;
- const blockKey=(x,y,z)=>x+","+y+","+z;
+ const columnKey=(x,z)=>Math.round(x)+","+Math.round(z);
+ const blockKey=(x,y,z)=>Math.round(x)+","+Math.round(y)+","+Math.round(z);
 
  function addBlock(x,y,z,type,terrain=false){
   x=Math.round(x);y=Math.round(y);z=Math.round(z);
@@ -139,8 +134,8 @@ function createGame(THREE){
   if(blockMap.has(k))return null;
   const mesh=new THREE.Mesh(cube,materials[type]||materials.grass);
   mesh.position.set(x,y,z);
-  mesh.receiveShadow=true;
   mesh.userData={x,y,z,type,terrain};
+  mesh.receiveShadow=true;
   scene.add(mesh);
   blocks.push(mesh);
   blockMap.set(k,mesh);
@@ -159,13 +154,13 @@ function createGame(THREE){
   const index=blocks.indexOf(mesh);
   if(index>=0)blocks.splice(index,1);
   if(terrain&&groundTop.get(columnKey(x,z))===y){
-   let next=null;
+   let highest=null;
    for(let yy=y-1;yy>=-12;yy--){
     const found=blockMap.get(blockKey(x,yy,z));
-    if(found&&found.userData.terrain){next=yy;break;}
+    if(found&&found.userData.terrain){highest=yy;break;}
    }
-   if(next===null)groundTop.delete(columnKey(x,z));
-   else groundTop.set(columnKey(x,z),next);
+   if(highest===null)groundTop.delete(columnKey(x,z));
+   else groundTop.set(columnKey(x,z),highest);
   }
  }
 
@@ -188,7 +183,7 @@ function createGame(THREE){
  }
 
  function surfaceY(x,z){
-  const k=columnKey(Math.round(x),Math.round(z));
+  const k=columnKey(x,z);
   if(groundTop.has(k))return groundTop.get(k)+.5;
   return -8;
  }
@@ -234,18 +229,18 @@ function createGame(THREE){
   if(old)removeBlock(old);
  }
 
- // Spielfigur
+ // Kleinere Spielfigur
  const player=new THREE.Group();
  const skin=new THREE.MeshLambertMaterial({color:0xe5b68d});
  const shirt=new THREE.MeshLambertMaterial({color:0x2479cc});
  const pants=new THREE.MeshLambertMaterial({color:0x253d75});
  const head=new THREE.Mesh(cube,skin);
- head.scale.set(.65,.65,.65);head.position.y=2.1;player.add(head);
+ head.scale.set(.42,.42,.42);head.position.y=1.25;player.add(head);
  const body=new THREE.Mesh(cube,shirt);
- body.scale.set(.75,.9,.4);body.position.y=1.35;player.add(body);
- for(const x of [-.22,.22]){
+ body.scale.set(.5,.62,.3);body.position.y=.78;player.add(body);
+ for(const x of [-.15,.15]){
   const leg=new THREE.Mesh(cube,pants);
-  leg.scale.set(.28,.75,.32);leg.position.set(x,.5,0);player.add(leg);
+  leg.scale.set(.19,.48,.23);leg.position.set(x,.23,0);player.add(leg);
  }
  player.position.set(0,surfaceY(0,0),0);
  scene.add(player);
@@ -277,55 +272,56 @@ function createGame(THREE){
   document.getElementById("selected").textContent="Block: "+type;
  };
 
- // Zielkreuz: Der Strahl geht exakt durch die Bildschirmmitte
+ // Zielstrahl genau durch die Mitte des iPad-Bildschirms
  function getTarget(){
-  raycaster.setFromCamera(center,camera);
+  raycaster.setFromCamera(new THREE.Vector2(0,0),camera);
   const hits=raycaster.intersectObjects(blocks,false);
   return hits.find(h=>h.distance<8)||null;
  }
 
+ // Bodenblöcke sind ganz normale abbaubare Blöcke.
  function mineBlock(){
   const hit=getTarget();
   if(hit){
-   removeBlock(hit.object);
+   const obj=hit.object;
+   const oldX=obj.userData.x;
+   const oldY=obj.userData.y;
+   const oldZ=obj.userData.z;
+   removeBlock(obj);
    say("Block abgebaut!");
+   // Die Spielfigur fällt, wenn der Boden unter ihr entfernt wurde.
+   if(Math.round(player.position.x)===oldX&&Math.round(player.position.z)===oldZ&&oldY<player.position.y){
+    velocityY=Math.min(velocityY,0);
+    onGround=false;
+   }
   }else say("Kein Block im Fadenkreuz!");
  }
 
  function buildBlock(){
   const hit=getTarget();
-  if(hit){
-   const normal=hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
-   const p=hit.object.position.clone().add(normal);
-   const x=Math.round(p.x),y=Math.round(p.y),z=Math.round(p.z);
-   if(Math.abs(x-player.position.x)<1.1&&Math.abs(z-player.position.z)<1.1&&y<player.position.y+2.5){
-    say("Zu nah an deiner Figur!");
-    return;
-   }
-   addBlock(x,y,z,selected,false);
-  }else{
-   const direction=new THREE.Vector3(
-    Math.sin(yaw)*Math.cos(pitch),
-    Math.sin(pitch),
-    -Math.cos(yaw)*Math.cos(pitch)
-   );
-   const p=camera.position.clone().add(direction.multiplyScalar(4));
-   addBlock(Math.round(p.x),Math.round(p.y),Math.round(p.z),selected,false);
+  if(!hit){say("Ziele zuerst auf einen Block!");return;}
+  const normal=hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+  const p=hit.object.position.clone().add(normal);
+  const x=Math.round(p.x),y=Math.round(p.y),z=Math.round(p.z);
+  if(Math.abs(x-player.position.x)<.65&&Math.abs(z-player.position.z)<.65&&y<player.position.y+1.5){
+   say("Zu nah an deiner Figur!");
+   return;
   }
-  say("Block aufgebaut!");
+  if(addBlock(x,y,z,selected,false))say("Block aufgebaut!");
+  else say("Dort ist schon ein Block!");
  }
 
  function makeCreeper(){
   const c=new THREE.Group();
   const green=new THREE.MeshLambertMaterial({color:0x37a33e});
   const body=new THREE.Mesh(cube,green);
-  body.scale.set(.75,1.25,.55);body.position.y=1;c.add(body);
+  body.scale.set(.65,1,.5);body.position.y=.8;c.add(body);
   const head=new THREE.Mesh(cube,green);
-  head.scale.set(.75,.75,.65);head.position.y=2;c.add(head);
+  head.scale.set(.6,.6,.55);head.position.y=1.6;c.add(head);
   const dark=new THREE.MeshBasicMaterial({color:0x101010});
-  for(const x of [-.2,.2]){
-   const eye=new THREE.Mesh(new THREE.BoxGeometry(.13,.13,.04),dark);
-   eye.position.set(x,2.1,-.34);c.add(eye);
+  for(const x of [-.17,.17]){
+   const eye=new THREE.Mesh(new THREE.BoxGeometry(.11,.11,.04),dark);
+   eye.position.set(x,1.7,-.29);c.add(eye);
   }
   const x=Math.floor((Math.random()-.5)*32);
   const z=Math.floor((Math.random()-.5)*32);
@@ -384,7 +380,7 @@ function createGame(THREE){
   Object.keys(touch).forEach(k=>touch[k]=false);
  });
 
- // Touch- und Maussteuerung zum Umsehen
+ // iPad: Ziehen auf der Spielfläche dreht die Kamera
  let lookPointer=null;
  let lastX=0,lastY=0;
  renderer.domElement.addEventListener("pointerdown",e=>{
@@ -392,7 +388,7 @@ function createGame(THREE){
    lookPointer=e.pointerId;
    lastX=e.clientX;lastY=e.clientY;
    renderer.domElement.setPointerCapture(e.pointerId);
-  }else if(e.pointerType==="mouse"&&e.button===2){
+  }else if(e.pointerType==="mouse"&&(e.button===2||e.button===0)){
    lookPointer=e.pointerId;
    lastX=e.clientX;lastY=e.clientY;
   }
@@ -402,13 +398,11 @@ function createGame(THREE){
    const dx=e.clientX-lastX;
    const dy=e.clientY-lastY;
    yaw-=dx*.006;
-   pitch=Math.max(-1.15,Math.min(1.15,pitch-dy*.006));
+   pitch=Math.max(-1.25,Math.min(1.25,pitch-dy*.006));
    lastX=e.clientX;lastY=e.clientY;
   }
  });
- function stopLook(e){
-  if(e.pointerId===lookPointer)lookPointer=null;
- }
+ function stopLook(e){if(e.pointerId===lookPointer)lookPointer=null;}
  renderer.domElement.addEventListener("pointerup",stopLook);
  renderer.domElement.addEventListener("pointercancel",stopLook);
  renderer.domElement.addEventListener("contextmenu",e=>e.preventDefault());
@@ -418,7 +412,7 @@ function createGame(THREE){
   const phase=(clock%240)/240;
   const daylight=Math.max(.12,Math.sin(phase*Math.PI*2)*.5+.5);
   sun.intensity=.25+daylight*2;
-  scene.children[0].intensity=.35+daylight*1.5;
+  hemi.intensity=.35+daylight*1.5;
   const sky=new THREE.Color().setRGB(.035+daylight*.5,.05+daylight*.65,.12+daylight*.8);
   scene.background.copy(sky);
   scene.fog.color.copy(sky);
@@ -440,23 +434,19 @@ function createGame(THREE){
   const backward=keys.s||touch.back;
   const turnLeft=keys.a||touch.left;
   const turnRight=keys.d||touch.right;
-
   if(turnLeft)yaw+=2.2*dt;
   if(turnRight)yaw-=2.2*dt;
 
-  const speed=5.2;
   let amount=0;
   if(forward)amount+=1;
   if(backward)amount-=1;
-
-  const dx=-Math.sin(yaw)*amount*speed*dt;
-  const dz=-Math.cos(yaw)*amount*speed*dt;
-  const nx=player.position.x+dx;
-  const nz=player.position.z+dz;
-
+  const speed=5.2;
+  const nx=player.position.x-Math.sin(yaw)*amount*speed*dt;
+  const nz=player.position.z-Math.cos(yaw)*amount*speed*dt;
   if(Math.abs(nx)<WORLD/2-1)player.position.x=nx;
   if(Math.abs(nz)<WORLD/2-1)player.position.z=nz;
 
+  // Prüft den höchsten vorhandenen Block direkt unter dem Spieler.
   const floor=surfaceY(player.position.x,player.position.z);
   velocityY-=20*dt;
   player.position.y+=velocityY*dt;
@@ -471,16 +461,15 @@ function createGame(THREE){
    "Position: "+Math.round(player.position.x)+", "+Math.round(player.position.y)+", "+Math.round(player.position.z);
  }
 
- // Kamera folgt der Blickrichtung, auch nach oben und unten
  function updateCamera(){
   const direction=new THREE.Vector3(
    Math.sin(yaw)*Math.cos(pitch),
    Math.sin(pitch),
    -Math.cos(yaw)*Math.cos(pitch)
   );
-  const target=player.position.clone().add(new THREE.Vector3(0,1.5,0));
+  const target=player.position.clone().add(new THREE.Vector3(0,1.05,0));
   camera.position.copy(target).sub(direction.clone().multiplyScalar(6.5));
-  camera.position.y+=1.2;
+  camera.position.y+=.8;
   camera.lookAt(target.clone().add(direction.clone().multiplyScalar(8)));
  }
 
@@ -504,8 +493,7 @@ function createGame(THREE){
    if(d<1.3){
     health=Math.max(0,health-1);
     document.getElementById("health").textContent="❤️".repeat(health)+"🖤".repeat(5-health);
-    c.position.x-=dx/d*2;
-    c.position.z-=dz/d*2;
+    c.position.x-=dx/d*2;c.position.z-=dz/d*2;
     if(health===0){
      health=5;
      document.getElementById("health").textContent="❤️❤️❤️❤️❤️";
@@ -533,7 +521,6 @@ function createGame(THREE){
  document.getElementById("hotbar").style.display="block";
  document.getElementById("movement").style.display="block";
  document.getElementById("actions").style.display="block";
- document.getElementById("lookHelp").style.display="block";
  document.getElementById("crosshair").style.display="block";
 
  addEventListener("resize",()=>{
