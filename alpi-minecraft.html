@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Alpi Minecraft</title>
 <style>
 *{box-sizing:border-box}
@@ -22,8 +22,14 @@ button:active{filter:brightness(.8);transform:scale(.96)}
 #actions{display:none;position:fixed;right:8px;bottom:85px;z-index:7;text-align:right}
 #actions button{display:block;width:112px;background:#ffffffdd;margin:5px 0}
 #lookHelp{display:none;position:fixed;right:10px;top:12px;z-index:5;color:white;text-shadow:1px 2px 3px black;pointer-events:none;font-size:12px}
-#message{position:fixed;top:65px;left:50%;transform:translateX(-50%);z-index:8;text-shadow:1px 2px 4px black}
-@media(min-width:800px){#movement,#actions{opacity:.75}}
+#message{position:fixed;top:65px;left:50%;transform:translateX(-50%);z-index:8;text-shadow:1px 2px 4px black;pointer-events:none}
+#crosshair{
+ display:none;position:fixed;z-index:9;left:50%;top:50%;
+ transform:translate(-50%,-50%);width:18px;height:18px;
+ color:white;font-size:22px;font-weight:normal;line-height:18px;
+ text-align:center;text-shadow:0 0 3px black,0 0 3px black;
+ pointer-events:none
+}
 </style>
 </head>
 <body>
@@ -37,13 +43,14 @@ button:active{filter:brightness(.8);transform:scale(.96)}
  </div>
 </div>
 
+<div id="crosshair">+</div>
 <div id="hud">
  <div id="time">☀️ Tag</div>
  <div id="health">❤️❤️❤️❤️❤️</div>
  <div id="selected">Block: Gras</div>
  <div id="position"></div>
 </div>
-<div id="lookHelp">Rechte Bildschirmseite ziehen = umsehen</div>
+<div id="lookHelp">Bildschirm ziehen = umsehen</div>
 <div id="message"></div>
 
 <div id="hotbar">
@@ -71,8 +78,6 @@ button:active{filter:brightness(.8);transform:scale(.96)}
 </div>
 
 <script>
-let started=false;
-
 document.getElementById("startButton").addEventListener("click",startGame);
 
 async function startGame(){
@@ -84,13 +89,12 @@ async function startGame(){
  try{
   const THREE=await import("https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.module.js");
   createGame(THREE);
-  started=true;
   document.getElementById("startScreen").style.display="none";
  }catch(error){
   console.error(error);
   button.disabled=false;
   button.textContent="NOCHMAL VERSUCHEN";
-  status.textContent="Das Spiel konnte nicht geladen werden. Prüfe deine Internetverbindung und lade die Seite neu.";
+  status.textContent="Das Spiel konnte nicht geladen werden. Prüfe deine Internetverbindung.";
  }
 }
 
@@ -107,8 +111,7 @@ function createGame(THREE){
  renderer.shadowMap.enabled=true;
  document.body.appendChild(renderer.domElement);
 
- const skyLight=new THREE.HemisphereLight(0xffffff,0x596b43,1.8);
- scene.add(skyLight);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x596b43,1.8));
  const sun=new THREE.DirectionalLight(0xffffff,2);
  sun.position.set(25,40,20);
  sun.castShadow=true;
@@ -120,8 +123,7 @@ function createGame(THREE){
   stone:new THREE.MeshLambertMaterial({color:0x858585}),
   wood:new THREE.MeshLambertMaterial({color:0x98602d}),
   leaves:new THREE.MeshLambertMaterial({color:0x287a32}),
-  sand:new THREE.MeshLambertMaterial({color:0xd9c27a}),
-  water:new THREE.MeshLambertMaterial({color:0x328dcc,transparent:true,opacity:.8})
+  sand:new THREE.MeshLambertMaterial({color:0xd9c27a})
  };
 
  const cube=new THREE.BoxGeometry(1,1,1);
@@ -137,7 +139,6 @@ function createGame(THREE){
   if(blockMap.has(k))return null;
   const mesh=new THREE.Mesh(cube,materials[type]||materials.grass);
   mesh.position.set(x,y,z);
-  mesh.castShadow=false;
   mesh.receiveShadow=true;
   mesh.userData={x,y,z,type,terrain};
   scene.add(mesh);
@@ -168,37 +169,31 @@ function createGame(THREE){
   }
  }
 
- // Große, hügelige Landschaft mit Erde und Stein unter der Oberfläche
  const WORLD=44;
  function terrainHeight(x,z){
-  return Math.floor(
-   1.5+
+  return Math.floor(1.5+
    Math.sin(x*.19)*1.5+
    Math.cos(z*.16)*1.4+
    Math.sin((x+z)*.11)*1.2+
-   Math.cos(Math.sqrt(x*x+z*z)*.12)*1.2
-  );
+   Math.cos(Math.sqrt(x*x+z*z)*.12)*1.2);
  }
 
  for(let x=-WORLD/2;x<WORLD/2;x++){
   for(let z=-WORLD/2;z<WORLD/2;z++){
    const h=terrainHeight(x,z);
-   const beach=Math.abs(h)<1;
-   addBlock(x,h,z,beach?"sand":"grass",true);
+   addBlock(x,h,z,Math.abs(h)<1?"sand":"grass",true);
    for(let d=1;d<=3;d++)addBlock(x,h-d,z,"dirt",true);
-   for(let d=4;d<=7;d++)addBlock(x,h-d,z,"stone",true);
-   addBlock(x,h-8,z,"stone",true);
+   for(let d=4;d<=8;d++)addBlock(x,h-d,z,"stone",true);
   }
  }
 
  function surfaceY(x,z){
   const k=columnKey(Math.round(x),Math.round(z));
   if(groundTop.has(k))return groundTop.get(k)+.5;
-  return -7;
+  return -8;
  }
 
- // Bäume mit Stamm und echter Blätterkrone
- function makeTree(x,z,size=1){
+ function makeTree(x,z){
   const base=surfaceY(x,z)-.5;
   const height=4+Math.floor(Math.random()*3);
   for(let y=1;y<=height;y++)addBlock(x,base+y,z,"wood");
@@ -206,13 +201,13 @@ function createGame(THREE){
   for(let dx=-2;dx<=2;dx++){
    for(let dz=-2;dz<=2;dz++){
     for(let dy=-1;dy<=2;dy++){
-     if(Math.abs(dx)+Math.abs(dz)+Math.max(0,dy-1)<4){
+     if(Math.abs(dx)+Math.abs(dz)+Math.max(0,dy-1)<4)
       addBlock(x+dx,crown+dy,z+dz,"leaves");
-     }
     }
    }
   }
  }
+
  for(let i=0;i<55;i++){
   const x=Math.floor((Math.random()-.5)*38);
   const z=Math.floor((Math.random()-.5)*38);
@@ -221,8 +216,7 @@ function createGame(THREE){
  }
 
  // Starterhaus
- const houseX=4,houseZ=4;
- const houseFloor=surfaceY(houseX,houseZ);
+ const houseFloor=surfaceY(4,4);
  for(let x=2;x<=7;x++){
   for(let z=2;z<=7;z++){
    addBlock(x,houseFloor,z,"wood");
@@ -233,8 +227,8 @@ function createGame(THREE){
    }
   }
  }
- for(let x=1;x<=8;x++)for(let z=1;z<=8;z++)addBlock(x,houseFloor+4,z,"wood");
- // Türöffnung
+ for(let x=1;x<=8;x++)
+  for(let z=1;z<=8;z++)addBlock(x,houseFloor+4,z,"wood");
  for(let y=1;y<=2;y++){
   const old=blockMap.get(blockKey(2,houseFloor+y,4));
   if(old)removeBlock(old);
@@ -260,7 +254,7 @@ function createGame(THREE){
  const center=new THREE.Vector2(0,0);
  let selected="grass";
  let yaw=0;
- let pitch=.12;
+ let pitch=0;
  let health=5;
  let velocityY=0;
  let onGround=true;
@@ -272,18 +266,18 @@ function createGame(THREE){
 
  const keys={};
  const touch={forward:false,back:false,left:false,right:false};
- let lookPointer=null;
- let lastTouchX=0,lastTouchY=0;
 
  function say(text){
   document.getElementById("message").textContent=text;
   messageTimer=2.5;
  }
+
  window.selectBlock=function(type){
   selected=type;
   document.getElementById("selected").textContent="Block: "+type;
  };
 
+ // Zielkreuz: Der Strahl geht exakt durch die Bildschirmmitte
  function getTarget(){
   raycaster.setFromCamera(center,camera);
   const hits=raycaster.intersectObjects(blocks,false);
@@ -295,7 +289,7 @@ function createGame(THREE){
   if(hit){
    removeBlock(hit.object);
    say("Block abgebaut!");
-  }else say("Kein Block in Reichweite");
+  }else say("Kein Block im Fadenkreuz!");
  }
 
  function buildBlock(){
@@ -310,9 +304,13 @@ function createGame(THREE){
    }
    addBlock(x,y,z,selected,false);
   }else{
-   const direction=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
-   const p=player.position.clone().add(direction.multiplyScalar(3));
-   addBlock(Math.round(p.x),Math.round(player.position.y),Math.round(p.z),selected,false);
+   const direction=new THREE.Vector3(
+    Math.sin(yaw)*Math.cos(pitch),
+    Math.sin(pitch),
+    -Math.cos(yaw)*Math.cos(pitch)
+   );
+   const p=camera.position.clone().add(direction.multiplyScalar(4));
+   addBlock(Math.round(p.x),Math.round(p.y),Math.round(p.z),selected,false);
   }
   say("Block aufgebaut!");
  }
@@ -375,7 +373,7 @@ function createGame(THREE){
  addEventListener("keydown",e=>{
   const k=e.key.toLowerCase();
   keys[k]=true;
-  if(k===" ") {e.preventDefault();jump();}
+  if(k===" "){e.preventDefault();jump();}
   if(k==="f"&&!e.repeat)mineBlock();
   if(k==="g"&&!e.repeat)buildBlock();
   if(k==="e"&&!e.repeat)attack();
@@ -386,28 +384,33 @@ function createGame(THREE){
   Object.keys(touch).forEach(k=>touch[k]=false);
  });
 
- // iPad: rechts wischen zum Umsehen; linke Seite bleibt für Bewegung
+ // Touch- und Maussteuerung zum Umsehen
+ let lookPointer=null;
+ let lastX=0,lastY=0;
  renderer.domElement.addEventListener("pointerdown",e=>{
-  if(e.pointerType==="touch"&&e.clientX>innerWidth*.42){
+  if(e.pointerType==="touch"){
    lookPointer=e.pointerId;
-   lastTouchX=e.clientX;lastTouchY=e.clientY;
+   lastX=e.clientX;lastY=e.clientY;
    renderer.domElement.setPointerCapture(e.pointerId);
+  }else if(e.pointerType==="mouse"&&e.button===2){
+   lookPointer=e.pointerId;
+   lastX=e.clientX;lastY=e.clientY;
   }
-  if(e.pointerType==="mouse"&&e.button===2)e.preventDefault();
  });
  renderer.domElement.addEventListener("pointermove",e=>{
   if(e.pointerId===lookPointer){
-   const dx=e.clientX-lastTouchX;
-   const dy=e.clientY-lastTouchY;
+   const dx=e.clientX-lastX;
+   const dy=e.clientY-lastY;
    yaw-=dx*.006;
-   pitch=Math.max(-.35,Math.min(.8,pitch+dy*.004));
-   lastTouchX=e.clientX;lastTouchY=e.clientY;
+   pitch=Math.max(-1.15,Math.min(1.15,pitch-dy*.006));
+   lastX=e.clientX;lastY=e.clientY;
   }
  });
- function stopLook(e){if(e.pointerId===lookPointer)lookPointer=null;}
+ function stopLook(e){
+  if(e.pointerId===lookPointer)lookPointer=null;
+ }
  renderer.domElement.addEventListener("pointerup",stopLook);
  renderer.domElement.addEventListener("pointercancel",stopLook);
-
  renderer.domElement.addEventListener("contextmenu",e=>e.preventDefault());
 
  function updateDayNight(dt){
@@ -415,7 +418,7 @@ function createGame(THREE){
   const phase=(clock%240)/240;
   const daylight=Math.max(.12,Math.sin(phase*Math.PI*2)*.5+.5);
   sun.intensity=.25+daylight*2;
-  skyLight.intensity=.35+daylight*1.5;
+  scene.children[0].intensity=.35+daylight*1.5;
   const sky=new THREE.Color().setRGB(.035+daylight*.5,.05+daylight*.65,.12+daylight*.8);
   scene.background.copy(sky);
   scene.fog.color.copy(sky);
@@ -438,7 +441,6 @@ function createGame(THREE){
   const turnLeft=keys.a||touch.left;
   const turnRight=keys.d||touch.right;
 
-  // A und D drehen die Blickrichtung automatisch beim Laufen
   if(turnLeft)yaw+=2.2*dt;
   if(turnRight)yaw-=2.2*dt;
 
@@ -458,7 +460,6 @@ function createGame(THREE){
   const floor=surfaceY(player.position.x,player.position.z);
   velocityY-=20*dt;
   player.position.y+=velocityY*dt;
-
   if(player.position.y<=floor){
    player.position.y=floor;
    velocityY=0;
@@ -470,23 +471,17 @@ function createGame(THREE){
    "Position: "+Math.round(player.position.x)+", "+Math.round(player.position.y)+", "+Math.round(player.position.z);
  }
 
+ // Kamera folgt der Blickrichtung, auch nach oben und unten
  function updateCamera(){
-  const distance=6.5;
-  const horizontal=new THREE.Vector3(
-   Math.sin(yaw)*distance,
-   0,
-   Math.cos(yaw)*distance
+  const direction=new THREE.Vector3(
+   Math.sin(yaw)*Math.cos(pitch),
+   Math.sin(pitch),
+   -Math.cos(yaw)*Math.cos(pitch)
   );
-  camera.position.set(
-   player.position.x+horizontal.x,
-   player.position.y+2.8+pitch*2,
-   player.position.z+horizontal.z
-  );
-  camera.lookAt(
-   player.position.x,
-   player.position.y+1.4,
-   player.position.z
-  );
+  const target=player.position.clone().add(new THREE.Vector3(0,1.5,0));
+  camera.position.copy(target).sub(direction.clone().multiplyScalar(6.5));
+  camera.position.y+=1.2;
+  camera.lookAt(target.clone().add(direction.clone().multiplyScalar(8)));
  }
 
  function inHouse(x,z){
@@ -539,6 +534,7 @@ function createGame(THREE){
  document.getElementById("movement").style.display="block";
  document.getElementById("actions").style.display="block";
  document.getElementById("lookHelp").style.display="block";
+ document.getElementById("crosshair").style.display="block";
 
  addEventListener("resize",()=>{
   camera.aspect=innerWidth/innerHeight;
@@ -547,7 +543,7 @@ function createGame(THREE){
  });
 
  last=performance.now();
- say("Willkommen in deiner Welt!");
+ say("Ziele mit dem Plus in der Bildschirmmitte!");
  requestAnimationFrame(animate);
 }
 </script>
