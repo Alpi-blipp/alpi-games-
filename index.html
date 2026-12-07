@@ -46,9 +46,7 @@ padding:11px 15px;
 border-radius:10px;
 border:1px solid #30304a;
 }
-nav a:hover{
-background:#642dff;
-}
+nav a:hover{background:#642dff}
 section{
 padding:25px 18px;
 max-width:1250px;
@@ -227,6 +225,7 @@ border:1px solid #777;
 <h1>🎮 ALPI GAMES</h1>
 <p>Deine Spiele. Deine Welt.</p>
 <p>Spielen • Coins sammeln • Extras freischalten</p>
+<p class="coins">Deine Coins: <span id="coinDisplay">0</span> 🪙</p>
 </header>
 
 <!-- KATEGORIEN -->
@@ -522,16 +521,21 @@ Coin-Verdienste werden angezeigt, wenn die jeweiligen Spiele sie in der gemeinsa
 © 2026 Alpi Games | Deine Spiele. Deine Welt. 🎮
 </footer>
 
+<!-- GEMEINSAMER COIN-SPEICHER -->
+<script src="alpi-coins.js"></script>
+
 <script>
 const ADMIN_CODE="ALPIGAMES";
 const PREMIUM_CODE="AK9";
 
-let profile=JSON.parse(localStorage.getItem("alpiProfileV1")||'{"name":"Alpi Spieler","coins":0,"extras":[]}');
+let profile=AlpiCoins.getProfile();
+profile.name=profile.name||"Alpi Spieler";
+profile.coins=Number(profile.coins)||0;
+profile.extras=profile.extras||[];
+
 let stats=JSON.parse(localStorage.getItem("alpiGameStatsV1")||"{}");
 let premium=localStorage.getItem("alpiEditionV1")==="premium";
 let admin=localStorage.getItem("alpiAdminV1")==="true";
-
-if(!profile.extras)profile.extras=[];
 
 function closeIntro(){
 document.getElementById("intro").style.display="none";
@@ -540,6 +544,7 @@ document.getElementById("intro").style.display="none";
 setTimeout(closeIntro,3000);
 
 function save(){
+profile.coins=Number(profile.coins)||0;
 localStorage.setItem("alpiProfileV1",JSON.stringify(profile));
 localStorage.setItem("alpiGameStatsV1",JSON.stringify(stats));
 updateUI();
@@ -554,10 +559,14 @@ let name=profile.name||"Alpi Spieler";
 document.getElementById("playerName").textContent=name;
 
 let version=premium?"Premium":admin?"Admin":"Standard";
-document.getElementById("versionDisplay").textContent=version;
 document.getElementById("profileVersion").textContent=version;
 
-let entries=Object.entries(stats).sort((a,b)=>(b[1].plays||0)-(a[1].plays||0));
+let entries=Object.entries(stats).map(([name,value])=>{
+if(typeof value==="number"){
+return [name,{plays:value,coinsEarned:0}];
+}
+return [name,value];
+}).sort((a,b)=>(b[1].plays||0)-(a[1].plays||0));
 
 document.getElementById("favoriteGame").textContent=
 entries.length?entries[0][0]:"Noch kein Spiel";
@@ -568,7 +577,12 @@ entries.map((e,i)=>
 ).join("<br>"):
 "Noch keine Spiele gespielt.";
 
-let coinEntries=Object.entries(stats).sort((a,b)=>(b[1].coinsEarned||0)-(a[1].coinsEarned||0));
+let coinEntries=Object.entries(stats).map(([name,value])=>{
+if(typeof value==="number"){
+return [name,{plays:value,coinsEarned:0}];
+}
+return [name,value];
+}).sort((a,b)=>(b[1].coinsEarned||0)-(a[1].coinsEarned||0));
 
 document.getElementById("coinRanking").innerHTML=
 coinEntries.some(e=>(e[1].coinsEarned||0)>0)?
@@ -620,12 +634,15 @@ alert("Dieses Spiel ist nur für Premium-Spieler. Gib zuerst deinen Premium-Code
 }
 
 function buy(item,cost){
+profile=AlpiCoins.getProfile();
+profile.extras=profile.extras||[];
+
 if(profile.coins<cost){
 alert("Du hast nicht genug Coins!");
 return;
 }
 
-profile.coins-=cost;
+profile.coins=AlpiCoins.getCoins()-cost;
 
 if(item==="premium"){
 premium=true;
@@ -647,6 +664,24 @@ profile.name=name;
 save();
 }
 }
+
+/* Coins automatisch aktualisieren, wenn ein Spiel sie verändert */
+window.addEventListener("alpiCoinsChanged",()=>{
+profile=AlpiCoins.getProfile();
+profile.name=profile.name||"Alpi Spieler";
+profile.extras=profile.extras||[];
+updateUI();
+});
+
+/* Synchronisieren, falls ein anderes Fenster Coins speichert */
+window.addEventListener("storage",(event)=>{
+if(event.key==="alpiProfileV1"){
+profile=AlpiCoins.getProfile();
+profile.name=profile.name||"Alpi Spieler";
+profile.extras=profile.extras||[];
+updateUI();
+}
+});
 
 updateUI();
 </script>
