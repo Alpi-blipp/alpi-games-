@@ -1,5 +1,3 @@
-/* ALPI GAMES - EINHEITLICHER COIN-SPEICHER */
-
 const AlpiCoins = {
   KEY: "alpiProfileV1",
 
@@ -7,13 +5,11 @@ const AlpiCoins = {
     try {
       return JSON.parse(localStorage.getItem(this.KEY)) || {
         name: "Spieler",
-        coins: 0
+        coins: 0,
+        extras: []
       };
     } catch {
-      return {
-        name: "Spieler",
-        coins: 0
-      };
+      return { name: "Spieler", coins: 0, extras: [] };
     }
   },
 
@@ -22,13 +18,10 @@ const AlpiCoins = {
   },
 
   saveCoins(amount) {
-    const profile = this.getProfile();
+    let profile = this.getProfile();
     profile.coins = Math.max(0, Math.floor(Number(amount) || 0));
-
     localStorage.setItem(this.KEY, JSON.stringify(profile));
-
     window.dispatchEvent(new Event("alpiCoinsChanged"));
-
     return profile.coins;
   },
 
@@ -38,11 +31,7 @@ const AlpiCoins = {
 
   spendCoins(amount) {
     amount = Math.floor(Number(amount) || 0);
-
-    if (amount <= 0 || this.getCoins() < amount) {
-      return false;
-    }
-
+    if (amount <= 0 || this.getCoins() < amount) return false;
     this.saveCoins(this.getCoins() - amount);
     return true;
   }
