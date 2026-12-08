@@ -6,271 +6,395 @@
 <title>Alpi Plane Upgrade</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101b2c;color:white;font-family:Arial,sans-serif;overflow:hidden}
-#game{position:fixed;inset:0}
-canvas{display:block;width:100%;height:100%}
-#hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
-.panel{background:rgba(9,20,37,.83);border:1px solid #4b9dff;border-radius:13px;padding:10px 14px;box-shadow:0 0 15px #1675bb55;font-weight:bold}
-#distance{font-size:23px;color:#75d7ff}
-#coins{color:#ffd75a}
-#status{position:absolute;top:82px;left:50%;transform:translateX(-50%);background:#10233be0;padding:10px 18px;border-radius:12px;font-weight:bold;text-align:center;white-space:nowrap}
-#bottom{position:absolute;bottom:15px;left:0;right:0;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:0 12px}
-button{border:0;border-radius:12px;padding:13px 20px;font-size:15px;font-weight:bold;color:white;background:linear-gradient(135deg,#138cff,#0751bb);box-shadow:0 5px 15px #0005;cursor:pointer}
+body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif;overflow:hidden}
+button{border:0;border-radius:12px;padding:12px 17px;font-weight:bold;cursor:pointer;color:white;background:#2679ff}
 button:active{transform:scale(.97)}
-button.orange{background:linear-gradient(135deg,#ffb52e,#e66a00)}
-button.dark{background:#26364b;border:1px solid #6585a7}
-#panel{position:absolute;inset:0;background:linear-gradient(#07182be8,#102b47f5);display:flex;align-items:center;justify-content:center;padding:15px;overflow:auto}
-.box{width:min(580px,100%);background:#132943;border:1px solid #4b9dff;border-radius:20px;padding:22px;box-shadow:0 0 35px #168dff33}
-h1{margin:0 0 7px;font-size:30px;color:#7ad9ff}
-.sub{color:#b6cce2;margin-bottom:16px}
-.upgrade{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#203b58;border-radius:12px;padding:12px;margin:9px 0}
-.upgrade small{display:block;color:#a8c3dc;margin-top:4px}
-.upgrade button{padding:10px 12px;min-width:100px}
-#launchHelp{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);background:#0b1c2cd9;padding:12px 18px;border-radius:12px;text-align:center;font-size:14px;max-width:90%;display:none}
-#boost{position:absolute;right:18px;bottom:105px;background:#ff6b15;border-radius:50%;width:76px;height:76px;padding:0;font-size:14px}
-#message{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);font-size:30px;font-weight:bold;text-shadow:0 3px 12px black;text-align:center;display:none}
+#game{position:relative;width:100vw;height:100dvh;overflow:hidden;background:#7ed4ff}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.panel{background:linear-gradient(145deg,#17263b,#101827);border:1px solid #344760;border-radius:18px;box-shadow:0 8px 25px #0007}
+#top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.stat{padding:10px 14px;min-width:100px;font-size:13px}
+.stat b{display:block;font-size:21px;color:#ffd54b;margin-top:3px}
+#flightInfo{position:absolute;top:100px;left:12px;padding:12px 15px;pointer-events:none}
+#flightInfo b{font-size:23px}
+#buttons{position:absolute;bottom:15px;left:12px;right:12px;display:flex;justify-content:space-between;gap:10px}
+#buttons button{font-size:15px;min-width:100px;box-shadow:0 5px 15px #0005}
+#boost{background:linear-gradient(#ff8c24,#e44b17);font-size:20px!important}
+#hangar{position:absolute;inset:0;background:linear-gradient(160deg,#10213b,#070d19);overflow:auto;padding:16px;display:none}
+.header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.header h1{margin:5px 0;color:#55c7ff}
+#preview{width:100%;height:180px;border-radius:18px;background:linear-gradient(#65b9ee,#d4e9ff 65%,#527e43 66%,#28472a);margin:12px 0}
+#upgradeList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.upgrade{padding:13px;background:#1a2c43;border:1px solid #38516e;border-radius:15px}
+.upgrade h3{margin:0 0 7px;font-size:16px}
+.upgrade p{color:#b9c9dc;font-size:12px;min-height:32px}
+.upgrade .level{color:#64d6ff;font-weight:bold}
+.upgrade button{width:100%;margin-top:8px}
+#menu{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:15px;background:linear-gradient(#06162a55,#06162add)}
+.menuCard{max-width:520px;width:100%;padding:24px;text-align:center}
+.menuCard h1{font-size:clamp(35px,8vw,60px);margin:0;color:#5bd2ff;text-shadow:0 4px 20px #0007}
+.menuCard p{color:#cad9e8;line-height:1.6}
+.menuCard button{font-size:18px;padding:15px 25px;margin:6px}
+#message{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);font-size:28px;font-weight:bold;text-shadow:0 3px 8px #000;pointer-events:none;text-align:center}
+#quest{position:absolute;top:10px;left:50%;transform:translateX(-50%);margin-top:76px;padding:9px 14px;font-size:12px;pointer-events:none}
+#pause{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0009}
+#pause .menuCard{background:#101827;border-radius:20px}
+@media(max-width:650px){
+#upgradeList{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stat{min-width:0;padding:8px;font-size:11px}
+.stat b{font-size:17px}
+#flightInfo{top:90px}
+#buttons button{min-width:0;padding:12px 10px;font-size:13px}
+#quest{margin-top:65px}
+}
 </style>
 </head>
 <body>
-<div id="game"></div>
-<div id="hud">
- <div class="panel">✈ ALPI PLANE<br><span id="distance">0 m</span></div>
- <div class="panel">🪙 <span id="coins">0</span><br><span style="font-size:12px;color:#9fc6e9">Coins</span></div>
+<div id="game">
+<canvas id="canvas"></canvas>
+
+<div id="top">
+<div class="panel stat">🪙 COINS<b id="coins">0</b></div>
+<div class="panel stat">✈️ FLUGWEITE<b id="distance">0 m</b></div>
+<div class="panel stat">🏆 BESTWEITE<b id="best">0 m</b></div>
 </div>
-<div id="status">Hangar – bereit zum Start</div>
-<div id="launchHelp">Ziehe den Startgriff nach hinten und lasse los!<br>Je weiter du ziehst, desto stärker der Start.</div>
+
+<div id="quest" class="panel">🎯 Aufgabe: Fliege 500 Meter</div>
+<div id="flightInfo" class="panel">GESCHWINDIGKEIT<br><b id="speed">0 km/h</b><br><span id="altitude">Höhe: 0 m</span></div>
+
+<div id="buttons">
+<button id="hangarBtn">🔧 HANGAR</button>
+<button id="boost">🔥 BOOST</button>
+<button id="launchBtn">✈️ STARTEN</button>
+</div>
+
 <div id="message"></div>
-<button id="boost" style="display:none">🔥 BOOST</button>
-<div id="bottom">
- <button id="launch" class="orange">✈ FLUG STARTEN</button>
- <button id="hangar" class="dark">🛠 HANGAR</button>
+
+<div id="menu">
+<div class="panel menuCard">
+<h1>ALPI PLANE</h1>
+<h2>UPGRADE ✈️</h2>
+<p>Baue dein Flugzeug aus, starte mit der Schleuder und fliege immer weiter! Sammle Coins, meistere Hindernisse und entwickle deinen Flieger vom kleinen Segler bis zum Hightech-Jet.</p>
+<p>🖱️ Ziehe das Flugzeug zurück und lass los.<br>⬆️⬇️ Steuern · ⬅️➡️ Neigen · Leertaste Boost</p>
+<button id="startGame">SPIEL STARTEN</button>
+<button id="menuHangar">HANGAR</button>
 </div>
-<div id="panel">
- <div class="box">
-  <h1>✈ ALPI PLANE UPGRADE</h1>
-  <div class="sub">Baue dein Flugzeug aus. Fliege weiter. Verdiene Coins!</div>
-  <div style="font-size:14px;line-height:1.6;color:#d4e5f5;margin-bottom:15px">
-   Starte mit deinem kleinen Flieger, sammle Flugdistanz und verbessere dein Flugzeug Schritt für Schritt.
-  </div>
-  <div id="upgradeList"></div>
-  <div style="display:flex;gap:10px;margin-top:18px">
-   <button id="closePanel" style="flex:1">ZURÜCK ZUM SPIEL</button>
-   <button id="startFromPanel" class="orange" style="flex:1">FLUG STARTEN</button>
-  </div>
- </div>
 </div>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js';
 
-const game=document.getElementById('game');
-const panel=document.getElementById('panel');
-const statusEl=document.getElementById('status');
-const distanceEl=document.getElementById('distance');
-const coinsEl=document.getElementById('coins');
-const message=document.getElementById('message');
+<div id="pause">
+<div class="panel menuCard">
+<h1>PAUSE</h1>
+<button id="resume">WEITERFLIEGEN</button>
+<button id="pauseHangar">HANGAR</button>
+<button id="restart">NEUER FLUG</button>
+</div>
+</div>
 
-let profile=JSON.parse(localStorage.getItem('alpiPlaneProfile')||'{"coins":0,"upgrades":[0,0,0,0,0,0]}');
-if(!Array.isArray(profile.upgrades))profile.upgrades=[0,0,0,0,0,0];
-profile.coins=Number(profile.coins)||0;
-function save(){localStorage.setItem('alpiPlaneProfile',JSON.stringify(profile));coinsEl.textContent=Math.floor(profile.coins).toLocaleString('de-DE')}
-save();
+<div id="hangar">
+<div class="header">
+<div><h1>✈️ ALPI HANGAR</h1><p>Verbessere dein Flugzeug und fliege weiter!</p></div>
+<div>🪙 <b id="hangarCoins">0</b> Coins <button id="closeHangar">ZURÜCK</button></div>
+</div>
+<canvas id="preview"></canvas>
+<h2>FLUGZEUG-UPGRADES</h2>
+<div id="upgradeList"></div>
+<p style="color:#9eb4cc">Jedes Upgrade hat 12 Level. Höhere Level verbessern die Flugleistung und verändern das Flugzeug.</p>
+</div>
+</div>
 
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x91cafa);
-scene.fog=new THREE.Fog(0x91cafa,150,900);
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,2500);
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.15;
-game.appendChild(renderer.domElement);
+<script>
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+const preview=document.getElementById("preview");
+const pctx=preview.getContext("2d");
 
-scene.add(new THREE.HemisphereLight(0xc9e7ff,0x43532b,2.1));
-const sun=new THREE.DirectionalLight(0xfff0d2,3);
-sun.position.set(-80,120,70);sun.castShadow=true;scene.add(sun);
-
-const mat=(color,rough=.8)=>new THREE.MeshStandardMaterial({color,roughness:rough});
-const grass=mat(0x5c9d4b),darkGrass=mat(0x477b3d),roadMat=mat(0x5b6571),white=mat(0xffffff),blue=mat(0x168cff,.35),yellow=mat(0xffc72b,.35),dark=mat(0x243344),glass=mat(0x91d9f9,.2);
-
-const terrain=new THREE.Group();scene.add(terrain);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(2500,2500,80,80),grass);
-ground.rotation.x=-Math.PI/2;ground.position.y=-1;ground.receiveShadow=true;terrain.add(ground);
-
-function makeHill(x,z,sx,sy,sz,color){
- let m=new THREE.Mesh(new THREE.SphereGeometry(1,18,12),mat(color));
- m.position.set(x,sy/2-1,z);m.scale.set(sx,sy,sz);m.castShadow=true;terrain.add(m);
+let W=0,H=0;
+function resize(){
+ W=canvas.width=innerWidth*devicePixelRatio;
+ H=canvas.height=innerHeight*devicePixelRatio;
+ canvas.style.width=innerWidth+"px";
+ canvas.style.height=innerHeight+"px";
+ preview.width=preview.clientWidth*devicePixelRatio;
+ preview.height=preview.clientHeight*devicePixelRatio;
 }
-for(let i=0;i<55;i++){
- let x=(Math.random()-.5)*1400,z=-100-Math.random()*1300;
- makeHill(x,z,25+Math.random()*65,15+Math.random()*45,30+Math.random()*70,
- Math.random()>.5?0x648f55:0x789f64);
-}
-const road=new THREE.Mesh(new THREE.PlaneGeometry(20,1200),roadMat);
-road.rotation.x=-Math.PI/2;road.position.set(0,-.8,-400);terrain.add(road);
-for(let z=20;z>-1200;z-=25){
- let line=new THREE.Mesh(new THREE.PlaneGeometry(1,12),white);
- line.rotation.x=-Math.PI/2;line.position.set(0,-.7,z);terrain.add(line);
-}
-function tree(x,z){
- const g=new THREE.Group();
- let trunk=new THREE.Mesh(new THREE.CylinderGeometry(1,1.5,8,7),mat(0x68462a));trunk.position.y=3;g.add(trunk);
- for(let i=0;i<3;i++){let c=new THREE.Mesh(new THREE.ConeGeometry(6-i,11,8),mat(0x287446));c.position.y=7+i*4;g.add(c)}
- g.position.set(x,-1,z);g.scale.setScalar(.7+Math.random()*.6);terrain.add(g);
-}
-for(let i=0;i<180;i++)tree((Math.random()>.5?1:-1)*(18+Math.random()*160),-Math.random()*1300);
+addEventListener("resize",resize);resize();
 
-function ring(x,y,z){
- let r=new THREE.Mesh(new THREE.TorusGeometry(8,1.2,12,32),yellow);
- r.position.set(x,y,z);r.rotation.y=Math.PI/2;scene.add(r);return r;
-}
-const rings=[];
-for(let i=0;i<20;i++)rings.push(ring((Math.random()-.5)*65,12+Math.random()*35,-150-i*65));
+const saveKey="alpiPlaneUpgradeSaveV2";
+let save;
+try{save=JSON.parse(localStorage.getItem(saveKey))}catch(e){}
+if(!save)save={coins:0,best:0,levels:[0,0,0,0,0,0],totalFlights:0,questDone:0};
+function persist(){localStorage.setItem(saveKey,JSON.stringify(save))}
+const names=["Flügel","Heck","Triebwerk","Rumpf","Schleuder","Coin-Bonus"];
+const icons=["🪽","🪶","🔥","🛩️","🏹","🪙"];
+const descriptions=[
+"Mehr Auftrieb und bessere Gleitfähigkeit.",
+"Stabilere Fluglage und bessere Steuerung.",
+"Mehr Schub und längere Boost-Zeit.",
+"Leichter und aerodynamischer fliegen.",
+"Stärkerer Start und mehr Anfangstempo.",
+"Verdiene zusätzliche Coins pro Flug."
+];
+const baseCosts=[60,80,110,100,150,180];
+function cost(i){return Math.floor(baseCosts[i]*Math.pow(1.72,save.levels[i]))}
+function planeTier(){return Math.min(5,Math.floor(save.levels.reduce((a,b)=>a+b,0)/7))}
+function planeName(){return ["Holzsegler","Doppeldecker","Rennflieger","Passagierjet","Stealth-Jet","Alpi Spaceplane"][planeTier()]}
 
-function buildPlane(){
- const p=new THREE.Group();
- const fus=new THREE.Mesh(new THREE.CylinderGeometry(.8,1.3,10,12),blue);
- fus.rotation.z=Math.PI/2;fus.castShadow=true;p.add(fus);
- const nose=new THREE.Mesh(new THREE.ConeGeometry(1.25,3,12),yellow);
- nose.rotation.z=-Math.PI/2;nose.position.x=6;p.add(nose);
- const wing=new THREE.Mesh(new THREE.BoxGeometry(2,0.25,14),white);wing.position.y=.2;p.add(wing);
- const tail=new THREE.Mesh(new THREE.BoxGeometry(1.2,.22,4),yellow);tail.position.set(-4,1,0);p.add(tail);
- const fin=new THREE.Mesh(new THREE.BoxGeometry(2,.2,1.5),blue);fin.position.set(-4,1.5,0);p.add(fin);
- const prop=new THREE.Mesh(new THREE.BoxGeometry(.2,5,.3),dark);prop.position.x=7.3;p.add(prop);
- const prop2=new THREE.Mesh(new THREE.BoxGeometry(.2,.3,5),dark);prop2.position.x=7.3;p.add(prop2);
- if(profile.upgrades[0]>=3){wing.scale.z=1.5}
- if(profile.upgrades[1]>=3){tail.scale.z=1.5}
- if(profile.upgrades[2]>=3){fus.material=yellow}
- if(profile.upgrades[3]>=3){wing.material=blue}
- return p;
+let mode="menu",flight=null,drag=null,paused=false;
+let lastTime=0,worldX=0,particles=[],objects=[],messageTimer=0;
+let keys={};
+const rand=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+function hud(){
+ document.getElementById("coins").textContent=Math.floor(save.coins).toLocaleString("de-DE");
+ document.getElementById("hangarCoins").textContent=Math.floor(save.coins).toLocaleString("de-DE");
+ document.getElementById("best").textContent=Math.floor(save.best)+" m";
+ document.getElementById("distance").textContent=Math.floor(flight?flight.distance:0)+" m";
+ document.getElementById("speed").textContent=Math.floor(flight?Math.hypot(flight.vx,flight.vy)*3.6:0)+" km/h";
+ document.getElementById("altitude").textContent="Höhe: "+Math.max(0,Math.floor(flight?flight.y:0))+" m";
+ let goal=500+save.questDone*1000;
+ document.getElementById("quest").textContent=save.questDone?"🎯 Aufgabe: "+goal+" m – Bonus "+(save.questDone*100)+" Coins":"🎯 Aufgabe: Fliege 500 Meter";
 }
-let plane=buildPlane();scene.add(plane);
-let flying=false,finished=false,flightTime=0,distance=0,speed=0,altitude=5,coinsEarned=0;
-let pitch=0,roll=0,boosting=false;
-let launchPower=1;
-function upgrades(){return profile.upgrades.reduce((a,b)=>a+b,0)}
-function level(i){return profile.upgrades[i]||0}
-const names=['Flügel','Leitwerk','Motor','Flugzeugkörper','Startkatapult','Coin-Bonus'];
-const desc=['Mehr Auftrieb und bessere Fluglage','Stabileres Flugzeug','Mehr Schub und Geschwindigkeit','Leichterer und robusterer Flieger','Stärkerer Start','Mehr Coins pro Flug'];
-function price(i){return Math.floor(100*Math.pow(1.65,level(i)))}
+function showMessage(t){document.getElementById("message").textContent=t;messageTimer=2}
+
+function openHangar(){
+ mode="hangar";document.getElementById("hangar").style.display="block";
+ document.getElementById("menu").style.display="none";
+ document.getElementById("pause").style.display="none";
+ document.getElementById("buttons").style.display="none";
+ renderUpgrades();drawPreview();hud();
+}
+function closeHangar(){
+ document.getElementById("hangar").style.display="none";
+ document.getElementById("buttons").style.display="flex";
+ mode=flight?"flight":"menu";
+ if(!flight)document.getElementById("menu").style.display="flex";
+}
 function renderUpgrades(){
- const list=document.getElementById('upgradeList');list.innerHTML='';
- names.forEach((name,i)=>{
-  let cost=price(i),lvl=level(i);
-  let row=document.createElement('div');row.className='upgrade';
-  row.innerHTML='<div><b>'+name+'</b><small>'+desc[i]+' · Level '+lvl+'/12</small></div><button>'+ (lvl>=12?'MAX':cost+' 🪙')+'</button>';
-  row.querySelector('button').onclick=()=>{
-   if(lvl>=12)return;
-   if(profile.coins<cost){alert('Du brauchst mehr Coins!');return}
-   profile.coins-=cost;profile.upgrades[i]++;save();renderUpgrades();
-   if(!flying){scene.remove(plane);plane=buildPlane();scene.add(plane)}
-  };
-  list.appendChild(row);
+ let el=document.getElementById("upgradeList");el.innerHTML="";
+ names.forEach((n,i)=>{
+ let level=save.levels[i],price=cost(i);
+ let card=document.createElement("div");card.className="upgrade";
+ card.innerHTML=`<h3>${icons[i]} ${n}</h3><div class="level">LEVEL ${level}/12</div><p>${descriptions[i]}</p><p>Preis: 🪙 ${level>=12?"MAX":price.toLocaleString("de-DE")}</p><button ${level>=12||save.coins<price?"disabled":""}>${level>=12?"MAX LEVEL":"UPGRADE"}</button>`;
+ card.querySelector("button").onclick=()=>{
+ if(level>=12||save.coins<price)return;
+ save.coins-=price;save.levels[i]++;persist();renderUpgrades();drawPreview();hud();
+ };
+ el.appendChild(card);
  });
 }
-renderUpgrades();
-
-function showHangar(){panel.style.display='flex';renderUpgrades()}
-function hideHangar(){panel.style.display='none'}
-document.getElementById('hangar').onclick=showHangar;
-document.getElementById('closePanel').onclick=hideHangar;
-document.getElementById('startFromPanel').onclick=()=>{hideHangar();startFlight()};
-document.getElementById('launch').onclick=startFlight;
-
-function startFlight(){
- if(flying)return;
- hideHangar();scene.remove(plane);plane=buildPlane();scene.add(plane);
- flying=true;finished=false;flightTime=0;distance=0;coinsEarned=0;
- speed=18+level(2)*3;altitude=6;pitch=.1;roll=0;
- plane.position.set(0,altitude,0);
- statusEl.textContent='Flug läuft – steuere dein Flugzeug!';
- document.getElementById('launch').style.display='none';
- document.getElementById('hangar').style.display='none';
- document.getElementById('boost').style.display='block';
- document.getElementById('launchHelp').style.display='none';
- message.style.display='none';
+function drawPlane(c,x,y,s,tier,angle=0){
+ c.save();c.translate(x,y);c.rotate(angle);c.scale(s,s);
+ let colors=["#d9e3ed","#f4a938","#ff4538","#4c83dd","#394558","#51e6ff"];
+ let color=colors[tier];
+ c.fillStyle="#182b3e";c.strokeStyle="#10253c";c.lineWidth=2;
+ // Rumpf
+ c.beginPath();c.moveTo(-44,0);c.lineTo(30,-5);c.lineTo(51,0);c.lineTo(30,5);c.lineTo(-44,3);c.closePath();c.fill();c.stroke();
+ // Flügel
+ c.fillStyle=color;c.beginPath();c.moveTo(-9,-1);c.lineTo(3,-34);c.lineTo(17,-34);c.lineTo(13,-2);c.lineTo(22,2);c.lineTo(17,34);c.lineTo(3,34);c.lineTo(-9,2);c.closePath();c.fill();c.stroke();
+ // Heck
+ c.beginPath();c.moveTo(-33,0);c.lineTo(-43,-19);c.lineTo(-31,-19);c.lineTo(-23,0);c.lineTo(-31,19);c.lineTo(-43,19);c.closePath();c.fill();c.stroke();
+ // Cockpit
+ c.fillStyle="#83dfff";c.beginPath();c.ellipse(20,-1,9,3,-.15,0,Math.PI*2);c.fill();
+ if(tier>=2){c.fillStyle="#ffe35d";c.fillRect(-47,-3,6,6)}
+ if(tier>=4){c.fillStyle="#b7c8d7";c.fillRect(-15,-4,9,8)}
+ if(tier>=5){c.fillStyle="#5effff";c.fillRect(42,-3,8,6)}
+ c.restore();
+}
+function drawPreview(){
+ let c=pctx,w=preview.width,h=preview.height;
+ c.clearRect(0,0,w,h);
+ let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,"#60b8ee");g.addColorStop(1,"#e3f4ff");c.fillStyle=g;c.fillRect(0,0,w,h);
+ c.fillStyle="#487b3e";c.fillRect(0,h*.72,w,h*.28);
+ c.fillStyle="#6a9c51";c.beginPath();c.moveTo(0,h*.72);c.lineTo(w*.25,h*.58);c.lineTo(w*.5,h*.72);c.lineTo(w*.8,h*.6);c.lineTo(w,h*.72);c.fill();
+ drawPlane(c,w*.5,h*.48,Math.min(w/440,h/200)*1.3,planeTier());
+ c.fillStyle="#fff";c.font="bold 20px Arial";c.fillText(planeName(),18,30);
 }
 
-function endFlight(){
- if(!flying)return;
- flying=false;finished=true;
- let reward=Math.floor(distance/10*(1+level(5)*.25));
- profile.coins+=reward;save();
- statusEl.textContent='Flug beendet – '+reward+' Coins verdient!';
- message.innerHTML='FLUG BEENDET<br><span style="font-size:18px">Distanz: '+Math.floor(distance)+' m<br>Verdient: '+reward+' Coins</span>';
- message.style.display='block';
- document.getElementById('launch').style.display='block';
- document.getElementById('hangar').style.display='block';
- document.getElementById('boost').style.display='none';
- setTimeout(()=>{if(!flying)message.style.display='none'},4500);
-}
-
-document.getElementById('boost').onpointerdown=()=>boosting=true;
-document.getElementById('boost').onpointerup=()=>boosting=false;
-document.getElementById('boost').onpointerleave=()=>boosting=false;
-
-const keys={};
-window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.code==='Space'){e.preventDefault();if(!flying)startFlight();else boosting=true}});
-window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.code==='Space')boosting=false});
-
-let dragX=0,dragY=0;
-renderer.domElement.addEventListener('pointerdown',e=>{dragX=e.clientX;dragY=e.clientY});
-renderer.domElement.addEventListener('pointermove',e=>{
- if(!flying||e.buttons===0)return;
- let dx=e.clientX-dragX,dy=e.clientY-dragY;
- roll-=dx*.003;pitch-=dy*.002;
- dragX=e.clientX;dragY=e.clientY;
-});
-
-const clock=new THREE.Clock();
-function animate(){
- requestAnimationFrame(animate);
- let dt=Math.min(clock.getDelta(),.04);
- if(flying){
-  flightTime+=dt;
-  if(keys['w']||keys['arrowup'])pitch+=dt*.5;
-  if(keys['s']||keys['arrowdown'])pitch-=dt*.5;
-  if(keys['a']||keys['arrowleft'])roll+=dt*.8;
-  if(keys['d']||keys['arrowright'])roll-=dt*.8;
-  pitch=THREE.MathUtils.clamp(pitch,-.55,.65);
-  roll=THREE.MathUtils.clamp(roll,-.8,.8);
-  let motor=boosting?1.8:1;
-  speed+=((level(2)*2+1)*motor-speed*.012)*dt;
-  speed=Math.min(speed,100+level(2)*15);
-  plane.rotation.z=pitch;
-  plane.rotation.x=roll;
-  plane.rotation.y=roll*.3;
-  plane.position.z-=speed*dt;
-  plane.position.x+=Math.sin(roll)*speed*.18*dt;
-  altitude+=Math.sin(pitch)*speed*.45*dt;
-  altitude-=Math.max(0,altitude-45)*.012*dt;
-  altitude=Math.max(1.5,altitude);
-  plane.position.y=altitude;
-  distance+=speed*dt;
-  coinsEarned=Math.floor(distance/10*(1+level(5)*.25));
-  distanceEl.textContent=Math.floor(distance)+' m';
-  statusEl.textContent='Distanz '+Math.floor(distance)+' m · Geschwindigkeit '+Math.floor(speed*3.6)+' km/h';
-  if(distance>1800||altitude<2.1||flightTime>100)endFlight();
+function makeFlight(){
+ flight={x:0,y:30,vx:0,vy:0,angle:0,distance:0,boost:100,boosting:false,alive:true,time:0,launchPower:0};
+ objects=[];
+ for(let i=0;i<80;i++){
+ let x=rand(250,50000);
+ let type=Math.random()<.25?"ring":Math.random()<.5?"balloon":"prop";
+ objects.push({x,y:rand(80,400),type,used:false});
  }
- const target=plane.position.clone();
- if(flying){
-  camera.position.lerp(new THREE.Vector3(plane.position.x-22,plane.position.y+9,plane.position.z+35),.06);
-  camera.lookAt(plane.position.x,plane.position.y+2,plane.position.z-15);
+}
+function startFlight(power=1){
+ document.getElementById("menu").style.display="none";
+ document.getElementById("pause").style.display="none";
+ document.getElementById("buttons").style.display="flex";
+ mode="flight";makeFlight();
+ let launch=220+save.levels[4]*30+save.levels[0]*12;
+ flight.vx=launch*power;
+ flight.vy=90+save.levels[0]*8;
+ flight.launchPower=power;
+ showMessage(planeName()+" START!");
+}
+function finishFlight(){
+ if(!flight||!flight.alive)return;
+ flight.alive=false;mode="result";
+ let earned=Math.floor(flight.distance*(1+save.levels[5]*.22))+Math.floor(flight.distance/1000)*20;
+ save.coins+=earned;save.best=Math.max(save.best,Math.floor(flight.distance));save.totalFlights++;
+ let goal=500+save.questDone*1000;
+ if(flight.distance>=goal){save.questDone++;save.coins+=100+save.questDone*50;showMessage("AUFGABE GESCHAFFT! BONUS!")}
+ persist();hud();
+ document.getElementById("menu").style.display="flex";
+ document.querySelector("#menu h1").textContent="FLUG BEENDET";
+ document.querySelector("#menu h2").textContent=Math.floor(flight.distance)+" METER";
+ document.querySelector("#menu p").innerHTML="Du hast <b style='color:#ffd54b'>"+earned+" Coins</b> verdient!<br>Verbessere dein Flugzeug im Hangar und starte erneut.";
+ document.getElementById("startGame").textContent="NOCHMAL FLIEGEN";
+ document.getElementById("menuHangar").textContent="UPGRADEN";
+}
+function activateBoost(){
+ if(!flight||!flight.alive||flight.boost<=0)return;
+ flight.boosting=true;
+}
+function releaseBoost(){if(flight)flight.boosting=false}
+
+function drawWorld(){
+ let c=ctx,w=W,h=H;
+ let scale=devicePixelRatio;
+ c.clearRect(0,0,w,h);
+ let sky=c.createLinearGradient(0,0,0,h);sky.addColorStop(0,"#4bb7f4");sky.addColorStop(.6,"#c4eaff");sky.addColorStop(1,"#edf7ff");
+ c.fillStyle=sky;c.fillRect(0,0,w,h);
+ // Sonne
+ c.fillStyle="#fff4a8";c.beginPath();c.arc(w*.82,h*.17,40*scale,0,Math.PI*2);c.fill();
+ // Wolken
+ for(let i=0;i<9;i++){
+ let x=((i*240*scale-worldX*.12)%(w+300*scale)+w+300*scale)%(w+300*scale)-100*scale;
+ let y=(70+i%4*55)*scale;
+ c.fillStyle="#ffffffaa";
+ c.beginPath();c.ellipse(x,y,45*scale,17*scale,0,0,Math.PI*2);c.ellipse(x+25*scale,y-10*scale,35*scale,22*scale,0,0,Math.PI*2);c.ellipse(x+55*scale,y,38*scale,16*scale,0,0,Math.PI*2);c.fill();
+ }
+ // Landschaft Ebenen
+ let ground=h*.76;
+ c.fillStyle="#9fca68";c.fillRect(0,ground,w,h-ground);
+ c.fillStyle="#76ae51";c.beginPath();c.moveTo(0,ground);c.lineTo(w*.2,ground-50*scale);c.lineTo(w*.43,ground+5*scale);c.lineTo(w*.65,ground-70*scale);c.lineTo(w*.82,ground-10*scale);c.lineTo(w,ground-60*scale);c.lineTo(w,ground);c.fill();
+ // Straßen und Felder
+ c.fillStyle="#c9b17b";c.fillRect(0,ground+45*scale,w,28*scale);
+ c.strokeStyle="#eee1b9";c.lineWidth=3*scale;c.setLineDash([35*scale,25*scale]);c.beginPath();c.moveTo(0,ground+59*scale);c.lineTo(w,ground+59*scale);c.stroke();c.setLineDash([]);
+ for(let i=0;i<14;i++){
+ let x=((i*170*scale-worldX*.45)%(w+200*scale)+w+200*scale)%(w+200*scale)-100*scale;
+ let y=ground-15*scale;
+ c.fillStyle="#397b39";c.beginPath();c.arc(x,y,15*scale,0,Math.PI*2);c.fill();c.fillStyle="#6b4c2b";c.fillRect(x-3*scale,y,6*scale,24*scale);
+ }
+ // Distanzmarken
+ for(let i=0;i<8;i++){
+ let x=((i*650*scale-worldX)%(w+100*scale)+w+100*scale)%(w+100*scale);
+ c.fillStyle="#fff";c.fillRect(x,ground-65*scale,3*scale,65*scale);
+ c.font="bold 12px Arial";c.fillText(Math.floor(worldX/scale/10+i*65)+"m",x+5*scale,ground-70*scale);
+ }
+ if(flight&&flight.alive){
+ let px=w*.28,py=h*.47;
+ // Objekte in der Flugbahn
+ objects.forEach(o=>{
+ if(o.used)return;
+ let ox=px+(o.x-flight.distance)*scale*.65;
+ let oy=py-(o.y-flight.y)*scale*.7;
+ if(ox<-50*scale||ox>w+50*scale)return;
+ if(o.type==="ring"){
+ c.strokeStyle="#ffdc48";c.lineWidth=9*scale;c.beginPath();c.arc(ox,oy,28*scale,0,Math.PI*2);c.stroke();
+ c.strokeStyle="#fff";c.lineWidth=2*scale;c.beginPath();c.arc(ox,oy,22*scale,0,Math.PI*2);c.stroke();
+ }else if(o.type==="balloon"){
+ c.fillStyle="#ff5577";c.beginPath();c.arc(ox,oy,17*scale,0,Math.PI*2);c.fill();c.strokeStyle="#fff";c.beginPath();c.moveTo(ox,oy+17*scale);c.lineTo(ox,oy+35*scale);c.stroke();
  }else{
-  camera.position.lerp(new THREE.Vector3(0,20,38),.04);
-  camera.lookAt(0,5,-30);
+ c.fillStyle="#654e34";c.fillRect(ox-12*scale,oy-5*scale,24*scale,10*scale);
+ c.fillStyle="#d4b28b";c.beginPath();c.arc(ox,oy,8*scale,0,Math.PI*2);c.fill();
  }
- rings.forEach(r=>{r.visible=!flying||Math.abs(r.position.z-plane.position.z)<350});
- renderer.render(scene,camera);
+ });
+ drawPlane(c,px,py,scale*.9,planeTier(),flight.angle);
+ if(flight.boosting){
+ c.fillStyle="#ff9d30";c.beginPath();c.moveTo(px-40*scale,py);c.lineTo(px-80*scale,py-12*scale);c.lineTo(px-70*scale,py);c.lineTo(px-80*scale,py+12*scale);c.fill();
+ }
+ // Schatten und Fluglinie
+ c.strokeStyle="#ffffff66";c.lineWidth=2*scale;c.setLineDash([8*scale,8*scale]);c.beginPath();c.moveTo(px,py+40*scale);c.lineTo(px,ground);c.stroke();c.setLineDash([]);
+ }
+ // Berge am Horizont
+ c.fillStyle="#718da0";c.beginPath();c.moveTo(0,ground);c.lineTo(w*.12,ground-100*scale);c.lineTo(w*.2,ground-30*scale);c.lineTo(w*.37,ground-160*scale);c.lineTo(w*.48,ground-40*scale);c.lineTo(w*.68,ground-120*scale);c.lineTo(w*.8,ground-20*scale);c.lineTo(w,ground-110*scale);c.lineTo(w,ground);c.fill();
 }
-animate();
-window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+
+function update(dt){
+ if(mode!=="flight"||!flight||!flight.alive)return;
+ flight.time+=dt;
+ let f=flight;
+ let lift=.25+save.levels[0]*.05;
+ let engine=save.levels[2];
+ if(keys.ArrowUp||keys.w)f.vy+=65*dt;
+ if(keys.ArrowDown||keys.s)f.vy-=65*dt;
+ if(keys.ArrowLeft||keys.a)f.vx-=35*dt;
+ if(keys.ArrowRight||keys.d)f.vx+=35*dt;
+ f.vy+=(-35+lift*20)*dt;
+ f.vx-=f.vx*.025*dt;
+ f.vy-=f.vy*.012*dt;
+ if(f.boosting&&f.boost>0){
+ f.vx+=170*dt+engine*20*dt;
+ f.vy+=10*dt;f.boost-=25*dt;
+ }else f.boost=Math.min(100,f.boost+3*dt);
+ f.vx=Math.max(40,f.vx);
+ f.x+=f.vx*dt;f.y+=f.vy*dt;
+ f.distance=f.x;
+ f.angle=clamp(f.vy/f.vx,-.65,.65);
+ worldX=f.distance;
+ // Kollisionen / Bonusobjekte
+ objects.forEach(o=>{
+ if(o.used)return;
+ if(Math.abs(o.x-f.distance)<25&&Math.abs(o.y-f.y)<45){
+ o.used=true;
+ if(o.type==="ring"){f.vx+=150;f.boost=Math.min(100,f.boost+35);showMessage("⚡ BOOST-RING!")}
+ if(o.type==="balloon"){save.coins+=25;showMessage("🎈 +25 COINS")}
+ if(o.type==="prop"){f.vx+=50;showMessage("🌀 EXTRA SCHUB")}
+ }
+ });
+ if(f.y<=0||f.y>650||f.vx<50||f.time>180)finishFlight();
+ hud();
+}
+function loop(t){
+ let dt=Math.min(.04,(t-lastTime)/1000||0);lastTime=t;
+ if(!paused)update(dt);
+ drawWorld();
+ if(messageTimer>0){messageTimer-=dt;if(messageTimer<=0)document.getElementById("message").textContent=""}
+ requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+document.getElementById("startGame").onclick=()=>startFlight();
+document.getElementById("menuHangar").onclick=openHangar;
+document.getElementById("hangarBtn").onclick=openHangar;
+document.getElementById("closeHangar").onclick=closeHangar;
+document.getElementById("menuHangar").onclick=openHangar;
+document.getElementById("boost").onpointerdown=e=>{e.preventDefault();activateBoost()};
+document.getElementById("boost").onpointerup=releaseBoost;
+document.getElementById("boost").onpointerleave=releaseBoost;
+document.getElementById("launchBtn").onclick=()=>startFlight();
+document.getElementById("resume").onclick=()=>{paused=false;document.getElementById("pause").style.display="none";mode="flight"};
+document.getElementById("restart").onclick=()=>{paused=false;startFlight()};
+document.getElementById("pauseHangar").onclick=openHangar;
+
+addEventListener("keydown",e=>{
+ keys[e.key]=true;
+ if(e.code==="Space"){e.preventDefault();activateBoost()}
+ if(e.key==="Escape"&&mode==="flight"){paused=!paused;document.getElementById("pause").style.display=paused?"flex":"none"}
+});
+addEventListener("keyup",e=>{keys[e.key]=false;if(e.code==="Space")releaseBoost()});
+
+canvas.addEventListener("pointerdown",e=>{
+ if(mode!=="menu"&&mode!=="result")return;
+ drag={x:e.clientX,y:e.clientY};
+});
+canvas.addEventListener("pointerup",e=>{
+ if(!drag)return;
+ let dx=drag.x-e.clientX,dy=drag.y-e.clientY;
+ let power=clamp(Math.sqrt(dx*dx+dy*dy)/180,.55,1.8);
+ drag=null;
+ startFlight(power);
+});
+canvas.addEventListener("pointermove",e=>{
+ if(drag){
+ showMessage("STARTKRAFT: "+Math.floor(clamp(Math.hypot(drag.x-e.clientX,drag.y-e.clientY)/180,.55,1.8)*100)+"%");
+ }
+});
+hud();
 </script>
 </body>
 </html>
-
-
-
-Deine
